@@ -71,7 +71,7 @@ GPS reintentan o envían lotes (`positions[]`).
 | Elemento | Recomendación |
 |---|---|
 | Servicio | MySQL administrado (DigitalOcean Managed MySQL en la misma región que la VM; alternativas en R18) |
-| Versión | 8.4 si el proveedor la ofrece; si solo hay 8.0, el diseño es compatible (tipos espaciales con SRID, columnas generadas e `INSERT IGNORE` existen desde 8.0) |
+| Versión | MySQL 8.4 LTS, la misma versión que en local y en CI |
 | Tamaño | 2 vCPU / 4 GB RAM, ≥ 40 GB de disco con autoexpansión (≈ 4 GB de posiciones por 30 días + crecimiento) |
 | Red | Acceso solo desde la VM (*trusted sources* / red privada); nunca abierto a Internet |
 | TLS | Obligatorio: `mysql2` con `ssl: { ca: DB_SSL_CA, rejectUnauthorized: true }` |
@@ -224,7 +224,7 @@ Variables del script de respaldo (en `/opt/recoleccion/backup.env`, `600`): `BAC
 
 **Rotación**: JWT cada 6 meses, o de inmediato si hay sospecha de fuga, usando `_PREVIOUS`
 durante 15 min. Credenciales de BD, SMTP, R2 y Expo cada año o si salen del equipo. Cada llave
-GPS se rota desde el panel (`rotate-key`).
+GPS se rota desde el panel (`rotateKey`).
 
 ## 10. Costos aproximados (verificar precios vigentes)
 

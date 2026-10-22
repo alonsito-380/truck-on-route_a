@@ -11,9 +11,12 @@ Para desarrollar y presentar en local **no se necesita ningún servicio de pago,
 cuenta**. El detalle por servicio está en [research.md R15b](./research.md#r15b-desarrollo-y-presentación-en-local-sin-pagos).
 
 - Node.js 24 LTS y npm.
-- **MySQL Community Server 8.4 instalado localmente** (instalador oficial o MySQL Installer en
-  Windows). Opcionalmente con Docker/Podman: `docker compose up -d`.
-- **Mailpit** (un solo ejecutable; o el servicio de `docker-compose.yml`).
+- **MySQL Community Server 8.4 LTS instalado localmente** (instalador MSI oficial o
+  `winget install Oracle.MySQL --version 8.4.9`, configurado con MySQL Configurator en el puerto
+  3306), con `C:\Program Files\MySQL\MySQL Server 8.4\bin` en el PATH (`mysql --version` debe
+  mostrar 8.4.x). Producción usa la misma versión ([deployment.md](./deployment.md)). No se usa
+  Docker en local.
+- **Mailpit** (un solo ejecutable, en el PATH).
 - **Expo Go** en el celular (Android o iPhone), en la misma red Wi-Fi que la computadora. Si la
   red de la escuela aísla a los dispositivos, usa el hotspot del celular.
 - Conexión a internet para las teselas del mapa (OpenFreeMap, sin API key). Para presentar sin
@@ -27,7 +30,8 @@ como notificaciones locales sin Firebase ni Expo Push. Para probar push remota r
 ## Configuración
 
 ```bash
-# MySQL local en 3306 (crear BD y usuario: backend/db/create-local-db.sql)
+# MySQL local en 3306: crea las BD recoleccion y recoleccion_test y el usuario app_user
+mysql -u root -p < backend/db/create-local-db.sql
 mailpit                         # SMTP en 1025, UI en http://localhost:8025
 
 cd backend
@@ -73,10 +77,15 @@ npm run simulate -- --truck R-01 --speed 25 --interval 5 --loop
 ## Pruebas automáticas
 
 ```bash
-cd backend   && npm run lint && npm test -- --coverage   # unit + integración (MySQL de docker-compose.test.yml); ≥70% en services/
+cd backend   && npm run lint && npm test -- --coverage   # unit + integración (BD recoleccion_test del MySQL local); ≥70% en services/
 cd admin-web && npm run lint && npm test
 cd mobile    && npm run lint && npm test
 ```
+
+Las pruebas de integración del backend usan la BD `recoleccion_test` del mismo MySQL local
+(configurada en `backend/.env.test`), nunca la BD `recoleccion` de desarrollo: el helper se niega
+a correr si el nombre de la BD no termina en `_test`. Jest la migra al iniciar y vacía las tablas
+entre pruebas.
 
 CI (`.github/workflows/ci.yml`) ejecuta lo mismo por carpeta; un fallo bloquea el despliegue.
 

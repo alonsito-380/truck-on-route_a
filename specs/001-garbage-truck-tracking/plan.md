@@ -42,12 +42,12 @@ Expo Go): Expo Router, NativeWind, `react-native-webview` + `maplibre-gl` (mapa 
 TanStack Query, Zustand · Web: React Router 7 (SPA), Tailwind CSS 4, `maplibre-gl`, `terra-draw`,
 `socket.io-client`, TanStack Query, Zustand
 
-**Storage**: MySQL 8.4 LTS (InnoDB, tipos espaciales SRID 4326), administrado en la nube en
-producción (8.0 aceptable si el proveedor no ofrece 8.4); fotos en Cloudflare R2 (S3) en
+**Storage**: MySQL **8.4 LTS** (InnoDB, tipos espaciales SRID 4326) en local (instalado en la PC,
+sin Docker) y en producción (administrado en la nube); fotos en Cloudflare R2 (S3) en
 producción y en disco en desarrollo; en el celular del chofer `expo-sqlite` (datos offline) y `expo-secure-store`
 (tokens)
 
-**Testing**: Jest + Supertest (backend, unit + integración con MySQL en Docker); `jest-expo` +
+**Testing**: Vitest + Supertest (backend, unit + integración contra la BD `recoleccion_test` del MySQL local); `jest-expo` +
 React Native Testing Library (móvil); Vitest + React Testing Library (web); ESLint + Prettier
 
 **Target Platform**: **Prioridad: demo local** (proyecto escolar a presentar al municipio):
@@ -133,8 +133,6 @@ specs/001-garbage-truck-tracking/
 ### Source Code (repository root)
 
 ```text
-docker-compose.yml           # mysql:8.4 + mailpit (desarrollo)
-docker-compose.test.yml      # mysql para pruebas de integración
 .github/workflows/
 ├── ci.yml                   # lint + test por carpeta
 └── deploy.yml               # build imágenes → GHCR → staging → (aprobación) → producción
@@ -222,4 +220,3 @@ equipo confirme:
 | 2 | Licencias BSD-3 (`maplibre-gl`), MIT-0 (`nodemailer`) e ISC además de MIT/Apache-2.0 | Son licencias permisivas; no existe librería de mapas web madura MIT/Apache sin proveedor propietario. Se interpreta "(MIT, Apache 2.0)" como ejemplos de licencias permisivas, aplicado a dependencias directas (las transitivas ISC/BSD son inevitables en npm) | Google Maps/Mapbox: licencias propietarias y de pago |
 | 3 | Posible diferencia de versión de Tailwind entre web (4.x) y móvil (3.4 vía NativeWind 4) | NativeWind 5 (Tailwind 4) solo se usa si ya es estable; la constitución prohíbe Beta | Forzar Tailwind 4 en móvil exigiría una versión preliminar de NativeWind |
 | 4 | Llaves GPS: el *pepper* vive en `.env`; las llaves por dispositivo se generan en ejecución y se guardan hasheadas | Las llaves individuales se crean desde el panel y no pueden estar en variables de entorno | Una variable de entorno por camión no escala y requiere redeploy por alta |
-| 5 | MySQL 8.0 en lugar de 8.4 si el proveedor administrado aún no ofrece 8.4 | La constitución pide LTS; un servicio administrado con respaldos/PITR pesa más en producción que la versión menor, y el diseño solo usa funciones disponibles desde 8.0 | Autoadministrar MySQL 8.4 en la VM pierde PITR y concentra la operación en el equipo |

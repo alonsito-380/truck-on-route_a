@@ -2,9 +2,9 @@
 
 **Feature**: `001-garbage-truck-tracking` | **Fecha**: 2026-10-21 | **Plan**: [plan.md](./plan.md)
 
-MySQL 8.4, motor InnoDB, `utf8mb4`. Tablas y columnas en `snake_case` (constitución §4). Todas las
+MySQL 8.4 LTS (local y producción), motor InnoDB, `utf8mb4`. Tablas y columnas en `snake_case` (constitución §4). Todas las
 fechas/hora en UTC (`DATETIME(3)`); la conversión a hora local usa `APP_TIMEZONE`. Geometrías con
-SRID 4326 (`POINT`, `POLYGON`, `LINESTRING`) y orden de ejes lat/long según MySQL 8; en la API
+SRID 4326 (`POINT`, `POLYGON`, `LINESTRING`) y orden de ejes lat/long según MySQL 8.4; en la API
 se intercambian como GeoJSON (`[lng, lat]`). Todas las consultas son SQL nativo con
 marcadores `?` en `/backend/src/models`.
 
@@ -181,7 +181,6 @@ Restricción en servicio: un chofer no puede tener dos turnos el mismo `weekday`
 | economic_number | VARCHAR(20) | UNIQUE |
 | plates | VARCHAR(15) | UNIQUE |
 | status | ENUM('active','maintenance','out_of_service','retired') | `retired` = dado de baja |
-| default_driver_id | FK→users NULL | chofer asignado al camión (FR-048) |
 | last_lat / last_lng | DECIMAL(9,6) NULL | última posición conocida (FR-011) |
 | last_recorded_at | DATETIME(3) NULL | hora del GPS |
 | last_received_at | DATETIME(3) NULL | hora de recepción; base de "Sin señal" |

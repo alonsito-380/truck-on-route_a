@@ -12,13 +12,14 @@ y notificaciones, preferir servicios gratuitos o con plan gratuito.
 
 ## R1. Versiones del stack
 
-- **Decision**: Node.js 24 LTS; Express 5.x; MySQL 8.4 LTS; React 19.x; Vite (última estable)
+- **Decision**: Node.js 24 LTS; Express 5.x; MySQL 8.4 LTS en local y en producción; React 19.x; Vite (última estable)
   con React Router 7 en modo SPA (declarativo/data router, sin framework mode ni SSR); Expo SDK
   estable más reciente (con su versión de React Native asociada) y Expo Router; Tailwind CSS 4.x
   en `/admin-web`; NativeWind en su última versión estable en `/mobile`.
 - **Rationale**: La constitución exige últimas versiones estables/LTS sin Beta ni Deprecated.
   Express 5 es la línea estable actual; MySQL 8.4 es la LTS con soporte espacial completo
-  (SRID 4326, `ST_Contains`).
+  (SRID 4326, `ST_Contains`). Local, CI y producción usan la misma versión (8.4), así que no hay
+  diferencias de comportamiento entre entornos.
 - **NativeWind / Tailwind**: NativeWind 4.x depende de Tailwind 3.4; NativeWind 5 (Tailwind 4)
   se usa solo si ya está publicado como estable al iniciar la implementación. Si no lo está,
   `/mobile` usa NativeWind 4 + Tailwind 3.4 y `/admin-web` Tailwind 4 (ver Complexity Tracking).
@@ -194,7 +195,7 @@ y notificaciones, preferir servicios gratuitos o con plan gratuito.
 
 - **Decision**: `nodemailer` (MIT-0) por SMTP genérico. Proveedor: **Brevo** plan gratuito
   (300 correos/día), suficiente para recuperaciones de contraseña. En desarrollo: **Mailpit**
-  (MIT) en Docker. El proveedor se cambia solo con variables `SMTP_*`.
+  (MIT), ejecutable local. El proveedor se cambia solo con variables `SMTP_*`.
 - **Mecanismo**: código numérico de 6 dígitos enviado por correo, válido 60 min, máximo
   5 intentos; se guarda hasheado (SHA-256). Funciona igual en la app y en el panel sin
   necesidad de *deep links* ni página pública adicional.
@@ -244,8 +245,11 @@ y notificaciones, preferir servicios gratuitos o con plan gratuito.
 ## R15. Testing, lint y CI
 
 - **Decision**:
-  - Backend: Jest + Supertest. Unitarios de controladores con modelos mockeados; integración
-    contra MySQL real (contenedor de `docker-compose.test.yml`), incluido el endpoint GPS.
+  - Backend: Vitest + Supertest (Jest con ESM requiere el flag experimental
+    `--experimental-vm-modules`, que la constitución §1 no permite). Unitarios de controladores con modelos mockeados; integración
+    contra MySQL real: la BD `recoleccion_test` del MySQL local (separada de la BD
+    `recoleccion` de desarrollo; el helper se niega a correr si el nombre no termina en `_test`),
+    incluido el endpoint GPS. Sin Docker en local.
     Cobertura ≥ 70% en `services/` (ETA, avisos, señal) con umbral en `jest.config`.
   - Móvil: `jest-expo` + React Native Testing Library (utilitarios: formato de ETA, reprogramación
     de recordatorios, almacenamiento offline).
@@ -261,7 +265,7 @@ y notificaciones, preferir servicios gratuitos o con plan gratuito.
 
   | Necesidad | Local | ¿Cuenta? | ¿Tarjeta? |
   |---|---|---|---|
-  | Base de datos | MySQL Community 8.4 (Docker o instalador) | No | No |
+  | Base de datos | MySQL Community 8.4 LTS (instalador; misma versión que producción) | No | No |
   | Correo | Mailpit (captura SMTP local, UI en :8025) | No | No |
   | Mapas | MapLibre + OpenFreeMap (sin API key) | No | No |
   | Dirección (texto) | Geocodificador nativo del celular vía `expo-location` | No | No |
@@ -282,9 +286,9 @@ y notificaciones, preferir servicios gratuitos o con plan gratuito.
 - **Docker Desktop**: es gratuito para uso personal, educativo y para organizaciones pequeñas,
   pero su licencia exige una suscripción de pago en organizaciones grandes (más de 250
   empleados o más de USD 10 M de ingresos), que podría ser el caso de un municipio. Para no
-  depender de eso, el `quickstart` ofrece tres alternativas: Docker Engine en Linux/WSL2,
-  Podman o Rancher Desktop (gratuitos), o instalar MySQL Community y el binario de Mailpit
-  directamente.
+  depender de eso, **en local no se usa Docker**: MySQL Community y el binario de Mailpit se
+  instalan directamente en la PC, y las pruebas de integración usan una BD de prueba aparte en
+  ese mismo MySQL. Docker solo se usa en la VM de producción (Docker Engine en Linux, gratuito).
 - **Mapa sin internet (opcional)**: OpenFreeMap necesita conexión. Para presentar sin internet
   se puede descargar un extracto PMTiles del municipio (Protomaps, gratuito) y servirlo desde el
   backend en desarrollo. Como la URL del estilo viene de `/config/public` (R21), no hace falta
@@ -335,7 +339,7 @@ y notificaciones, preferir servicios gratuitos o con plan gratuito.
 
 ## R19. MySQL administrado
 
-- **Decision**: MySQL administrado (8.4 si está disponible, si no 8.0) con TLS obligatorio,
+- **Decision**: MySQL 8.4 LTS administrado con TLS obligatorio,
   acceso solo desde la VM, usuarios separados para la app, las migraciones y los respaldos, y
   `sql_require_primary_key = ON`. Las migraciones son archivos `.sql` versionados y aplicados
   por `scripts/migrate.js` (tabla `schema_migrations`). Siguen el patrón expand/contract para

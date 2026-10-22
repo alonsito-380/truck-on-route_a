@@ -26,6 +26,15 @@
 - Q: ¿A qué hora debe llegarle al chofer el recordatorio de la noche anterior a su turno? → A: A
   las 20:00 del día anterior, igual para todos los choferes.
 
+### Session 2026-10-22
+
+- Q: Si el horario semanal de un chofer y la asignación vigente de una ruta no coinciden, ¿cuál
+  determina su estado, su camión y su ruta de hoy? → A: La asignación vigente es la única fuente
+  de verdad para el estado "Activo", el camión que ven los ciudadanos y la ruta del chofer; el
+  horario semanal solo sirve para mostrar horarios y programar recordatorios. Si la ruta asignada
+  no opera hoy, el chofer ve "Activo" con el mensaje "Hoy no hay recolección en tu ruta" y su
+  próximo turno.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ver el camión en el mapa y su tiempo de llegada (Priority: P1)
@@ -188,6 +197,9 @@ y su ruta; luego se desconecta de internet y sigue consultando su ruta y su hora
 7. **Given** un chofer que inició sesión, **When** pierde la conexión, **Then** puede consultar
    la ruta del día y el horario semanal guardados en su celular.
 8. **Given** un chofer, **When** desactiva los recordatorios, **Then** deja de recibirlos.
+9. **Given** un chofer con una ruta asignada que no opera hoy, **When** abre su pantalla
+   principal, **Then** ve "Activo", el mensaje "Hoy no hay recolección en tu ruta" y su próximo
+   turno.
 
 ---
 
@@ -307,6 +319,10 @@ puede iniciar sesión.
   periodo "Sin señal"): se envía solo el aviso de entrada a la colonia.
 - Un chofer recibe una ruta nueva para hoy después de la hora de su recordatorio: el recordatorio
   ya pasado no se envía.
+- El horario semanal de un chofer indica una ruta o un camión distintos a los de la asignación
+  vigente: el estado del chofer, su ruta de hoy y el camión que ven los ciudadanos siguen la
+  asignación vigente; el horario semanal solo cambia lo que se muestra en "Mi horario semanal" y
+  los recordatorios.
 - El chofer cierra sesión: se borran su ruta y su horario guardados en el celular y se cancelan
   sus recordatorios.
 - El ciudadano cambia el domicilio a otra colonia el mismo día: los avisos de llegada se aplican
@@ -421,11 +437,14 @@ puede iniciar sesión.
 
 **Sección del chofer**
 
-- **FR-040**: El chofer DEBE ver su estado "Activo" cuando tiene una ruta asignada e "Inactivo"
-  con el mensaje "No tienes ruta asignada" cuando no la tiene; el estado DEBE cambiar
+- **FR-040**: El chofer DEBE ver su estado "Activo" cuando tiene una asignación vigente (FR-052)
+  e "Inactivo" con el mensaje "No tienes ruta asignada" cuando no la tiene; el estado DEBE
+  depender solo de la asignación vigente, no del horario semanal, y DEBE cambiar
   automáticamente al asignar o quitar la ruta.
-- **FR-041**: El chofer activo DEBE ver su camión asignado, la ruta de hoy (colonias en orden,
-  horario y recorrido en el mapa) y la fecha y hora de la asignación.
+- **FR-041**: El chofer activo DEBE ver el camión y la ruta de su asignación vigente: si la ruta
+  opera hoy, las colonias en orden, el horario, el recorrido en el mapa y la fecha y hora de la
+  asignación; si la ruta no opera hoy, el mensaje "Hoy no hay recolección en tu ruta" y su
+  próximo turno.
 - **FR-042**: El chofer DEBE ver su horario semanal: días que trabaja, hora de inicio de cada
   turno y ruta de cada día.
 - **FR-043**: El chofer DEBE recibir un recordatorio a las 20:00 del día anterior a cada turno,
@@ -442,14 +461,17 @@ puede iniciar sesión.
 - **FR-047**: El administrador DEBE poder dar de alta, editar y dar de baja camiones con número
   económico, placas, identificador del dispositivo GPS y estado (activo, en mantenimiento o
   fuera de servicio).
-- **FR-048**: El administrador DEBE poder crear, editar y desactivar cuentas de choferes y
-  asignar un chofer a cada camión.
+- **FR-048**: El administrador DEBE poder crear, editar y desactivar cuentas de choferes; la
+  relación entre chofer y camión se establece con la asignación de ruta (FR-052).
 - **FR-049**: El administrador DEBE poder registrar colonias con su nombre y su zona en el mapa.
 - **FR-050**: El administrador DEBE poder crear rutas indicando sus colonias, el orden, los días y
   el horario.
 - **FR-051**: El administrador DEBE poder configurar el horario semanal de cada chofer: días de
   trabajo, hora de inicio del turno y ruta y camión de cada día; estos días y horarios DEBEN ser
-  los mismos que ven los ciudadanos en el calendario.
+  los mismos que ven los ciudadanos en el calendario. El horario semanal solo se usa para
+  mostrar el horario al chofer (FR-042) y programar sus recordatorios (FR-043); NO DEBE
+  determinar el estado del chofer, su ruta de hoy ni el camión que ven los ciudadanos, que
+  dependen solo de la asignación vigente (FR-052).
 - **FR-052**: El administrador DEBE poder asignar y quitar un camión y un chofer a cada ruta, con
   los efectos sobre el estado del chofer y la visibilidad del camión descritos en FR-018 y
   FR-040. Una ruta DEBE tener como máximo un camión y un chofer asignados a la vez; para
@@ -476,17 +498,18 @@ puede iniciar sesión.
   detectados o corregidos manualmente por el ciudadano.
 - **Sesión**: Sesión abierta de un usuario en un dispositivo; puede cerrarse desde otro
   dispositivo.
-- **Camión**: Número económico, placas, estado (activo, en mantenimiento, fuera de servicio) y
-  chofer asignado.
+- **Camión**: Número económico, placas y estado (activo, en mantenimiento, fuera de servicio);
+  su chofer se determina por la asignación vigente.
 - **Dispositivo GPS**: Identificador único y credencial propia; pertenece a un camión.
 - **Posición**: Ubicación de un camión con fecha y hora; la más reciente es la última posición
   conocida.
 - **Colonia**: Nombre y zona en el mapa.
 - **Ruta**: Colonias en orden, días de la semana, horario y recorrido.
 - **Asignación**: Relación de una ruta con un camión y un chofer, con fecha y hora de asignación;
-  cada ruta tiene como máximo una asignación vigente.
+  cada ruta tiene como máximo una asignación vigente. La asignación vigente es la única fuente de
+  verdad del estado del chofer, su ruta y el camión que ven los ciudadanos.
 - **Horario semanal**: Para cada chofer y día, si trabaja, la hora de inicio del turno y la ruta y
-  camión que le tocan.
+  camión que le tocan; solo sirve para mostrar horarios y programar recordatorios.
 - **Aviso enviado**: Registro de que un ciudadano recibió un tipo de aviso en una fecha, para no
   repetirlo ese día.
 - **Pregunta frecuente / Datos de contacto**: Contenido de Ayuda y soporte editable por el
