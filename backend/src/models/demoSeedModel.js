@@ -136,3 +136,33 @@ export async function insertSetting(conn, key, value) {
     conn,
   );
 }
+
+/** demo:reset — today's positions, visits and notices of one truck, and its last position. */
+export async function resetTruckDay(conn, { truckId, serviceDate, since }) {
+  await execute(
+    `DELETE FROM notification_logs
+     WHERE service_date = ? AND colonia_id IN (
+       SELECT rc.colonia_id FROM route_colonias rc
+       JOIN route_assignments a ON a.route_id = rc.route_id
+       WHERE a.active_truck_id = ?)`,
+    [serviceDate, truckId],
+    conn,
+  );
+  await execute(
+    'DELETE FROM colonia_visits WHERE truck_id = ? AND service_date = ?',
+    [truckId, serviceDate],
+    conn,
+  );
+  await execute(
+    'DELETE FROM truck_positions WHERE truck_id = ? AND recorded_at >= ?',
+    [truckId, since],
+    conn,
+  );
+  await execute(
+    `UPDATE trucks SET last_lat = NULL, last_lng = NULL, last_recorded_at = NULL,
+       last_received_at = NULL, last_speed_kmh = NULL
+     WHERE id = ?`,
+    [truckId],
+    conn,
+  );
+}
