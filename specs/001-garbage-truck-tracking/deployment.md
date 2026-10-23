@@ -201,6 +201,7 @@ generan con `openssl rand -base64 48`.
 | `S3_ENDPOINT` / `S3_REGION` / `S3_BUCKET` | `https://<account>.r2.cloudflarestorage.com` / `auto` / `recoleccion-fotos` | |
 | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | llave de R2 limitada al bucket de fotos | ✅ |
 | `MAP_STYLE_URL` | `https://tiles.openfreemap.org/styles/liberty` (se entrega en `/config/public`) | |
+| `MAP_STYLE_DARK_URL` | `https://tiles.openfreemap.org/styles/dark` (tema oscuro; se entrega en `/config/public`) | |
 | `SENTRY_DSN` | opcional | |
 
 Variables del script de respaldo (en `/opt/recoleccion/backup.env`, `600`): `BACKUP_DB_USER`,

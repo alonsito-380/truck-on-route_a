@@ -42,6 +42,10 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 - Toda ruta protegida de Express usa `authenticate` + `requireRole(...)` con los roles
   permitidos explícitos (constitución §2).
 - Rutas de Express en `camelCase` (`/admin/auditLogs`, `/me/pushTokens`), constitución §4.
+- Toda pantalla sigue la [Guía de diseño de plan.md](./plan.md#guía-de-diseño-ui): tokens de color
+  (nunca hex sueltos en componentes), Atkinson Hyperlegible, táctiles ≥ 48 dp, etiquetas visibles
+  en los campos, estados con ícono + texto + color, y tema claro y oscuro. Se usan los componentes de
+  `mobile/components/ui/` y `admin-web/src/components/ui/`.
 - Contratos: [rest-api.md](./contracts/rest-api.md),
   [socket-events.md](./contracts/socket-events.md), [gps-ingest.md](./contracts/gps-ingest.md).
 
@@ -53,12 +57,18 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 
 - [ ] T001 Crear la estructura raíz: `backend/`, `mobile/`, `admin-web/`, `README.md`, `.gitignore` (node_modules, `.env`, `backend/uploads/`, `.expo/`, `dist/`, `coverage/`), `.editorconfig` y `.prettierrc` (singleQuote, semi, printWidth 100)
 - [ ] T002 Inicializar `backend/package.json` (`"type": "module"`, `engines.node >= 24`) con dependencias: express@5, mysql2, socket.io, jsonwebtoken, bcrypt, zod, helmet, cors, cookie-parser, express-rate-limit, dotenv, nodemailer, expo-server-sdk, @turf/helpers, @turf/length, @turf/along, @turf/line-slice-along, @turf/nearest-point-on-line, @turf/boolean-point-in-polygon, multer, sharp, pino, date-fns, @date-fns/tz, ulid; dev: vitest, @vitest/coverage-v8, supertest, eslint, prettier. Scripts: `dev` (`node --watch src/server.js`), `start`, `test` (`vitest run`), `lint`, `db:migrate`, `db:seed`, `simulate`, `demo:reset`
-- [ ] T003 [P] Crear `mobile/` con `npx create-expo-app@latest` usando **el SDK que soporta el Expo Go publicado en las tiendas**, con Expo Router. Instalar con `npx expo install`: nativewind, tailwindcss (la versión que pida NativeWind estable), react-native-webview, expo-location, expo-notifications, expo-secure-store, expo-sqlite, expo-image-picker, @react-native-community/netinfo, react-native-reanimated, react-native-safe-area-context. Con npm: socket.io-client, @tanstack/react-query, zustand, maplibre-gl. Configurar `mobile/tailwind.config.js`, `mobile/global.css`, `mobile/babel.config.js` y `mobile/metro.config.js` según la guía de NativeWind. Verificar que `npx expo start` abre en Expo Go
-- [ ] T004 [P] Crear `admin-web/` con `npm create vite@latest` (plantilla react). Instalar react-router, tailwindcss@4 y @tailwindcss/vite, maplibre-gl, terra-draw, terra-draw-maplibre-gl-adapter, socket.io-client, @tanstack/react-query, zustand; dev: vitest, @vitest/coverage-v8, @testing-library/react, jsdom. En `admin-web/vite.config.js`, proxy de `/api` y `/socket.io` (con `ws: true`) a `http://localhost:3000`, para trabajar con el mismo origen que en producción
+- [ ] T003 [P] Crear `mobile/` con `npx create-expo-app@latest` usando **el SDK que soporta el Expo Go publicado en las tiendas**, con Expo Router. Instalar con `npx expo install`: nativewind, tailwindcss (la versión que pida NativeWind estable), react-native-webview, expo-location, expo-notifications, expo-secure-store, expo-sqlite, expo-image-picker, @react-native-community/netinfo, react-native-reanimated, react-native-safe-area-context, expo-font, expo-splash-screen, @expo-google-fonts/atkinson-hyperlegible. Con npm: socket.io-client, @tanstack/react-query, zustand, maplibre-gl. Configurar `mobile/tailwind.config.js`, `mobile/global.css`, `mobile/babel.config.js` y `mobile/metro.config.js` según la guía de NativeWind. Verificar que `npx expo start` abre en Expo Go
+- [ ] T004 [P] Crear `admin-web/` con `npm create vite@latest` (plantilla react). Instalar react-router, tailwindcss@4 y @tailwindcss/vite, @fontsource/atkinson-hyperlegible, maplibre-gl, terra-draw, terra-draw-maplibre-gl-adapter, socket.io-client, @tanstack/react-query, zustand; dev: vitest, @vitest/coverage-v8, @testing-library/react, jsdom. En `admin-web/vite.config.js`, proxy de `/api` y `/socket.io` (con `ws: true`) a `http://localhost:3000`, para trabajar con el mismo origen que en producción
 - [ ] T005 [P] Configurar ESLint (flat config) con la regla `max-lines: ["error", 300]` y Prettier en `backend/eslint.config.js`, `mobile/eslint.config.js` y `admin-web/eslint.config.js`. Ignorar `mobile/assets/map/mapHtml.generated.js`
-- [ ] T006 [P] Crear `backend/.env.example` con: `NODE_ENV=development`, `PORT=3000`, `APP_TIMEZONE=America/Mexico_City`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_NAME=recoleccion`, `DB_USER=app_user`, `DB_PASSWORD=`, `DB_POOL_LIMIT=10`, `JWT_ACCESS_SECRET=`, `JWT_ACCESS_SECRET_PREVIOUS=`, `JWT_ACCESS_TTL=15m`, `GPS_KEY_PEPPER=`, `SMTP_HOST=127.0.0.1`, `SMTP_PORT=1025`, `SMTP_USER=`, `SMTP_PASSWORD=`, `MAIL_FROM="Servicio de Limpia <no-responder@demo.local>"`, `PUSH_DRIVER=socket`, `EXPO_ACCESS_TOKEN=`, `STORAGE_DRIVER=disk`, `UPLOADS_DIR=./uploads`, `MAP_STYLE_URL=https://tiles.openfreemap.org/styles/liberty`, `ADMIN_WEB_ORIGIN=http://localhost:5173`, `DEMO_GPS_DEVICE_KEY=`, `DEMO_USER_PASSWORD=`, `LOG_LEVEL=debug`. Crear también `mobile/.env.example` (`EXPO_PUBLIC_API_URL=http://192.168.X.X:3000`) y `admin-web/.env.example` (`VITE_API_URL=/api/v1`)
+- [ ] T006 [P] Crear `backend/.env.example` con: `NODE_ENV=development`, `PORT=3000`, `APP_TIMEZONE=America/Mexico_City`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_NAME=recoleccion`, `DB_USER=app_user`, `DB_PASSWORD=`, `DB_POOL_LIMIT=10`, `JWT_ACCESS_SECRET=`, `JWT_ACCESS_SECRET_PREVIOUS=`, `JWT_ACCESS_TTL=15m`, `GPS_KEY_PEPPER=`, `SMTP_HOST=127.0.0.1`, `SMTP_PORT=1025`, `SMTP_USER=`, `SMTP_PASSWORD=`, `MAIL_FROM="Servicio de Limpia <no-responder@demo.local>"`, `PUSH_DRIVER=socket`, `EXPO_ACCESS_TOKEN=`, `STORAGE_DRIVER=disk`, `UPLOADS_DIR=./uploads`, `MAP_STYLE_URL=https://tiles.openfreemap.org/styles/liberty`, `MAP_STYLE_DARK_URL=https://tiles.openfreemap.org/styles/dark` (verificar en openfreemap.org que el estilo exista; si no, usar `positron`), `ADMIN_WEB_ORIGIN=http://localhost:5173`, `DEMO_GPS_DEVICE_KEY=`, `DEMO_USER_PASSWORD=`, `LOG_LEVEL=debug`. Crear también `mobile/.env.example` (`EXPO_PUBLIC_API_URL=http://192.168.X.X:3000`) y `admin-web/.env.example` (`VITE_API_URL=/api/v1`)
 - [ ] T007 [P] Crear `backend/db/create-local-db.sql` (CREATE DATABASE `recoleccion` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci; CREATE DATABASE `recoleccion_test` con el mismo charset/collation; CREATE USER `app_user`@`localhost`; GRANT ALL sobre `recoleccion.*` y sobre `recoleccion_test.*`). Para el MySQL 8.4 local; sin Docker
 - [ ] T008 [P] Configurar pruebas: `backend/vitest.config.js` (`environment: 'node'`, coverage v8 con umbral de 70% para `src/services/**`, `fileParallelism: false` para las pruebas de integración con MySQL), `mobile/jest.config.js` (preset jest-expo, `coverageThreshold` de 70% en `services/**` y `hooks/**`) y `admin-web/vitest.config.js` (jsdom, coverage v8 con umbral de 70% en `src/services/**` y `src/hooks/**`)
+- [ ] T008b [P] Preparar la identidad gráfica a partir de `docs/diseno/WhatsApp Image 2026-10-22 at 22.14.13.jpeg` (logo de 1254 px):
+  - exportar `mobile/assets/images/icon.png` (1024 × 1024);
+  - exportar `mobile/assets/images/adaptive-icon.png` (logo al 66 % centrado sobre transparente, para que Android no recorte el texto) y `splash-icon.png`;
+  - exportar `admin-web/public/favicon.png` (64 px; en tamaños pequeños, la marca simplificada);
+  - crear `mobile/assets/images/logo-mark.png` y `admin-web/src/assets/logo-mark.svg`: camión blanco en un círculo `#0B6E35`;
+  - en `mobile/app.json`, configurar `icon`, `android.adaptiveIcon` (`backgroundColor: "#0B6E35"`) y el plugin `expo-splash-screen` (fondo `#F4F6F4` y `dark.backgroundColor: "#101411"`), con `userInterfaceStyle: "automatic"`
 
 ---
 
@@ -110,7 +120,7 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 - [ ] T023 [P] Crear `backend/src/services/audit/auditService.js` con `record(conn, {userId, action, entityType, entityId, details})`, que rechaza claves con datos personales (`email`, `phone`, `fullName`, `password`) en `details`
 - [ ] T024 Crear `backend/src/middlewares/authenticate.js` (lee `Authorization: Bearer` o la cookie `access_token`, verifica el JWT y que la sesión `sid` siga activa con `sessionModel.findActiveById`, y deja `req.user = {id, role, sessionId}`) y `backend/src/middlewares/requireRole.js` (`requireRole(...roles)` → 403 `FORBIDDEN`)
 - [ ] T025 Crear `backend/src/controllers/authController.js` y `backend/src/routes/authRoutes.js` con `POST /auth/login` (`{email, password, client, deviceLabel}`; las cuentas `disabled`/`deleted` reciben 401; con `client=web` solo entra `admin`; web recibe las cookies `httpOnly`, `secure: true` (siempre; los navegadores la aceptan en `http://localhost`, y el panel usa el proxy de Vite) y `sameSite: 'strict'`), `POST /auth/refresh` (con rotación) y `POST /auth/logout`, con un rate limit de 10/min por IP
-- [ ] T026 Crear `backend/src/controllers/systemController.js` y `backend/src/routes/systemRoutes.js`: `GET /healthz` (`SELECT 1` con timeout de 2 s) y `GET /api/v1/config/public` → `{mapStyleUrl, privacyNoticeVersion, minAppVersion}`
+- [ ] T026 Crear `backend/src/controllers/systemController.js` y `backend/src/routes/systemRoutes.js`: `GET /healthz` (`SELECT 1` con timeout de 2 s) y `GET /api/v1/config/public` → `{mapStyleUrl, mapStyleDarkUrl, privacyNoticeVersion, minAppVersion}`
 - [ ] T027 Crear `backend/src/app.js` (helmet, `express.json({limit: '100kb'})`, cookie-parser, cors solo para `ADMIN_WEB_ORIGIN` y la red local en desarrollo, `trust proxy`, montaje de los routers en `/api/v1` y errorHandler; exporta `app` sin `listen`)
 - [ ] T028 Crear `backend/src/sockets/index.js` (Socket.IO sobre el servidor HTTP; autenticación del handshake con `auth.token` o la cookie `access_token` mediante `tokenService` + `sessionModel`; une el socket a `user:{id}` y, si es admin, a `admin:monitor`), `backend/src/sockets/rooms.js` (helpers con los nombres de rooms) y `backend/src/sockets/emitters.js` (`emitToRoute`, `emitToColonia`, `emitToUser`, `emitToAdmins`, `disconnectSession`; usa el `io` registrado)
 - [ ] T029 Crear `backend/src/server.js`: servidor http + app + sockets + arranque de los *jobs* registrados. En `SIGINT`/`SIGTERM` cierra en orden: io, jobs, server y `pool.end()`
@@ -131,19 +141,32 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 
 ### Móvil (Expo Go)
 
-- [ ] T034 Crear `mobile/assets/map/map.template.html`: página con MapLibre GL JS que recibe por `window.ReactNativeWebView` / `message` los comandos `setStyle`, `setRoute(GeoJSON)`, `setZones`, `setTruck({lat, lng, heading, status})`, `setHome`, `fitBounds` y `enablePinDrag`, y envía de vuelta `ready`, `tap` y `pinMoved`. Incluye el estilo `offline` (fondo liso sin teselas) y la atribución "© OpenStreetMap contributors"
+- [ ] T034 Crear `mobile/assets/map/map.template.html`: página con MapLibre GL JS que recibe por `window.ReactNativeWebView` / `message` los comandos `setStyle`, `setRoute(GeoJSON)`, `setZones`, `setTruck({lat, lng, heading, status})`, `setHome`, `fitBounds`, `enablePinDrag` y `setTheme({colors, reduceMotion})`, y envía de vuelta `ready`, `tap` y `pinMoved`. Incluye el estilo `offline` (fondo liso sin teselas, en claro y oscuro) y la atribución "© OpenStreetMap contributors". Dibuja según la guía de diseño: recorrido `accent` de 5 px, zona `primary` al 15 %, camión de 40 px con borde blanco y el color de su estado, y sin animación si `reduceMotion` está activo
 - [ ] T035 Crear `mobile/scripts/build-map-html.js`: incrusta `node_modules/maplibre-gl/dist/maplibre-gl.js` y su CSS dentro de la plantilla y genera `mobile/assets/map/mapHtml.generated.js` (`export const MAP_HTML = "..."`), para que el mapa funcione en Expo Go sin depender de un CDN. Agregar `"postinstall": "node scripts/build-map-html.js"` en `mobile/package.json`
 - [ ] T036 Crear `mobile/components/MapWebView.jsx`: `WebView` con `source={{ html: MAP_HTML }}`, cola de comandos hasta recibir `ready`, props declarativas (`styleUrl`, `route`, `zones`, `truck`, `home`, `offline`, `onTap`, `onPinMoved`) que se traducen a `postMessage`, y `className` de NativeWind
 - [ ] T037 [P] Crear `mobile/services/authStorage.js` (guardar, leer y borrar `accessToken`/`refreshToken` con `expo-secure-store`; nunca AsyncStorage) y `mobile/services/api.js` (fetch a `EXPO_PUBLIC_API_URL + /api/v1`, header Bearer, ante 401 un único refresh y reintento, errores `{code, message}` en español)
 - [ ] T038 [P] Crear `mobile/services/socket.js` (cliente `socket.io-client` con `auth: {token}` y `transports: ['websocket']`; al recibir `connect_error UNAUTHENTICATED` hace refresh y reconecta) y `mobile/hooks/useSocket.js` (Context `SocketProvider` que expone `socket` y `connected`)
 - [ ] T039 [P] Crear `mobile/hooks/useSessionStore.js` (Zustand: `user`, `status: 'loading'|'signedOut'|'signedIn'`, `signIn`, `signOut`, `hydrate` desde SecureStore + `GET /me`) y `mobile/services/config.js` (`GET /config/public` en caché de memoria)
-- [ ] T040 Crear `mobile/app/_layout.jsx` (QueryClientProvider, SocketProvider, `global.css` y redirección por rol: `citizen` → `(citizen)`, `driver` → `(driver)`, `admin` → pantalla "Usa el panel web para administrar") y `mobile/app/(auth)/login.jsx` (correo y contraseña, `client: 'mobile'`, `deviceLabel` desde `Platform`, errores en español)
+- [ ] T039b [P] Crear el tema móvil según la guía de diseño:
+  - `mobile/theme/tokens.js`: los colores de la tabla de plan.md para `light` y `dark`, más `statusColors` y la escala tipográfica;
+  - variables CSS de los tokens en `mobile/global.css` y su uso en `mobile/tailwind.config.js` (`colors.primary: 'rgb(var(--color-primary) / <alpha-value>)'`, ...), con `fontFamily` `sans`/`bold` = Atkinson Hyperlegible y los tamaños `display`, `title`, `heading`, `body`, `label` y `caption`;
+  - `mobile/hooks/useThemePreference.js` (Zustand: `'light'|'dark'|'system'`, aplica `colorScheme.set` de NativeWind y por defecto usa `'system'`).
+- [ ] T039c [P] Crear los componentes base en `mobile/components/ui/`:
+  - `AppButton` (variantes `primary`, `secondary`, `danger` y `ghost`; `min-h-14`; estado de carga; `accessibilityRole="button"`);
+  - `TextField` (etiqueta visible arriba, ícono a la izquierda, error debajo con ícono y botón "Mostrar" para contraseñas);
+  - `Card`, `ListRow` (ícono en un círculo `primary-container` de 48 dp, título, subtítulo, chevron o interruptor), `StatusBadge` (ícono + texto + color según la tabla de estados), `EmptyState`, `OfflineBanner`, `ScreenHeader` y `SegmentedControl`.
+  Ningún componente usa `style={{}}`; todo va con clases de NativeWind.
+- [ ] T039d [P] Escribir `mobile/__tests__/themeTokens.test.js` (calcula el contraste WCAG de cada par texto/fondo de `tokens.js` en claro y oscuro: ≥ 4.5:1 para texto y ≥ 3:1 para `outline` y `accent`) y `mobile/__tests__/ui.test.jsx` (`TextField` muestra la etiqueta y el error; `AppButton` deshabilitado no llama a `onPress`; `StatusBadge` muestra texto para cada estado)
+- [ ] T040 Crear `mobile/app/_layout.jsx` y `mobile/app/(auth)/login.jsx`:
+  - `_layout.jsx`: QueryClientProvider, SocketProvider y `global.css`; carga Atkinson Hyperlegible 400/700 con `useFonts` y mantiene el *splash* hasta tenerla; redirige por rol (`citizen` → `(citizen)`, `driver` → `(driver)`, `admin` → pantalla con la marca, "Usa el panel web para administrar" y Cerrar sesión).
+  - `login.jsx` según la guía (pantalla 2): marca, "Truck On Route" / "Tu ruta de recolección", tarjeta "Bienvenido de vuelta" con `TextField` de correo y contraseña, `client: 'mobile'`, `deviceLabel` desde `Platform`, y errores en español. Sin huella.
 
 ### Panel web
 
 - [ ] T041 [P] Crear `admin-web/src/services/api.js` (fetch a `VITE_API_URL` con `credentials: 'include'`, refresh automático ante 401) y `admin-web/src/services/socket.js` (`io('/', {withCredentials: true})`)
-- [ ] T042 [P] Crear `admin-web/src/components/map/MapView.jsx` (MapLibre GL JS con `mapStyleUrl` de `/config/public`, capas GeoJSON para zonas, recorridos y camiones con colores por estado, y atribución OSM) y `admin-web/src/hooks/usePublicConfig.js`
-- [ ] T043 Crear `admin-web/src/main.jsx`, `admin-web/src/router.jsx` (React Router en modo SPA con `ProtectedRoute` que exige rol `admin`), `admin-web/src/pages/LoginPage.jsx` y `admin-web/src/components/layout/AdminLayout.jsx` (menú lateral en español: Monitoreo, Camiones, Choferes, Colonias, Rutas, Horarios, Usuarios, Ayuda, Auditoría, Configuración; botón Cerrar sesión)
+- [ ] T041b [P] Crear el tema del panel: en `admin-web/src/theme.css`, los mismos tokens de la guía de diseño con `@theme` de Tailwind 4 y el modo oscuro por `prefers-color-scheme`; importar `@fontsource/atkinson-hyperlegible` 400/700. Crear `admin-web/src/components/ui/Button.jsx`, `Badge.jsx` (estados del camión con ícono + texto) y `EmptyState.jsx`
+- [ ] T042 [P] Crear `admin-web/src/components/map/MapView.jsx` (MapLibre GL JS con `mapStyleUrl` o `mapStyleDarkUrl` de `/config/public` según el tema, capas GeoJSON para zonas, recorridos y camiones con colores por estado, y atribución OSM) y `admin-web/src/hooks/usePublicConfig.js`
+- [ ] T043 Crear `admin-web/src/main.jsx`, `admin-web/src/router.jsx` (React Router en modo SPA con `ProtectedRoute` que exige rol `admin`), `admin-web/src/pages/LoginPage.jsx` y `admin-web/src/components/layout/AdminLayout.jsx` (marca arriba y barra superior con el nombre del administrador; menú lateral fijo en español: Monitoreo, Camiones, Choferes, Colonias, Rutas, Horarios, Usuarios, Ayuda, Auditoría, Configuración; botón Cerrar sesión)
 - [ ] T043b [P] Escribir `mobile/__tests__/api.test.js` y `admin-web/tests/services/api.test.js`: ante un 401 hace un único refresh y reintenta; un segundo 401 cierra la sesión; los errores llegan como `{code, message}` en español
 
 **Checkpoint**: `npm run db:migrate && npm run db:seed && npm run dev` levanta la API. El chofer y el ciudadano inician sesión en Expo Go, el admin en `localhost:5173`, y el mapa se ve en ambos.
@@ -211,10 +234,10 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 - [ ] T071 [P] [US1] Crear `mobile/services/etaFormat.js` (`formatEta(seconds)`, `formatPassed(date)`, `formatAgo(date)` en español y en `America/Mexico_City`)
 - [ ] T072 [P] [US1] Crear `mobile/components/LocationPermissionNotice.jsx` (explica que la ubicación solo sirve para centrar el mapa y detectar la colonia, FR-014) y `mobile/hooks/useCurrentColonia.js` (`requestForegroundPermissionsAsync`; si se concede, `getCurrentPositionAsync` → `/colonias/locate`; si se rechaza, la colonia del domicilio; si no hay ninguna, `needsChoice = true`)
 - [ ] T073 [US1] Crear `mobile/hooks/useColoniaLive.js`: snapshot con `useQuery(['live', coloniaId])`; emite `colonia:subscribe`; aplica `truck:position` al estado (posición, `etas` y ETA del domicilio = `max(0, homeProgressM − progressM) / avgSpeedMps`), `truck:status`, y vuelve a pedir el snapshot con `assignment:changed`/`route:changed` y al reconectar
-- [ ] T074 [P] [US1] Crear `mobile/components/EtaCard.jsx`: textos exactos "Aproximadamente X minutos" (colonia y domicilio), "El camión ya pasó por tu colonia hoy a las HH:MM", "Aún no hay un camión asignado a tu colonia", el próximo día y horario de paso, y el estado "Sin señal" con "hace X min" y el aviso de que el tiempo puede no ser exacto
-- [ ] T075 [P] [US1] Crear `mobile/components/ColoniaSearch.jsx` (barra de búsqueda con debounce de 300 ms → `/colonias/search` y lista de resultados)
-- [ ] T076 [US1] Crear `mobile/components/TruckMap.jsx` (`MapWebView` con la zona de la colonia, el recorrido, el marcador del camión animado (gris si está "Sin señal") y el marcador del domicilio) y `mobile/app/(citizen)/_layout.jsx` (tabs en español: Mapa, Calendario, Perfil, Ajustes)
-- [ ] T077 [US1] Crear `mobile/app/(citizen)/index.jsx`: la pantalla del mapa que integra `useCurrentColonia`, `ColoniaSearch`, `TruckMap`, `EtaCard` y `LocationPermissionNotice`. Si `needsChoice` es verdadero, pide elegir colonia; si el domicilio no pertenece a ninguna colonia, muestra el mensaje y enlaza a corregir la dirección
+- [ ] T074 [P] [US1] Crear `mobile/components/EtaCard.jsx`, el panel inferior fijo de la pantalla Mapa (guía de diseño): `StatusBadge`, el ETA en estilo `display` con `accessibilityLiveRegion="polite"` (anuncio como máximo 1 vez por minuto), el número económico y la última señal. Nunca muestra "0 min". Usa los textos exactos "Aproximadamente X minutos" (colonia y domicilio), "El camión ya pasó por tu colonia hoy a las HH:MM", "Aún no hay un camión asignado a tu colonia", el próximo día y horario de paso, y el estado "Sin señal" con "hace X min" y el aviso de que el tiempo puede no ser exacto
+- [ ] T075 [P] [US1] Crear `mobile/components/ColoniaSearch.jsx` (barra de búsqueda de 56 dp con debounce de 300 ms → `/colonias/search`, resultados en filas de 56 dp y "No encontramos esa colonia" si no hay resultados)
+- [ ] T076 [US1] Crear `mobile/components/TruckMap.jsx` (`MapWebView` con `mapStyleUrl`/`mapStyleDarkUrl` según el tema, la zona de la colonia, el recorrido, el camión animado con el color de su estado (`warning` si está "Sin señal", `neutral` si está fuera de servicio), el domicilio y un botón "Centrar en mi colonia" de 48 dp con `accessibilityLabel`). Crear también `mobile/app/(citizen)/_layout.jsx` (Stack) y `mobile/app/(citizen)/(tabs)/_layout.jsx` (barra inferior con ícono + texto: **Mapa · Calendario · Ayuda · Mi cuenta**; la activa con `primary-container`; sin menú lateral)
+- [ ] T077 [US1] Crear `mobile/app/(citizen)/(tabs)/index.jsx`: la pantalla Mapa de la guía de diseño. Cabecera compacta "¡Hola, {nombre}!" con el chip de la colonia, `ColoniaSearch`, `TruckMap` en casi toda la pantalla y `EtaCard` abajo; integra `useCurrentColonia` y `LocationPermissionNotice`. Muestra un `OfflineBanner` si no hay conexión. Si `needsChoice` es verdadero, pide elegir colonia; si el domicilio no pertenece a ninguna colonia, muestra el mensaje y enlaza a corregir la dirección
 
 **Checkpoint (MVP / demo mínima)**: en Expo Go, el ciudadano demo ve el camión del simulador moverse y el tiempo estimado bajar, en < 5 s por posición.
 
@@ -283,7 +306,7 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
   - `GET /privacyNotice`;
   - rate limit de 5/min por IP en `forgot` y `reset`.
 - [ ] T106 [US4] Ampliar `backend/src/controllers/meController.js` y `backend/src/routes/meRoutes.js` (creados en T031c) con `PATCH /me/preferences` `{notificationsEnabled?, remindersEnabled?, theme?}`. Las rutas solo para ciudadanos agregan `requireRole('citizen')`: `PUT /me/address` y `PUT/GET /me/photo` (T135), `POST /me/pushTokens` (T124) y `DELETE /me` (T136)
-- [ ] T107 [P] [US4] Crear `mobile/app/(auth)/register.jsx` (nombre, teléfono, correo y contraseña con validación en español; casilla "Acepto el aviso de privacidad" que abre `mobile/components/PrivacyNoticeModal.jsx` con el texto de `/privacyNotice`; botón deshabilitado sin aceptar) y el enlace desde `login.jsx`
+- [ ] T107 [P] [US4] Crear `mobile/app/(auth)/register.jsx` según la guía (pantalla 3: marca, "Crear cuenta" / "Únete a Truck On Route" y `TextField` con etiqueta e ícono para nombre, teléfono, correo y contraseña, con validación en español; casilla "Acepto el aviso de privacidad" que abre `mobile/components/PrivacyNoticeModal.jsx` con el texto de `/privacyNotice`; botón deshabilitado sin aceptar) y el enlace desde `login.jsx`
 - [ ] T108 [P] [US4] Crear `mobile/app/(auth)/forgot-password.jsx` (paso 1: correo; paso 2: código de 6 dígitos y nueva contraseña) y `admin-web/src/pages/ForgotPasswordPage.jsx` (mismo flujo, enlazada desde `LoginPage`)
 - [ ] T109 [US4] Completar `mobile/app/_layout.jsx` y `mobile/hooks/useSessionStore.js`: `hydrate` al iniciar (la sesión dura hasta el cierre manual, FR-005), protección de los grupos `(citizen)`/`(driver)` según el rol y pantalla de carga mientras hidrata
 
@@ -308,7 +331,7 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 - [ ] T114 [P] [US5] Crear `mobile/services/reminders.js`: `buildReminders` (puro) y `syncReminders(bundle, enabled)`, que cancela todas las notificaciones programadas y programa las de los próximos 14 días con `scheduleNotificationAsync` y trigger por fecha; crea el canal Android "recordatorios"
 - [ ] T115 [US5] Crear `mobile/hooks/useDriverOffline.js`: descarga `/driver/me/offline` al iniciar sesión, al reconectar (NetInfo) y al recibir `assignment:changed`/`schedule:changed`; guarda con `offlineStore` y llama a `syncReminders`; sin conexión devuelve lo guardado con `stale: true`
 - [ ] T115b [P] [US5] Escribir `mobile/__tests__/useDriverOffline.test.js` (con `offlineStore`, NetInfo y API mockeados): sin conexión devuelve lo guardado con `stale: true`; al reconectar descarga, guarda y llama a `syncReminders`
-- [ ] T116 [US5] Crear `mobile/app/(driver)/_layout.jsx` (tabs: Hoy, Mi horario semanal, Ajustes) y `mobile/app/(driver)/index.jsx`: insignia "Activo"/"Inactivo"; "No tienes ruta asignada"; si `serviceToday` es falso, "Activo" con el mensaje "Hoy no hay recolección en tu ruta", el camión y el próximo turno (fecha y hora), sin colonias ni mapa; camión; colonias en orden con hora aproximada; `MapWebView` con el recorrido (con `offline` si no hay conexión); fecha y hora de la asignación; aviso "Sin conexión: mostrando datos guardados"
+- [ ] T116 [US5] Crear `mobile/app/(driver)/_layout.jsx` (barra inferior con ícono + texto: Hoy · Mi horario · Ajustes; sigue el tema del sistema) y `mobile/app/(driver)/index.jsx`: `StatusBadge` "Activo" (`primary`) / "Inactivo" (`neutral`); "No tienes ruta asignada"; si `serviceToday` es falso, "Activo" con el mensaje "Hoy no hay recolección en tu ruta", el camión y el próximo turno (fecha y hora), sin colonias ni mapa; camión; colonias en orden con hora aproximada; `MapWebView` con el recorrido (con `offline` si no hay conexión); fecha y hora de la asignación; `OfflineBanner` "Sin conexión: mostrando datos guardados"
 - [ ] T117 [P] [US5] Crear `mobile/app/(driver)/schedule.jsx` (lista de lunes a domingo: trabaja o descansa, hora de inicio y ruta)
 - [ ] T118 [US5] Crear `mobile/app/(driver)/settings.jsx` (interruptor de recordatorios → `PATCH /me/preferences` + `syncReminders`; Cerrar sesión → `/auth/logout`, `offlineStore.clear()`, `cancelAllScheduledNotificationsAsync()` y borrado de tokens)
 
@@ -336,7 +359,7 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 - [ ] T124 [US6] Agregar `POST /me/pushTokens` `{expoPushToken}` (`requireRole('citizen')`) en `backend/src/controllers/meController.js` y `backend/src/routes/meRoutes.js`
 - [ ] T125 [P] [US6] Crear `mobile/services/notifications.js` (permiso de notificaciones, canal Android "avisos", `setNotificationHandler` para mostrarlas en primer plano, `showLocal({title, body})` con `trigger: null`, y `tryRegisterPushToken()` dentro de try/catch: en Expo Go puede fallar y no es un error)
 - [ ] T126 [US6] Crear `mobile/hooks/useArrivalNotifications.js` (escucha `notification:show` del socket y llama a `showLocal`; se monta en `mobile/app/(citizen)/_layout.jsx`)
-- [ ] T127 [US6] Crear `mobile/app/(citizen)/settings.jsx` con el interruptor "Avisos de llegada del camión" → `PATCH /me/preferences` (FR-030). US8 amplía esta pantalla
+- [ ] T127 [US6] Crear `mobile/app/(citizen)/(tabs)/account.jsx` (pestaña **Mi cuenta**: foto y nombre arriba; secciones "Cuenta", "Preferencias" y "Sesión" con `ListRow`, como la Configuración de las capturas) con el interruptor "Avisos de llegada del camión" en Preferencias → `PATCH /me/preferences` (FR-030). US8 amplía esta pantalla
 
 ---
 
@@ -348,8 +371,8 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 
 - [ ] T128 [P] [US7] Escribir `backend/tests/unit/services/calendarService.test.js` (`approxTime = start_time + entry_progress_m / velocidad predeterminada`, redondeado a 15 min; colonia en dos rutas; días sin servicio)
 - [ ] T129 [US7] Crear `backend/src/services/schedule/calendarService.js` y agregar `GET /colonias/:id/calendar` en `backend/src/controllers/coloniaController.js` y `backend/src/routes/coloniaRoutes.js` → `{colonia, days: [{weekday, approxTime, routeName}]}`
-- [ ] T130 [P] [US7] Crear `mobile/components/WeekCalendar.jsx` (lunes a domingo con el día de hoy resaltado y "Sin recolección" en los días libres)
-- [ ] T131 [US7] Crear `mobile/app/(citizen)/calendar.jsx` (colonia propia por defecto, `ColoniaSearch` para cambiarla y nueva consulta al recibir `route:changed`)
+- [ ] T130 [P] [US7] Crear `mobile/components/WeekCalendar.jsx` (lunes a domingo en filas de ≥ 56 dp con el nombre completo del día; hoy resaltado con `primary-container` y la etiqueta "Hoy", no solo con color; "Sin recolección" en los días libres)
+- [ ] T131 [US7] Crear `mobile/app/(citizen)/(tabs)/calendar.jsx` (colonia propia por defecto, `ColoniaSearch` para cambiarla y nueva consulta al recibir `route:changed`)
 
 ---
 
@@ -383,11 +406,14 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 - [ ] T137 [P] [US8] Crear `backend/src/controllers/helpController.js` y `backend/src/routes/helpRoutes.js` (`authenticate` + `requireRole('citizen')`; `GET /help/faqs` publicadas y ordenadas, `GET /help/contact`) y `backend/src/controllers/admin/helpAdminController.js` (CRUD de `/admin/faqs` y `PUT /admin/contactInfo`, auditados), montados en `routes/admin/index.js`
 - [ ] T138 [P] [US8] Crear `admin-web/src/pages/HelpContentPage.jsx` (lista de FAQs con orden, publicar/ocultar y formulario de datos de contacto)
 - [ ] T139 [US8] Crear `mobile/components/AddressEditor.jsx` (botón "Detectar mi dirección" con `expo-location` + `reverseGeocodeAsync`; `MapWebView` con `enablePinDrag` para mover el punto; campo de texto editable; guarda con `PUT /me/address` y muestra la colonia detectada)
-- [ ] T140 [US8] Crear `mobile/app/(citizen)/profile.jsx` (foto con `expo-image-picker` y subida multipart, nombre, teléfono, correo y `AddressEditor`)
-- [ ] T141 [US8] Ampliar `mobile/app/(citizen)/settings.jsx` y crear `mobile/app/(citizen)/change-password.jsx`, `mobile/app/(citizen)/sessions.jsx` y `mobile/app/(citizen)/delete-account.jsx`:
-  - Tema Claro/Oscuro/Sistema con `useColorScheme` de NativeWind, que se persiste con `PATCH /me/preferences`.
-  - Eliminar cuenta con advertencia y confirmación por contraseña.
-- [ ] T142 [P] [US8] Crear `mobile/app/(citizen)/help.jsx` (FAQs en acordeón, teléfono con `Linking` `tel:` y correo con `mailto:`)
+- [ ] T140 [US8] Crear `mobile/app/(citizen)/profile.jsx` ("Mi perfil": foto circular de 120 dp con botón de cámara de 48 dp (`expo-image-picker` y subida multipart), nombre, teléfono, correo y `AddressEditor`; sin el campo "Rol"; botón "Guardar cambios")
+- [ ] T141 [US8] Ampliar `mobile/app/(citizen)/(tabs)/account.jsx` y crear `mobile/app/(citizen)/change-password.jsx`, `mobile/app/(citizen)/sessions.jsx` y `mobile/app/(citizen)/delete-account.jsx`:
+  - Cuenta: Mi perfil, Cambiar contraseña, Sesiones abiertas y Aviso de privacidad (`PrivacyNoticeModal`).
+  - Preferencias: tema Claro/Oscuro/Sistema con `SegmentedControl` + `useThemePreference`, que se persiste con `PATCH /me/preferences`.
+  - Sesión: Cerrar sesión y, al final, Eliminar cuenta en `danger`.
+  - `sessions.jsx`: lista de dispositivos ("Este dispositivo" marcado) con "Cerrar sesión" y confirmación.
+  - Eliminar cuenta con advertencia de lo que se borra y confirmación por contraseña.
+- [ ] T142 [P] [US8] Crear `mobile/app/(citizen)/(tabs)/help.jsx` (pestaña **Ayuda**: FAQs en acordeón con filas de ≥ 56 dp; botones "Llamar" con `Linking` `tel:` y "Escribir correo" con `mailto:`)
 - [ ] T143 [US8] Crear `mobile/hooks/useSessionRevoked.js` (escucha `session:revoked`; si coincide con la sesión local, borra los tokens y lleva al login con el mensaje "Tu sesión se cerró desde otro dispositivo"); montarlo en `mobile/app/_layout.jsx`
 
 ---
@@ -424,7 +450,12 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 - [ ] T149 [P] Actualizar `README.md` en la raíz (requisitos gratuitos, instalación de MySQL local y Mailpit, `.env`, comandos y enlace a `quickstart.md` y `docs/guion-demo.md`) y `backend/README.md` (opciones del simulador)
 - [ ] T150 Verificar el rendimiento: correr `EXPLAIN` sobre las consultas de `positionModel`, `coloniaModel.locate`, `routeModel.findRoutesForColoniaOnWeekday` y `notificationLogModel.tryInsert` y confirmar que usan los índices; medir `/colonias/:id/live` con menos de 200 ms en local
 - [ ] T151 [P] Revisar la seguridad: no queda ningún SQL con template strings (`grep` de `` execute(` `` y `` ${ `` en `backend/src/models`); helmet; rate limits; `redact` del logger; ninguna coordenada de ciudadano en logs; `.env` fuera de git
-- [ ] T152 [P] Revisar la accesibilidad y el modo oscuro en `mobile` y `admin-web` (contraste, tamaños táctiles ≥ 44 px, `accessibilityLabel` en los botones del mapa)
+- [ ] T152 [P] Revisar cada pantalla del inventario de la guía de diseño (plan.md), en tema claro y oscuro, en `mobile` y `admin-web`:
+  - contraste según los tokens; táctiles ≥ 48 dp; `accessibilityLabel` en todos los botones de solo ícono;
+  - letra del sistema al 200 % sin texto cortado;
+  - recorrido completo con TalkBack (Android) y VoiceOver (iPhone);
+  - "reducir movimiento";
+  - que no quede ningún color hex fuera de `tokens.js` y `theme.css` (`grep -rn "#[0-9A-Fa-f]\{6\}"` en `mobile/app`, `mobile/components` y `admin-web/src/pages`).
 - [ ] T153 Correr `npm run lint` y `npm test -- --coverage` en las tres carpetas; corregir hasta quedar sin advertencias, con ≥ 70% en `backend/src/services` y sin archivos de más de 300 líneas
 - [ ] T154 [P] Crear `.github/workflows/ci.yml` (jobs `backend` con MySQL 8.4 como servicio, `mobile` y `admin-web`: `npm ci`, `lint`, `test`). Es gratuito y cumple la constitución §6
 - [ ] T155 Ejecutar de punta a punta los escenarios 1–14 de `specs/001-garbage-truck-tracking/quickstart.md` en local con Expo Go y anotar los resultados en `docs/guion-demo.md`
@@ -461,7 +492,7 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 - **US5 (7)**: depende de US4 (T106). Sus datos vienen del seed o de US2.
 - **US6 (8)**: depende de US1 (pipeline de ETA) y de US4 (T106).
 - **US7 (9)**: depende de US1 (T068 `nextServiceService`).
-- **US8 (10)**: depende de US4 y de US6 (amplía `settings.jsx`).
+- **US8 (10)**: depende de US4 y de US6 (amplía `(tabs)/account.jsx`).
 - **US9 (11)**: depende de Foundational.
 - **Polish (12)**: al terminar las historias deseadas.
 - **Producción (13, opcional)**: al terminar Polish.
@@ -472,8 +503,8 @@ Tests primero (deben fallar) → models → services → controllers/routes → 
 
 ### Parallel Opportunities
 
-- Setup: T003, T004, T005, T006, T007 y T008 en paralelo después de T001 y T002.
-- Foundational: las migraciones T013–T016, más T017, T018, T021, T022 y T023; el móvil (T037–T039) y la web (T041, T042) en paralelo con el backend.
+- Setup: T003, T004, T005, T006, T007, T008 y T008b en paralelo después de T001 y T002.
+- Foundational: las migraciones T013–T016, más T017, T018, T021, T022 y T023; el móvil (T037–T039d) y la web (T041, T041b, T042) en paralelo con el backend.
 - Una vez terminado Foundational, una persona puede hacer US3 → US1 mientras otra hace el panel US2 y una tercera US4.
 
 ---

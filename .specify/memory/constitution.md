@@ -50,7 +50,7 @@ Este documento establece las reglas inmutables de desarrollo para el agente de I
 ## 5. Cumplimiento y Gobernanza
 * **Regulaciones:** Cumplimiento de la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (México) y de políticas de privacidad, ya que se capturan nombre, teléfono, dirección y ubicación. La app debe mostrar el aviso de privacidad en el registro.
 * **Permisos del Dispositivo:** La app solo pide permiso de ubicación mientras está en uso y explica al usuario para qué lo necesita.
-* **Licencias:** Solo se permite el uso de dependencias npm con licencias permisivas: MIT, MIT-0, Apache 2.0, BSD-2-Clause, BSD-3-Clause, ISC y 0BSD. Se prohíben licencias copyleft (GPL, LGPL, AGPL) y propietarias.
+* **Licencias:** Solo se permite el uso de dependencias npm con licencias permisivas: MIT, MIT-0, Apache 2.0, BSD-2-Clause, BSD-3-Clause, ISC y 0BSD. Se prohíben licencias copyleft (GPL, LGPL, AGPL) y propietarias. Excepción: se permite SIL Open Font License (OFL) 1.1 únicamente para fuentes tipográficas (por ejemplo, Atkinson Hyperlegible); no aplica a código ni a otras dependencias.
 * **Auditoría y Trazabilidad:** Las operaciones críticas (inserciones, actualizaciones de estatus y borrados importantes) deben registrar una traza en una tabla de auditoría (`audit_logs`) con el ID del usuario, acción, y la fecha/hora.
 
 ## 6. Políticas de Testing

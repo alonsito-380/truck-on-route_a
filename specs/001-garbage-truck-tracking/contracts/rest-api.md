@@ -114,7 +114,7 @@ Contraseña: mínimo 8 caracteres, al menos una letra y un número.
 |---|---|---|---|
 | GET | `/healthz` (sin prefijo `/api/v1`) | public | `200 {status:"ok", db:"ok"}`; `503` si la BD no responde en 2 s |
 | GET | `/readyz` (sin prefijo) | public | además verifica que los *jobs* corrieron hace < 2 min |
-| GET | `/config/public` | public | `{mapStyleUrl, privacyNoticeVersion, minAppVersion}`; la app lo lee al iniciar (R21) y pide actualizar si su versión es menor que `minAppVersion` |
+| GET | `/config/public` | public | `{mapStyleUrl, mapStyleDarkUrl, privacyNoticeVersion, minAppVersion}` (`mapStyleDarkUrl` se usa con el tema oscuro); la app lo lee al iniciar (R21) y pide actualizar si su versión es menor que `minAppVersion` |
 
 ## Paginación
 
