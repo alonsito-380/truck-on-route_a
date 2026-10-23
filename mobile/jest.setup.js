@@ -4,3 +4,9 @@ jest.mock('@expo/vector-icons/MaterialIcons', () => {
   MaterialIcons.glyphMap = {};
   return MaterialIcons;
 });
+
+// Safe-area metrics are unknown in Jest; without this mock navigators render nothing.
+jest.mock(
+  'react-native-safe-area-context',
+  () => require('react-native-safe-area-context/jest/mock').default,
+);

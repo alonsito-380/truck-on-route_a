@@ -1,0 +1,64 @@
+// Spanish texts for times and ETAs, always in the municipality's time zone.
+export const APP_TIME_ZONE = 'America/Mexico_City';
+
+const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MONTHS = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
+const timeFormatter = new Intl.DateTimeFormat('es-MX', {
+  timeZone: APP_TIME_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** 'HH:MM' of an instant in the municipality's time zone. */
+export function formatTime(date) {
+  return timeFormatter.format(new Date(date));
+}
+
+/** FR-024: "Aproximadamente X minutos" (rounded up, at least 1 minute). */
+export function formatEta(seconds) {
+  const minutes = Math.max(1, Math.ceil(seconds / 60));
+  return minutes === 1 ? 'Aproximadamente 1 minuto' : `Aproximadamente ${minutes} minutos`;
+}
+
+/** FR-025: "El camión ya pasó por tu colonia hoy a las HH:MM". */
+export function formatPassed(passedAt) {
+  const base = 'El camión ya pasó por tu colonia hoy';
+  return passedAt ? `${base} a las ${formatTime(passedAt)}` : base;
+}
+
+/** "hace X min" for the last signal of a truck. */
+export function formatAgo(date, now = new Date()) {
+  const minutes = Math.floor((now.getTime() - new Date(date).getTime()) / 60000);
+  if (minutes < 1) return 'hace menos de 1 min';
+  if (minutes < 60) return `hace ${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  return hours === 1 ? 'hace 1 hora' : `hace ${hours} horas`;
+}
+
+/** "jueves 23 de octubre" from a local date 'YYYY-MM-DD'. */
+export function formatLongDate(dateString) {
+  const [year, month, day] = dateString.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  return `${WEEKDAYS[date.getDay()]} ${day} de ${MONTHS[month - 1]}`;
+}
+
+/** FR-019: next collection day and approximate time. */
+export function formatNextService(next) {
+  if (!next) return 'Por ahora no hay recolección programada para esta colonia.';
+  return `Hoy no pasa el camión. El próximo paso es el ${formatLongDate(next.date)}, aproximadamente a las ${next.approxTime}.`;
+}

@@ -70,7 +70,11 @@ Contraseña: mínimo 8 caracteres, al menos una letra y un número.
   "etaMayBeInaccurate": false }
 ```
 
-- `eta.colonia.status`: `approaching` (con `etaSeconds`) · `inside` · `passed` (con `passedAt`).
+- `eta.colonia.status`: `approaching` (con `etaSeconds`) · `inside` · `passed` (con `passedAt`) ·
+  `scheduled` (con `approxTime: "07:15"`) cuando el camión asignado aún no envía posiciones hoy;
+  en ese caso `truck.position`, `truck.progressM` y `eta.home` son `null`.
+- Con varias rutas el mismo día se elige la de menor ETA; si ningún camión ha salido, la de
+  hora de inicio más temprana.
 - `home` solo cuando el usuario es ciudadano y su domicilio está en esa colonia.
 - `{"state": "no_truck"}` → "Aún no hay un camión asignado a tu colonia" (FR-017).
 - `{"state": "no_service_today", "next": {"date": "2026-10-23", "approxTime": "07:15"}}` (FR-019).

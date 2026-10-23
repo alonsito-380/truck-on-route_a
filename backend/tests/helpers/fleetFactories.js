@@ -58,3 +58,60 @@ export async function countPositions(truckId) {
   ]);
   return Number(rows[0].total);
 }
+
+/**
+ * Route of ~1.05 km going east through two colonias ("Centro" then "La Loma"), scheduled every
+ * day. Returns { routeId, coloniaIds: { centro, loma } }.
+ */
+export async function createRouteWithColonias({ name = 'Ruta Prueba' } = {}) {
+  const { computeColoniaSpan, lengthMeters } =
+    await import('../../src/services/eta/routeGeometry.js');
+  const path = {
+    type: 'LineString',
+    coordinates: [
+      [-99.0, 19.0],
+      [-98.99, 19.0],
+    ],
+  };
+  const zones = {
+    centro: box(-98.998, 18.999, -98.996, 19.001),
+    loma: box(-98.994, 18.999, -98.992, 19.001),
+  };
+  return withTransaction(async (conn) => {
+    const coloniaIds = {
+      centro: await createColonia(conn, 'Centro', zones.centro),
+      loma: await createColonia(conn, 'La Loma', zones.loma),
+    };
+    const routeId = await seedModel.insertRoute(conn, {
+      name,
+      path,
+      pathLengthM: Math.round(lengthMeters(path)),
+    });
+    let position = 1;
+    for (const key of ['centro', 'loma']) {
+      const span = computeColoniaSpan(path, zones[key]);
+      await seedModel.insertRouteColonia(conn, {
+        routeId,
+        coloniaId: coloniaIds[key],
+        position,
+        ...span,
+      });
+      position += 1;
+    }
+    for (let weekday = 1; weekday <= 7; weekday += 1) {
+      await seedModel.insertSchedule(conn, {
+        routeId,
+        weekday,
+        startTime: '00:00',
+        endTime: '23:59',
+      });
+    }
+    return { routeId, coloniaIds, path };
+  });
+}
+
+export function assignTruck({ routeId, truckId, driverId }) {
+  return withTransaction((conn) =>
+    seedModel.insertAssignment(conn, { routeId, truckId, driverId, assignedBy: null }),
+  );
+}
