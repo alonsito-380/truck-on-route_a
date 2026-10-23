@@ -1,0 +1,22 @@
+{
+  "name": "recoleccion-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API REST + Socket.IO para el monitoreo de camiones de recolección",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "db:migrate": "node scripts/migrate.js",
+    "db:seed": "node scripts/seed.js",
+    "simulate": "node scripts/simulate-gps.js",
+    "demo:reset": "node scripts/demo-reset.js"
+  }
+}

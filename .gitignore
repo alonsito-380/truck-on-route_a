@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Environment (never commit secrets)
+.env
+.env.*
+!.env.example
+!.env.test.example
+!.env.production.example
+
+# Build and test output
+dist/
+build/
+coverage/
+*.log
+
+# Backend uploads (profile photos in development)
+backend/uploads/
+
+# Expo
+.expo/
+mobile/assets/map/mapHtml.generated.js
+mobile/ios/
+mobile/android/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/

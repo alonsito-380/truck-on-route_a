@@ -1,0 +1,8 @@
+node_modules/
+dist/
+build/
+coverage/
+package-lock.json
+mobile/assets/map/mapHtml.generated.js
+specs/
+docs/
