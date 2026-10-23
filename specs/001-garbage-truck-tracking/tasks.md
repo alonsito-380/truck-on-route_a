@@ -124,21 +124,21 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 - [X] T027 Crear `backend/src/app.js` (helmet, `express.json({limit: '100kb'})`, cookie-parser, cors solo para `ADMIN_WEB_ORIGIN` y la red local en desarrollo, `trust proxy`, montaje de los routers en `/api/v1` y errorHandler; exporta `app` sin `listen`)
 - [X] T028 Crear `backend/src/sockets/index.js` (Socket.IO sobre el servidor HTTP; autenticación del handshake con `auth.token` o la cookie `access_token` mediante `tokenService` + `sessionModel`; une el socket a `user:{id}` y, si es admin, a `admin:monitor`), `backend/src/sockets/rooms.js` (helpers con los nombres de rooms) y `backend/src/sockets/emitters.js` (`emitToRoute`, `emitToColonia`, `emitToUser`, `emitToAdmins`, `disconnectSession`; usa el `io` registrado)
 - [X] T029 Crear `backend/src/server.js`: servidor http + app + sockets + arranque de los *jobs* registrados. En `SIGINT`/`SIGTERM` cierra en orden: io, jobs, server y `pool.end()`
-- [ ] T030 [P] Crear `backend/tests/helpers/testDb.js` y `backend/.env.test.example` (usa la BD `recoleccion_test` del MySQL local con `DB_NAME` de `.env.test`, aborta si el nombre no termina en `_test`, migra al inicio con `migrate.js --database` y vacía las tablas entre pruebas) y `backend/tests/helpers/factories.js` (crear usuario, sesión y token)
-- [ ] T031 [P] Escribir `backend/tests/unit/middlewares/auth.test.js` (authenticate y requireRole con modelos mockeados: sin token 401, sesión revocada 401, rol incorrecto 403) y `backend/tests/integration/auth.test.js` (login correcto, contraseña incorrecta, cuenta desactivada, refresh rotado, logout que revoca). Las pruebas de integración leen `Set-Cookie` y reenvían la cookie manualmente, porque el cookie jar de Supertest no envía cookies `Secure` por HTTP
+- [X] T030 [P] Crear `backend/tests/helpers/testDb.js` y `backend/.env.test.example` (usa la BD `recoleccion_test` del MySQL local con `DB_NAME` de `.env.test`, aborta si el nombre no termina en `_test`, migra al inicio con `migrate.js --database` y vacía las tablas entre pruebas) y `backend/tests/helpers/factories.js` (crear usuario, sesión y token)
+- [X] T031 [P] Escribir `backend/tests/unit/middlewares/auth.test.js` (authenticate y requireRole con modelos mockeados: sin token 401, sesión revocada 401, rol incorrecto 403) y `backend/tests/integration/auth.test.js` (login correcto, contraseña incorrecta, cuenta desactivada, refresh rotado, logout que revoca). Las pruebas de integración leen `Set-Cookie` y reenvían la cookie manualmente, porque el cookie jar de Supertest no envía cookies `Secure` por HTTP
 - [X] T031b [P] Escribir `backend/tests/unit/controllers/authController.test.js` (login, refresh y logout; cuentas `disabled` dan 401; con `client=web` solo entra `admin`), `backend/tests/unit/controllers/systemController.test.js` (`/healthz` con la BD caída → 503) y `backend/tests/unit/controllers/meController.test.js` (`GET /me`), con modelos mockeados
 - [X] T031c Crear `backend/src/controllers/meController.js` y `backend/src/routes/meRoutes.js` (`authenticate` + `requireRole('citizen', 'driver', 'admin')` en el router) con `GET /me` (`{id, role, fullName, phone, email, photoUrl, preferences, address}`). Crear `backend/src/models/addressModel.js` con `findByUser`
 
 ### Backend: datos de demostración
 
 - [X] T047 [P] Crear `backend/src/services/gps/deviceKeyService.js`: `generateKey()` (32 bytes base64url), `hashKey(key)` = HMAC-SHA256 con `GPS_KEY_PEPPER` (hex) y `verifyKey(key, hash)` con `crypto.timingSafeEqual` (lo usan el seed T033 y el alta de camiones T088; por eso va en Foundational)
-- [ ] T032 Crear `backend/db/seeds/demo-data.json`. Debe tener un centro configurable (por defecto, el centro del municipio que se presentará; si no se conoce, uno de ejemplo) y:
+- [X] T032 Crear `backend/db/seeds/demo-data.json`. Debe tener un centro configurable (por defecto, el centro del municipio que se presentará; si no se conoce, uno de ejemplo) y:
   - 3 colonias con polígonos contiguos;
   - la ruta "Ruta Demo", con un `path` que recorre las 3 colonias en orden y horario los 7 días de 07:00 a 13:00, para que la demo funcione cualquier día;
   - el camión `R-01` (placas `DEMO-001`) con el dispositivo `SIM-R01`;
   - las cuentas `admin@demo.local`, `chofer@demo.local` y `ciudadano@demo.local` (sin contraseñas en el JSON; se toman de `DEMO_USER_PASSWORD`); el ciudadano tiene su domicilio dentro de la colonia 2;
   - 3 FAQs y datos de contacto.
-- [ ] T033 Crear `backend/scripts/seed.js`. Se niega a correr si `NODE_ENV=production`. Hashea `DEMO_USER_PASSWORD` con `passwordService` para las tres cuentas; si está vacía, genera una contraseña que cumpla la política, la imprime una vez y recuerda guardarla en `.env`. Inserta `demo-data.json` en una transacción: calcula `route_colonias.entry/exit_progress_m` y `path_length_m` con `routeGeometry`, guarda la llave del dispositivo como HMAC de `DEMO_GPS_DEVICE_KEY` (si está vacía, genera una y la imprime), crea la asignación vigente Ruta Demo ↔ R-01 ↔ chofer y los `driver_shifts` de los 7 días. Es idempotente: con `--reset` borra y vuelve a crear
+- [X] T033 Crear `backend/scripts/seed.js`. Se niega a correr si `NODE_ENV=production`. Hashea `DEMO_USER_PASSWORD` con `passwordService` para las tres cuentas; si está vacía, genera una contraseña que cumpla la política, la imprime una vez y recuerda guardarla en `.env`. Inserta `demo-data.json` en una transacción: calcula `route_colonias.entry/exit_progress_m` y `path_length_m` con `routeGeometry`, guarda la llave del dispositivo como HMAC de `DEMO_GPS_DEVICE_KEY` (si está vacía, genera una y la imprime), crea la asignación vigente Ruta Demo ↔ R-01 ↔ chofer y los `driver_shifts` de los 7 días. Es idempotente: con `--reset` borra y vuelve a crear
 
 ### Móvil (Expo Go)
 
@@ -183,7 +183,7 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 
 ### Tests for User Story 3
 
-- [ ] T044 [P] [US3] Escribir `backend/tests/integration/gpsIngest.test.js` según gps-ingest.md: 202 con una posición y con un lote de 50; 400 con lat > 90 o `recordedAt` más de 1 min en el futuro; 401 `DEVICE_UNAUTHORIZED` con dispositivo desconocido, llave inválida o dispositivo deshabilitado; 403 `TRUCK_RETIRED`; una posición vieja cuenta como `ignoredStale` y no cambia `trucks.last_recorded_at`
+- [X] T044 [P] [US3] Escribir `backend/tests/integration/gpsIngest.test.js` según gps-ingest.md: 202 con una posición y con un lote de 50; 400 con lat > 90 o `recordedAt` más de 1 min en el futuro; 401 `DEVICE_UNAUTHORIZED` con dispositivo desconocido, llave inválida o dispositivo deshabilitado; 403 `TRUCK_RETIRED`; una posición vieja cuenta como `ignoredStale` y no cambia `trucks.last_recorded_at`
 - [X] T045 [P] [US3] Escribir `backend/tests/unit/controllers/gpsController.test.js` (modelos mockeados: llama al pipeline y responde `{accepted, ignoredStale}`) y `backend/tests/unit/services/displayStatus.test.js`
 - [X] T046 [P] [US3] Escribir `backend/tests/unit/simulator/routePlayer.test.js`: avance según la velocidad y el intervalo, paradas cada N m, `startAt` y `pauseAt`, y `loop`
 
@@ -197,11 +197,11 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 - [X] T053 [US3] Crear `backend/src/jobs/signalWatcher.js`: cada `SIGNAL_CHECK_INTERVAL_MS` calcula `displayStatus` de los camiones no retirados, guarda el último estado en memoria y, si cambia, emite `truck:status` a `admin:monitor` y a `route:{id}`. Registrarlo en `server.js`
 - [X] T054 [P] [US3] Crear `backend/src/jobs/positionsPurge.js` (FR-057): todos los días a las 03:00 de `APP_TIMEZONE` ejecuta `deleteOlderThan(now − 30 días, 5000)` en bucle hasta borrar 0 filas, sin tocar `trucks.last_*`. Registrarlo en `server.js`
 - [X] T055 [P] [US3] Crear `backend/scripts/simulator/routePlayer.js` (lógica pura): recibe el `path` GeoJSON y las opciones `{speedKmh, intervalS, stopEveryM, stopSeconds, startAtPct, pauseAtPct, pauseSeconds, loop}` y produce la siguiente posición `{lat, lng, heading, speedKmh, recordedAt}` o una pausa, usando `routeGeometry.pointAt`
-- [ ] T056 [US3] Crear `backend/scripts/simulate-gps.js` (CLI con `node:util parseArgs`):
+- [X] T056 [US3] Crear `backend/scripts/simulate-gps.js` (CLI con `node:util parseArgs`):
   - Opciones: `--truck <economicNumber>` (por defecto `R-01`), `--route <id>` (por defecto, la de la asignación vigente), `--speed 20`, `--interval 5`, `--stop-every 300`, `--stop-seconds 20`, `--start-at 0`, `--pause-at <pct> --pause-seconds 400` (para demostrar "Sin señal"), `--loop`, `--key` (por defecto `DEMO_GPS_DEVICE_KEY`), `--bad-key` (para demostrar el rechazo), `--api-url http://localhost:3000`.
   - Lee el camión, el dispositivo y el recorrido de MySQL y envía cada posición por HTTP a `POST /api/v1/gps/positions` con `X-Device-Id`/`X-Device-Key`.
   - Imprime en español el avance (`%`, colonia actual y código HTTP). Ctrl+C termina limpio.
-- [ ] T057 [US3] Crear `backend/scripts/demo-reset.js` (`npm run demo:reset`; solo si `NODE_ENV ≠ production`): borra las `truck_positions`, `colonia_visits` y `notification_logs` del día del camión demo y pone en `NULL` `trucks.last_*`, para repetir la presentación
+- [X] T057 [US3] Crear `backend/scripts/demo-reset.js` (`npm run demo:reset`; solo si `NODE_ENV ≠ production`): borra las `truck_positions`, `colonia_visits` y `notification_logs` del día del camión demo y pone en `NULL` `trucks.last_*`, para repetir la presentación
 
 **Checkpoint**: el simulador mueve el camión y el backend lo registra; con llave mala hay rechazo; al pausar aparece "Sin señal".
 
@@ -217,7 +217,7 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 
 - [X] T058 [P] [US1] Escribir `backend/tests/unit/services/etaCalculator.test.js`: ETA = (entry − progress) / velocidad; velocidad por defecto con menos de 5 min de datos; estados `approaching`/`inside`/`passed`; ETA del domicilio con `homeProgressM`; redondeo hacia arriba con mínimo 1 min; ruta que pasa dos veces por la misma calle con progreso monótono
 - [X] T059 [P] [US1] Escribir `backend/tests/unit/services/progressTracker.test.js` (ventana −200/+2000 m, reinicio al cambiar la asignación) y `backend/tests/unit/services/liveSnapshot.test.js` (estados `no_route`, `no_truck`, `no_service_today` con la siguiente fecha y hora, y `tracking`; con dos rutas el mismo día elige la de menor ETA)
-- [ ] T060 [P] [US1] Escribir `backend/tests/integration/coloniasLive.test.js`: `GET /colonias/search`, `/colonias/locate` (no se guarda la coordenada), `/colonias/:id/live` con y sin asignación, y `colonia:subscribe` recibiendo `truck:position` tras un POST de GPS
+- [X] T060 [P] [US1] Escribir `backend/tests/integration/coloniasLive.test.js`: `GET /colonias/search`, `/colonias/locate` (no se guarda la coordenada), `/colonias/:id/live` con y sin asignación, y `colonia:subscribe` recibiendo `truck:position` tras un POST de GPS
 - [X] T061 [P] [US1] Escribir `mobile/__tests__/etaFormat.test.js`: "Aproximadamente 1 minuto" y "Aproximadamente X minutos", "El camión ya pasó por tu colonia hoy a las HH:MM" y "hace X min" para "Sin señal"
 - [X] T061b [P] [US1] Escribir `backend/tests/unit/controllers/coloniaController.test.js` con modelos y servicios mockeados (search, locate sin persistir la coordenada, live)
 

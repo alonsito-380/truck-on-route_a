@@ -30,3 +30,6 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+# Local DB setup script with the real app_user password
+backend/db/*.local.sql
