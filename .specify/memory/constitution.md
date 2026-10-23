@@ -25,7 +25,7 @@ Este documento establece las reglas inmutables de desarrollo para el agente de I
 * **Autorización:** Control de acceso basado en roles (RBAC) con tres roles: `citizen`, `driver` y `admin`. Las rutas protegidas de Express deben usar middlewares dedicados para validar el rol del usuario antes de ejecutar los controladores.
 * **Manejo de Datos Sensibles:**
   * Las contraseñas deben hashearse antes de guardarse en la base de datos usando `bcrypt` (mínimo 10 rondas de salting). Nunca guardar contraseñas en texto plano.
-  * Todas las credenciales, accesos a la base de datos, llaves de los dispositivos GPS y llaves secretas de JWT deben leerse exclusivamente de variables de entorno (`process.env` mediante el paquete `dotenv`). Queda prohibido hardcodear credenciales en el código.
+  * Todas las credenciales, accesos a la base de datos, llaves de los dispositivos GPS y llaves secretas de JWT deben leerse exclusivamente de variables de entorno (`process.env` mediante el paquete `dotenv`). Queda prohibido hardcodear credenciales en el código. Excepción: la llave individual de cada dispositivo GPS la genera el sistema al registrar el dispositivo, se muestra una sola vez y se guarda en la base de datos únicamente como hash; el secreto con el que se calcula ese hash sí debe leerse de variables de entorno.
 * **Ubicación del Usuario:** La ubicación del ciudadano solo se usa para centrar el mapa y detectar su colonia. No se guarda un historial de ubicaciones de los ciudadanos.
 
 ## 3. Rendimiento y Escalabilidad

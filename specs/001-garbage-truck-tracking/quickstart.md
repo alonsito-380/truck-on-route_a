@@ -60,9 +60,9 @@ npm run simulate -- --truck R-01 --speed 25 --interval 5 --loop
 | # | Historia | Pasos | Resultado esperado |
 |---|---|---|---|
 | 1 | US2 | En el panel (admin del seed): crear camión con `deviceUid` → copiar `deviceKey`; crear chofer, colonia (dibujar zona), ruta (dibujar recorrido, ordenar colonias, días/horario); asignar camión y chofer | Chofer pasa a "Activo"; el camión aparece en Monitoreo; cada acción aparece en Auditoría |
-| 2 | US3 | `node scripts/simulate-gps.js --device <uid> --key <key> --route <id> --interval 10` | `202` por envío; `trucks.last_*` se actualiza |
-| 3 | US3 | Repetir con llave incorrecta y con `--device desconocido` | `401 DEVICE_UNAUTHORIZED`; nada guardado |
-| 4 | US1 | En la app, registrarse como ciudadano con domicilio en una colonia de la ruta; abrir el mapa con el simulador corriendo | El camión se mueve sin recargar (< 5 s por posición); "Aproximadamente X minutos" para colonia y domicilio |
+| 2 | US3 | `npm run simulate -- --truck <economicNumber> --key <deviceKey> --interval 10` (con el camión y la llave del escenario 1) | `202` por envío; `trucks.last_*` se actualiza |
+| 3 | US3 | Repetir con `--bad-key`, y enviar un `POST /api/v1/gps/positions` (por ejemplo con `curl`) con un `X-Device-Id` que no existe | `401 DEVICE_UNAUTHORIZED`; nada guardado |
+| 4 | US1 | En la app, registrarse como ciudadano y luego, en Mi cuenta → Mi perfil, fijar el domicilio en una colonia de la ruta (o usar `ciudadano@demo.local`, que ya lo tiene); abrir el Mapa con el simulador corriendo | El camión se mueve sin recargar (< 5 s por posición); "Aproximadamente X minutos" para colonia y domicilio |
 | 5 | US1 | Detener el simulador 5 min | "Sin señal" con última ubicación y aviso de inexactitud en app y panel en ≤ 6 min |
 | 6 | US1/US2 | Con la app abierta, quitar la asignación en el panel; luego volver a asignar | "Aún no hay un camión asignado a tu colonia" y luego el camión de nuevo, en < 10 s, sin reiniciar |
 | 7 | US1 | Dejar que el simulador termine la ruta | "El camión ya pasó por tu colonia hoy a las HH:MM" |

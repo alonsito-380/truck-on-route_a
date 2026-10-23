@@ -141,9 +141,8 @@ y notificaciones, preferir servicios gratuitos o con plan gratuito.
 - **Rationale**: Cumple la constitución (endpoint dedicado, id + llave propia, secretos en
   `.env`). HMAC en vez de bcrypt porque se valida cada 10–30 s por camión y la llave es aleatoria
   de 256 bits (no requiere *key stretching*).
-- **Interpretación de la constitución**: "llaves de los dispositivos GPS en variables de
-  entorno" se aplica al secreto de verificación (*pepper*); las llaves individuales las genera el
-  administrador en tiempo de ejecución y no pueden vivir en `.env`.
+- **Constitución §2 (enmendada)**: las llaves individuales las genera el sistema al registrar el
+  dispositivo y se guardan solo como hash; el secreto de verificación (*pepper*) viene de `.env`.
 - **Posiciones fuera de orden**: se guardan en el histórico pero no reemplazan
   `last_position` si `recorded_at` es anterior (edge case de la spec).
 - **Riesgo**: muchos rastreadores comerciales hablan protocolos TCP propietarios (GT06,

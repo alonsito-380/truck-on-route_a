@@ -41,7 +41,7 @@ Expo Go): Expo Router, NativeWind, `react-native-webview` + `maplibre-gl` (mapa 
 `expo-location`, `expo-notifications`, `expo-secure-store`, `expo-sqlite`, `socket.io-client`,
 TanStack Query, Zustand, `expo-font` + `@expo-google-fonts/atkinson-hyperlegible` · Web: React
 Router 7 (SPA), Tailwind CSS 4, `maplibre-gl`, `terra-draw`, `socket.io-client`, TanStack Query,
-Zustand, `@fontsource/atkinson-hyperlegible` · Diseño: [Guía de diseño](#guía-de-diseño-ui)
+Zustand, `@fontsource/atkinson-hyperlegible`, `react-icons` (solo `md`) · Diseño: [Guía de diseño](#guía-de-diseño-ui)
 
 **Storage**: MySQL **8.4 LTS** (InnoDB, tipos espaciales SRID 4326) en local (instalado en la PC,
 sin Docker) y en producción (administrado en la nube); fotos en Cloudflare R2 (S3) en
@@ -89,7 +89,7 @@ gratuitos; producción solo por HTTPS/WSS; RPO ≤ 24 h, RTO ≤ 4 h; una sola i
 | 8 | §1 Últimas versiones estables/LTS, sin Beta | R1 | ✅ |
 | 9 | §2 JWT; web cookies `httpOnly/secure/strict`; móvil SecureStore + Bearer; nunca AsyncStorage para tokens | R12 | ✅ |
 | 10 | §2 RBAC `citizen/driver/admin` con middlewares | `authenticate` + `requireRole` por router | ✅ |
-| 11 | §2 bcrypt ≥ 10 rondas; secretos solo por `dotenv` | 12 rondas; `.env.example` sin valores reales | ✅ (ver #4) |
+| 11 | §2 bcrypt ≥ 10 rondas; secretos solo por `dotenv` | 12 rondas; `.env.example` sin valores reales; llaves GPS hasheadas con *pepper* de `.env` (§2 enmendada) | ✅ |
 | 12 | §2 / §5 Ubicación del ciudadano solo para centrar/detectar; permiso "mientras se usa" con explicación | `/colonias/locate` no persiste; `requestForegroundPermissionsAsync` | ✅ |
 | 13 | §3 < 200 ms, índices (posiciones por camión y fecha), pool de conexiones | `INDEX(truck_id, recorded_at)`, `SPATIAL INDEX(zone)`, `mysql.createPool` único | ✅ |
 | 14 | §4 Nomenclatura y código en inglés; carpetas requeridas | Ver estructura | ✅ (ver #1) |
@@ -108,7 +108,7 @@ gratuitos; producción solo por HTTPS/WSS; RPO ≤ 24 h, RTO ≤ 4 h; una sola i
 | 27 | §5 Excepción SIL OFL 1.1 solo para fuentes | Atkinson Hyperlegible (OFL 1.1) por `@expo-google-fonts/atkinson-hyperlegible` (código MIT) y `@fontsource/atkinson-hyperlegible` (OFL 1.1); ninguna otra dependencia usa OFL | ✅ |
 | 28 | §1 Estilos solo con Tailwind/NativeWind | Los colores de la [Guía de diseño](#guía-de-diseño-ui) son variables CSS consumidas por clases; el único lugar con valores en JS es el HTML del mapa (WebView), que no es un componente React | ✅ |
 
-**Resultado pre-Phase 0**: PASA (sin violaciones; 5 interpretaciones documentadas abajo).
+**Resultado pre-Phase 0**: PASA (sin violaciones; 2 interpretaciones y 2 puntos ya cubiertos por enmiendas, documentados abajo).
 **Re-check post-Phase 1** (incluye el diseño de producción): PASA. El modelo de datos usa
 `snake_case`, índices requeridos y `audit_logs`; los contratos usan JWT/RBAC y el endpoint GPS
 dedicado; no se introdujo ningún ORM, SSR, Redux ni polling. Las piezas de producción (Docker,
@@ -297,7 +297,8 @@ borde blanco y el color de su estado, y domicilio como pin `on-surface`.
 - Espaciado en escala de 4 (4, 8, 12, 16, 24, 32). Margen lateral de pantalla: 20 dp. Entre tarjetas: 16.
 - Sombras suaves solo en tema claro; en oscuro las tarjetas se distinguen por el color de `surface`.
 - Íconos de 24 dp: `MaterialIcons` de `@expo/vector-icons` (paquete MIT; íconos Material con
-  licencia Apache-2.0), incluido en Expo. En el panel, los mismos íconos Material. En listas van dentro de un
+  licencia Apache-2.0), incluido en Expo. En el panel, los mismos íconos con `react-icons/md` (paquete
+  MIT; solo ese conjunto). En listas van dentro de un
   círculo `primary-container` de 48 dp, como en la Configuración de las capturas.
 
 ### Reglas de accesibilidad y escritura
@@ -336,9 +337,10 @@ borde blanco y el color de su estado, y domicilio como pin `on-surface`.
 | **Mapa** | Saludo corto, colonia actual, buscador, mapa grande y panel de estado y ETA | Resultados de búsqueda; aviso de ubicación |
 | **Calendario** | Semana de recolección de la colonia, con buscador para otra colonia | — |
 | **Ayuda** | Preguntas frecuentes (acordeón) y contacto (Llamar / Escribir correo) | — |
-| **Mi cuenta** | Foto y nombre. Secciones "Cuenta", "Preferencias" y "Sesión", con el diseño de la Configuración de las capturas | Mi perfil, Cambiar contraseña, Sesiones abiertas, Aviso de privacidad, Eliminar cuenta |
+| **Mi cuenta** | Foto y nombre. Secciones "Cuenta", "Preferencias" y "Sesión", con el diseño de la Configuración de las capturas. Aquí se activan los avisos (FR-030) y se elimina la cuenta (FR-056) | Mi perfil, Cambiar contraseña, Sesiones abiertas, Aviso de privacidad, Eliminar cuenta |
 
-**Chofer**: barra inferior con **Hoy · Mi horario · Ajustes**.
+**Chofer**: barra inferior con **Hoy · Mi horario · Ajustes**. La pestaña "Mi horario" abre la
+pantalla titulada "Mi horario semanal" (US5).
 
 **Administrador en móvil**: una sola pantalla, "Usa el panel web para administrar", con la marca y
 el botón Cerrar sesión.
@@ -385,7 +387,7 @@ Origen: **C** = hay captura (se rediseña según esta guía), **N** = nueva.
 | 14 | Sesiones abiertas | `app/(citizen)/sessions.jsx` | N | Captura con la entrada, sin la pantalla. Lista de dispositivos con "Cerrar sesión" (FR-037) |
 | 15 | Eliminar cuenta | `app/(citizen)/delete-account.jsx` | N | Explica qué se borra y pide la contraseña (FR-056) |
 | 16 | Chofer · Hoy | `app/(driver)/index.jsx` | N | Insignia Activo/Inactivo, camión, colonias en orden, mapa del recorrido y asignación |
-| 17 | Chofer · Mi horario | `app/(driver)/schedule.jsx` | N | Semana con días de trabajo y descanso |
+| 17 | Chofer · Mi horario semanal | `app/(driver)/schedule.jsx` | N | Pestaña "Mi horario"; semana con días de trabajo y descanso |
 | 18 | Chofer · Ajustes | `app/(driver)/settings.jsx` | N | Recordatorios y Cerrar sesión |
 | 19 | Admin en móvil | `app/_layout.jsx` | N | "Usa el panel web para administrar" |
 | 20 | Aviso sin conexión | `components/ui/OfflineBanner.jsx` | N | "Sin conexión: mostrando datos guardados" (`warning`) |
@@ -407,12 +409,13 @@ Origen: **C** = hay captura (se rediseña según esta guía), **N** = nueva.
 
 > **Fill ONLY if Constitution Check has violations that must be justified**
 
-No hay violaciones. Se documentan cuatro interpretaciones de la constitución que conviene que el
-equipo confirme:
+No hay violaciones. Los puntos #1 y #3 son interpretaciones de la constitución que conviene que
+el equipo confirme; #2 y #4 ya están cubiertos por enmiendas de la constitución (§5 y §2) y se
+conservan como registro:
 
 | # | Punto | Por qué se necesita | Alternativa más simple rechazada porque |
 |---|---|---|---|
 | 1 | Carpetas extra en backend (`services/`, `jobs/`, `utils/`) además de las obligatorias | Separar ETA, avisos y *jobs* de los controladores mantiene archivos ≤ 300 líneas y permite cobertura ≥ 70% sin HTTP | Meter la lógica en controladores o modelos los vuelve gigantes y mezcla SQL con lógica |
-| 2 | Licencias BSD-3 (`maplibre-gl`), MIT-0 (`nodemailer`) e ISC además de MIT/Apache-2.0 | Son licencias permisivas; no existe librería de mapas web madura MIT/Apache sin proveedor propietario. Se interpreta "(MIT, Apache 2.0)" como ejemplos de licencias permisivas, aplicado a dependencias directas (las transitivas ISC/BSD son inevitables en npm) | Google Maps/Mapbox: licencias propietarias y de pago |
+| 2 | Licencias BSD-3 (`maplibre-gl`), MIT-0 (`nodemailer`) e ISC además de MIT/Apache-2.0 | **Cubierto por §5**, que enumera MIT, MIT-0, Apache 2.0, BSD-2/3-Clause, ISC y 0BSD (y OFL 1.1 solo para fuentes). Se aplica a dependencias directas; no existe librería de mapas web madura MIT/Apache sin proveedor propietario | Google Maps/Mapbox: licencias propietarias y de pago |
 | 3 | Posible diferencia de versión de Tailwind entre web (4.x) y móvil (3.4 vía NativeWind 4) | NativeWind 5 (Tailwind 4) solo se usa si ya es estable; la constitución prohíbe Beta | Forzar Tailwind 4 en móvil exigiría una versión preliminar de NativeWind |
-| 4 | Llaves GPS: el *pepper* vive en `.env`; las llaves por dispositivo se generan en ejecución y se guardan hasheadas | Las llaves individuales se crean desde el panel y no pueden estar en variables de entorno | Una variable de entorno por camión no escala y requiere redeploy por alta |
+| 4 | Llaves GPS: el *pepper* vive en `.env`; las llaves por dispositivo se generan en ejecución y se guardan hasheadas | **Cubierto por §2 (enmendada)**: las llaves individuales se crean desde el panel, se muestran una vez y se guardan solo como hash | Una variable de entorno por camión no escala y requiere redeploy por alta |

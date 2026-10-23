@@ -276,7 +276,7 @@ otro dispositivo; el administrador edita una pregunta frecuente y el ciudadano l
    **Then** ese dispositivo pierde la sesión.
 7. **Given** que el administrador edita preguntas frecuentes o datos de contacto, **When** el
    ciudadano abre Ayuda y soporte, **Then** ve el contenido actualizado.
-8. **Given** un ciudadano en Configuración, **When** elige eliminar su cuenta y confirma con su
+8. **Given** un ciudadano en Mi cuenta, **When** elige eliminar su cuenta y confirma con su
    contraseña, **Then** se borran sus datos personales y su foto, se cierran todas sus sesiones y
    ya no puede iniciar sesión con esa cuenta.
 
@@ -407,7 +407,7 @@ puede iniciar sesión.
   domicilio.
 - **FR-029**: Cada tipo de aviso DEBE enviarse como máximo una vez por día por ciudadano.
 - **FR-030**: El ciudadano DEBE poder activar o desactivar las notificaciones desde
-  Configuración.
+  Mi cuenta (sección Preferencias).
 
 **Calendario**
 
@@ -427,7 +427,7 @@ puede iniciar sesión.
   contraseña actual.
 - **FR-036**: El ciudadano DEBE poder elegir tema claro, oscuro o el del sistema.
 - **FR-037**: El ciudadano DEBE poder ver sus sesiones abiertas en otros dispositivos y cerrarlas.
-- **FR-056**: El ciudadano DEBE poder eliminar su cuenta desde Configuración confirmando con su
+- **FR-056**: El ciudadano DEBE poder eliminar su cuenta desde Mi cuenta confirmando con su
   contraseña; el sistema DEBE borrar su nombre, teléfono, correo, foto, domicilio y preferencias,
   cerrar todas sus sesiones y dejar anónimos los registros que lo referencien (por ejemplo,
   avisos enviados), conservando los registros de auditoría sin datos personales.
