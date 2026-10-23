@@ -76,7 +76,7 @@ export function projectPoint(path, position, { fromM = 0, toM = Infinity } = {})
   const offset = end - start < 1 ? 0 : start;
   const nearest = nearestPointOnLine(slice, turfPoint(position), METERS);
   return {
-    progressM: offset + nearest.properties.location,
-    distanceM: nearest.properties.dist,
+    progressM: offset + nearest.properties.totalDistance,
+    distanceM: nearest.properties.pointDistance,
   };
 }

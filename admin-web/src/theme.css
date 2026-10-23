@@ -1,0 +1,64 @@
+@import 'tailwindcss';
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+
+/* Design tokens from the "Guía de diseño (UI)" in plan.md. Same values as mobile/theme/tokens.js. */
+@theme {
+  --font-sans: 'Atkinson Hyperlegible', system-ui, sans-serif;
+
+  --color-primary: #0b6e35;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #ddf3e4;
+  --color-on-primary-container: #0b3d1f;
+  --color-accent: #0ba84a;
+  --color-background: #f4f6f4;
+  --color-surface: #ffffff;
+  --color-surface-variant: #eef1ee;
+  --color-on-surface: #1a1c1a;
+  --color-on-surface-variant: #4a524c;
+  --color-outline: #7a847c;
+  --color-divider: #dde2de;
+  --color-warning: #7a4a00;
+  --color-warning-container: #fff0d6;
+  --color-danger: #b3261e;
+  --color-danger-container: #f9dedc;
+  --color-neutral: #5f6660;
+
+  --radius-card: 20px;
+  --radius-control: 14px;
+}
+
+/* The panel follows the system theme. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-primary: #5bd68a;
+    --color-on-primary: #00391a;
+    --color-primary-container: #12512b;
+    --color-on-primary-container: #c8f0d5;
+    --color-accent: #5bd68a;
+    --color-background: #101411;
+    --color-surface: #1a201c;
+    --color-surface-variant: #242b26;
+    --color-on-surface: #e6ebe7;
+    --color-on-surface-variant: #b4bdb6;
+    --color-outline: #8a948c;
+    --color-divider: #2e3630;
+    --color-warning: #ffb95c;
+    --color-warning-container: #4a3000;
+    --color-danger: #f2b8b5;
+    --color-danger-container: #8c1d18;
+    --color-neutral: #a3aca5;
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+  body {
+    @apply bg-background font-sans text-base text-on-surface antialiased;
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-primary;
+  }
+}

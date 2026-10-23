@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Truck On Route">
+  <circle cx="48" cy="48" r="48" fill="#0B6E35"/>
+  <g fill="#FFFFFF">
+    <rect x="18" y="30" width="36" height="28" rx="3"/>
+    <path d="M57 38h11l9 10v10H57z"/>
+    <circle cx="31" cy="62" r="7"/>
+    <circle cx="66" cy="62" r="7"/>
+  </g>
+  <g fill="#0B6E35">
+    <circle cx="31" cy="62" r="3"/>
+    <circle cx="66" cy="62" r="3"/>
+    <path d="M61 41h6l6 7H61z"/>
+  </g>
+</svg>

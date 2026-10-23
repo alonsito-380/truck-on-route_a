@@ -19,9 +19,12 @@ pool.on('connection', (connection) => {
   connection.query("SET time_zone = '+00:00'");
 });
 
-/** Runs a parameterized statement and returns its rows (or the result header). */
-export async function execute(sql, params = []) {
-  const [rows] = await pool.execute(sql, params);
+/**
+ * Runs a parameterized statement and returns its rows (or the result header). Pass the
+ * transaction connection as `conn` to run it inside withTransaction.
+ */
+export async function execute(sql, params = [], conn = null) {
+  const [rows] = await (conn ?? pool).execute(sql, params);
   return rows;
 }
 

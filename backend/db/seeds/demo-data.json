@@ -1,0 +1,78 @@
+{
+  "_comment": "Demo data. Geometries are meters east (x) and north (y) of `center`. Change `center` to the municipality being presented and everything moves with it. The default is an example location.",
+  "center": { "lat": 19.4326, "lng": -99.1332 },
+  "colonias": [
+    {
+      "key": "centro",
+      "name": "Centro",
+      "box": { "west": -600, "south": -200, "east": -200, "north": 200 }
+    },
+    {
+      "key": "loma",
+      "name": "La Loma",
+      "box": { "west": -200, "south": -200, "east": 200, "north": 200 }
+    },
+    {
+      "key": "sanmiguel",
+      "name": "San Miguel",
+      "box": { "west": 200, "south": -200, "east": 600, "north": 200 }
+    }
+  ],
+  "route": {
+    "name": "Ruta Demo",
+    "path": [
+      [-700, -100],
+      [-400, -100],
+      [-400, 100],
+      [0, 100],
+      [0, -100],
+      [400, -100],
+      [400, 100],
+      [700, 100]
+    ],
+    "colonias": ["centro", "loma", "sanmiguel"],
+    "schedule": { "weekdays": [1, 2, 3, 4, 5, 6, 7], "startTime": "07:00", "endTime": "13:00" }
+  },
+  "truck": { "economicNumber": "R-01", "plates": "DEMO-001", "deviceUid": "SIM-R01" },
+  "users": [
+    {
+      "role": "admin",
+      "fullName": "Administración Demo",
+      "email": "admin@demo.local",
+      "phone": "5500000001"
+    },
+    {
+      "role": "driver",
+      "fullName": "Chofer Demo",
+      "email": "chofer@demo.local",
+      "phone": "5500000002"
+    },
+    {
+      "role": "citizen",
+      "fullName": "Ciudadana Demo",
+      "email": "ciudadano@demo.local",
+      "phone": "5500000003",
+      "home": { "addressText": "Calle Demo 120, La Loma", "colonia": "loma", "x": 100, "y": -150 }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "¿Cada cuánto se actualiza la ubicación del camión?",
+      "answer": "El GPS del camión envía su posición cada 10 a 30 segundos y la ves en el mapa al momento."
+    },
+    {
+      "question": "¿Por qué dice \"Sin señal\"?",
+      "answer": "El camión no ha enviado su ubicación en más de 5 minutos. Te mostramos la última posición conocida."
+    },
+    {
+      "question": "¿Cómo cambio mi domicilio?",
+      "answer": "Entra a Mi cuenta, luego a Mi perfil, y mueve el punto de tu domicilio en el mapa."
+    }
+  ],
+  "contact": {
+    "phone": "5555555555",
+    "email": "limpia@demo.local",
+    "officeHours": "Lunes a viernes de 9:00 a 15:00"
+  },
+  "settings": { "default_avg_speed_kmh": "10" }
+}

@@ -1,0 +1,88 @@
+import * as Device from 'expo-device';
+import { Platform } from 'react-native';
+import { create } from 'zustand';
+import { api, setSessionExpiredHandler } from '../services/api';
+import {
+  clearSession,
+  getAccessToken,
+  getSavedUser,
+  saveTokens,
+  saveUser,
+} from '../services/authStorage';
+import { useThemePreference } from './useThemePreference';
+
+function deviceLabel() {
+  const system = Platform.OS === 'ios' ? 'iPhone' : 'Android';
+  return [system, Device.modelName].filter(Boolean).join(' · ').slice(0, 120);
+}
+
+function applyUserPreferences(user) {
+  const theme = user?.role === 'citizen' ? user.preferences?.theme : 'system';
+  useThemePreference.getState().setPreference(theme ?? 'system');
+}
+
+/**
+ * status: 'loading' while reading the saved session, then 'signedIn' or 'signedOut'.
+ * The session lasts until the user closes it (FR-005).
+ */
+export const useSessionStore = create((set) => ({
+  user: null,
+  status: 'loading',
+
+  async hydrate() {
+    const token = await getAccessToken();
+    if (!token) return set({ user: null, status: 'signedOut' });
+    try {
+      const user = await api.get('/me');
+      await saveUser(user);
+      applyUserPreferences(user);
+      return set({ user, status: 'signedIn' });
+    } catch (error) {
+      // Without internet, keep the last known profile (the driver works offline, FR-046).
+      const saved = error.code === 'NETWORK' ? await getSavedUser() : null;
+      if (saved) {
+        applyUserPreferences(saved);
+        return set({ user: saved, status: 'signedIn' });
+      }
+      await clearSession();
+      return set({ user: null, status: 'signedOut' });
+    }
+  },
+
+  async signIn(email, password) {
+    const result = await api.post(
+      '/auth/login',
+      { email, password, client: 'mobile', deviceLabel: deviceLabel() },
+      { auth: false },
+    );
+    await saveTokens(result);
+    await saveUser(result.user);
+    applyUserPreferences(result.user);
+    set({ user: result.user, status: 'signedIn' });
+    return result.user;
+  },
+
+  setUser(user) {
+    saveUser(user);
+    set({ user });
+  },
+
+  async signOut() {
+    try {
+      await api.post('/auth/logout', undefined, { retry: false });
+    } catch {
+      // Close the local session even if the server cannot be reached.
+    }
+    await clearSession();
+    applyUserPreferences(null);
+    set({ user: null, status: 'signedOut' });
+  },
+
+  /** Local sign-out when the server says the session is over. */
+  async expire() {
+    await clearSession();
+    set({ user: null, status: 'signedOut' });
+  },
+}));
+
+setSessionExpiredHandler(() => useSessionStore.getState().expire());

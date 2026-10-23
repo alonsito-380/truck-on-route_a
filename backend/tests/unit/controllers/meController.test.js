@@ -1,0 +1,57 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../../src/models/userModel.js', () => ({ findById: vi.fn() }));
+vi.mock('../../../src/models/addressModel.js', () => ({ findByUser: vi.fn() }));
+
+const userModel = await import('../../../src/models/userModel.js');
+const addressModel = await import('../../../src/models/addressModel.js');
+const controller = await import('../../../src/controllers/meController.js');
+
+function mockRes() {
+  const res = {};
+  res.json = vi.fn(() => res);
+  return res;
+}
+
+const baseUser = {
+  id: 4,
+  role: 'citizen',
+  fullName: 'Ana',
+  phone: '5512345678',
+  email: 'ana@test.local',
+  passwordHash: 'secret-hash',
+  photoPath: null,
+  notificationsEnabled: true,
+  remindersEnabled: true,
+  theme: 'system',
+};
+
+describe('meController.getMe', () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  it('returns the citizen profile with address and without the password hash', async () => {
+    userModel.findById.mockResolvedValue(baseUser);
+    addressModel.findByUser.mockResolvedValue({ addressText: 'Calle 1', colonia: null });
+    const res = mockRes();
+    await controller.getMe({ user: { id: 4 } }, res);
+    const body = res.json.mock.calls[0][0];
+    expect(body).toMatchObject({ id: 4, role: 'citizen', preferences: { theme: 'system' } });
+    expect(body.address).toEqual({ addressText: 'Calle 1', colonia: null });
+    expect(body.passwordHash).toBeUndefined();
+  });
+
+  it('does not look up an address for drivers', async () => {
+    userModel.findById.mockResolvedValue({ ...baseUser, role: 'driver' });
+    const res = mockRes();
+    await controller.getMe({ user: { id: 4 } }, res);
+    expect(addressModel.findByUser).not.toHaveBeenCalled();
+    expect(res.json.mock.calls[0][0].address).toBeNull();
+  });
+
+  it('answers 404 when the account no longer exists', async () => {
+    userModel.findById.mockResolvedValue(null);
+    await expect(controller.getMe({ user: { id: 4 } }, mockRes())).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+});

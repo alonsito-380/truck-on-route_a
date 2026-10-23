@@ -32,9 +32,7 @@ export async function migrate({ database = env.DB_NAME, log = console.log } = {}
        )`,
     );
 
-    const [appliedRows] = await connection.query(
-      'SELECT version, checksum FROM schema_migrations',
-    );
+    const [appliedRows] = await connection.query('SELECT version, checksum FROM schema_migrations');
     const applied = new Map(appliedRows.map((row) => [row.version, row.checksum]));
     const files = (await readdir(MIGRATIONS_DIR)).filter((f) => FILE_PATTERN.test(f)).sort();
 
@@ -73,7 +71,8 @@ export async function migrate({ database = env.DB_NAME, log = console.log } = {}
   }
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename);
+const isMain =
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename);
 
 if (isMain) {
   const { values } = parseArgs({ options: { database: { type: 'string' } } });
