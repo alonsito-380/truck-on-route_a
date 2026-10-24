@@ -30,7 +30,10 @@ export default function MapScreen() {
 
   const offline = netInfo.isConnected === false;
   const firstName = user?.fullName?.split(' ')[0] ?? '';
-  const homeInColonia = address?.colonia?.id === colonia?.id ? address.location : null;
+  // Both ids must exist: undefined === undefined would read the location of a missing address.
+  const homeColoniaId = address?.colonia?.id;
+  const homeInColonia =
+    homeColoniaId != null && homeColoniaId === colonia?.id ? address.location : null;
   const showNotice =
     !noticeClosed && (location.permission === 'undetermined' || location.permission === 'denied');
 

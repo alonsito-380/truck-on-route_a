@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../src/models/userModel.js', () => ({ findByEmail: vi.fn() }));
 vi.mock('../../../src/models/sessionModel.js', () => ({ revoke: vi.fn() }));
+vi.mock('../../../src/models/addressModel.js', () => ({ findByUser: vi.fn() }));
 vi.mock('../../../src/services/auth/passwordService.js', () => ({ verifyPassword: vi.fn() }));
 vi.mock('../../../src/services/auth/sessionService.js', () => ({
   openSession: vi.fn(),
@@ -11,6 +12,7 @@ vi.mock('../../../src/sockets/emitters.js', () => ({ disconnectSession: vi.fn() 
 
 const userModel = await import('../../../src/models/userModel.js');
 const sessionModel = await import('../../../src/models/sessionModel.js');
+const addressModel = await import('../../../src/models/addressModel.js');
 const { verifyPassword } = await import('../../../src/services/auth/passwordService.js');
 const { openSession, refreshSession } =
   await import('../../../src/services/auth/sessionService.js');
@@ -59,6 +61,32 @@ describe('authController.login', () => {
       expect.objectContaining({ accessToken: 'AT', refreshToken: 'RT' }),
     );
     expect(res.cookie).not.toHaveBeenCalled();
+  });
+
+  it("includes the citizen's home address, like GET /me", async () => {
+    const address = {
+      addressText: 'Calle Demo 120',
+      location: null,
+      colonia: { id: 7, name: 'La Loma' },
+    };
+    userModel.findByEmail.mockResolvedValue(user());
+    verifyPassword.mockResolvedValue(true);
+    openSession.mockResolvedValue(tokens);
+    addressModel.findByUser.mockResolvedValue(address);
+    const res = mockRes();
+    await controller.login(loginReq(), res);
+    expect(addressModel.findByUser).toHaveBeenCalledWith(1);
+    expect(res.json.mock.calls[0][0].user.address).toEqual(address);
+  });
+
+  it('does not look up an address for drivers', async () => {
+    userModel.findByEmail.mockResolvedValue(user({ role: 'driver' }));
+    verifyPassword.mockResolvedValue(true);
+    openSession.mockResolvedValue(tokens);
+    const res = mockRes();
+    await controller.login(loginReq(), res);
+    expect(addressModel.findByUser).not.toHaveBeenCalled();
+    expect(res.json.mock.calls[0][0].user.address).toBeNull();
   });
 
   it('answers 401 for a wrong password or a disabled account', async () => {

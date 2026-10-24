@@ -1,3 +1,4 @@
+import * as addressModel from '../models/addressModel.js';
 import * as sessionModel from '../models/sessionModel.js';
 import * as userModel from '../models/userModel.js';
 import { AppError } from '../middlewares/errorHandler.js';
@@ -47,8 +48,10 @@ export async function login(req, res) {
     setAuthCookies(res, tokens);
     return res.json({ user: toPublicUser(user) });
   }
+  // Same profile as GET /me: the app keeps this user, and the map needs the citizen's home.
+  const address = user.role === 'citizen' ? await addressModel.findByUser(user.id) : null;
   return res.json({
-    user: toPublicUser(user),
+    user: toPublicUser(user, address),
     accessToken: tokens.accessToken,
     refreshToken: tokens.refreshToken,
   });
