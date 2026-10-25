@@ -13,6 +13,14 @@ const preferencesSchema = z
   })
   .refine((body) => Object.keys(body).length > 0, 'No hay cambios que guardar');
 
+const pushTokenSchema = z.object({
+  expoPushToken: z
+    .string()
+    .trim()
+    .regex(/^(Expo|Exponent)PushToken\[.+\]$/, 'Token de notificaciones no válido')
+    .max(255),
+});
+
 // Routes for every role go here; citizen-only routes (address, photo, push tokens, DELETE /me)
 // add requireRole('citizen') on their own line.
 export const meRoutes = Router();
@@ -23,4 +31,10 @@ meRoutes.patch(
   '/preferences',
   validate({ body: preferencesSchema }),
   meController.updatePreferences,
+);
+meRoutes.post(
+  '/pushTokens',
+  requireRole('citizen'),
+  validate({ body: pushTokenSchema }),
+  meController.registerPushToken,
 );

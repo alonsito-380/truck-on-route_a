@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../src/models/userModel.js', () => ({ findById: vi.fn(), updateFields: vi.fn() }));
 vi.mock('../../../src/models/addressModel.js', () => ({ findByUser: vi.fn() }));
+vi.mock('../../../src/models/pushTokenModel.js', () => ({ upsert: vi.fn() }));
 
 const userModel = await import('../../../src/models/userModel.js');
 const addressModel = await import('../../../src/models/addressModel.js');
+const pushTokenModel = await import('../../../src/models/pushTokenModel.js');
 const controller = await import('../../../src/controllers/meController.js');
 
 function mockRes() {
@@ -83,5 +85,20 @@ describe('meController.updatePreferences', () => {
       preferences: { theme: 'dark' },
       address: null,
     });
+  });
+});
+
+describe('meController.registerPushToken', () => {
+  it('ties the token to the current session and answers 204', async () => {
+    const res = { status: vi.fn(() => res), end: vi.fn(() => res) };
+    await controller.registerPushToken(
+      {
+        user: { id: 4, sessionId: 'S1' },
+        valid: { body: { expoPushToken: 'ExponentPushToken[abc]' } },
+      },
+      res,
+    );
+    expect(pushTokenModel.upsert).toHaveBeenCalledWith(4, 'S1', 'ExponentPushToken[abc]');
+    expect(res.status).toHaveBeenCalledWith(204);
   });
 });

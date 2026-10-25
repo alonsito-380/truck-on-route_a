@@ -5,10 +5,12 @@ import { positionsPurgeJob } from './jobs/positionsPurge.js';
 import { signalWatcherJob } from './jobs/signalWatcher.js';
 import { etaStage } from './services/eta/etaPipelineHandler.js';
 import * as positionPipeline from './services/gps/positionPipeline.js';
+import { arrivalNotifierStage } from './services/notifications/arrivalNotifier.js';
 import { registerColoniaHandlers } from './sockets/coloniaHandlers.js';
 import { registerSocketHandlers } from './sockets/index.js';
 
 positionPipeline.use(etaStage);
+positionPipeline.use(arrivalNotifierStage);
 registerSocketHandlers(registerColoniaHandlers);
 
 registerJob(signalWatcherJob);

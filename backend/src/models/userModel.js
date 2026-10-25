@@ -93,6 +93,25 @@ export async function updateFields(id, fields, conn) {
   );
 }
 
+/**
+ * Ids of the citizens who should get an arrival notice for a colonia: home address in it, account
+ * active and notices on (FR-030). With `type` and `serviceDate`, those already notified that day
+ * are left out.
+ */
+export async function listNotifiableCitizensInColonia(coloniaId, { type, serviceDate } = {}) {
+  const rows = await execute(
+    `SELECT u.id
+     FROM addresses a
+     JOIN users u ON u.id = a.user_id
+     LEFT JOIN notification_logs n
+       ON n.user_id = u.id AND n.type = ? AND n.service_date = ?
+     WHERE a.colonia_id = ? AND u.role = 'citizen' AND u.status = 'active'
+       AND u.notifications_enabled = 1 AND n.id IS NULL`,
+    [type ?? null, serviceDate ?? null, coloniaId],
+  );
+  return rows.map((row) => Number(row.id));
+}
+
 // Fields the panel may show; never the password hash.
 const ADMIN_FIELDS = `u.id, u.role, u.status, u.full_name, u.phone, u.email, u.created_at,
   a.route_id AS active_route_id, r.name AS route_name`;

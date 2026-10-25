@@ -346,21 +346,21 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 
 ### Tests for User Story 6
 
-- [ ] T119 [P] [US6] Escribir `backend/tests/unit/services/arrivalNotifier.test.js`: `eta_10min` cuando ETA ≤ 600 s con estado `approaching`; `entered_colonia` al entrar; sin duplicados el mismo día; nada si `notifications_enabled = 0` o la cuenta no está `active`; después de un periodo "Sin señal" llega solo el aviso de entrada; cambio de domicilio el mismo día
-- [ ] T120 [P] [US6] Escribir `backend/tests/integration/arrivalNotifications.test.js` (`PUSH_DRIVER=log`: el simulador por la ruta completa dos veces produce exactamente 2 filas en `notification_logs` por ciudadano)
+- [X] T119 [P] [US6] Escribir `backend/tests/unit/services/arrivalNotifier.test.js`: `eta_10min` cuando ETA ≤ 600 s con estado `approaching`; `entered_colonia` al entrar; sin duplicados el mismo día; nada si `notifications_enabled = 0` o la cuenta no está `active`; después de un periodo "Sin señal" llega solo el aviso de entrada; cambio de domicilio el mismo día
+- [X] T120 [P] [US6] Escribir `backend/tests/integration/arrivalNotifications.test.js` (`PUSH_DRIVER=log`: el simulador por la ruta completa dos veces produce exactamente 2 filas en `notification_logs` por ciudadano)
 
 ### Implementation for User Story 6
 
-- [ ] T121 [P] [US6] Crear `backend/src/models/notificationLogModel.js` (`tryInsert(userId, coloniaId, type, serviceDate)` con `INSERT IGNORE`, que devuelve `affectedRows === 1`) y `backend/src/models/pushTokenModel.js` (`upsert(userId, sessionId, token)`, `listForUsers(ids)`, `deleteByToken`). Ampliar `backend/src/models/userModel.js` con `listNotifiableCitizensInColonia(coloniaId)` (rol `citizen`, `status = 'active'`, `notifications_enabled = 1`)
-- [ ] T122 [US6] Crear `backend/src/services/notifications/pushSender.js` con los drivers de `PUSH_DRIVER`:
+- [X] T121 [P] [US6] Crear `backend/src/models/notificationLogModel.js` (`tryInsert(userId, coloniaId, type, serviceDate)` con `INSERT IGNORE`, que devuelve `affectedRows === 1`) y `backend/src/models/pushTokenModel.js` (`upsert(userId, sessionId, token)`, `listForUsers(ids)`, `deleteByToken`). Ampliar `backend/src/models/userModel.js` con `listNotifiableCitizensInColonia(coloniaId)` (rol `citizen`, `status = 'active'`, `notifications_enabled = 1`)
+- [X] T122 [US6] Crear `backend/src/services/notifications/pushSender.js` con los drivers de `PUSH_DRIVER`:
   - `socket`: emite `notification:show` a `user:{id}`;
   - `expo`: `expo-server-sdk` en lotes, procesa recibos y borra los tokens `DeviceNotRegistered`;
   - `log`.
-- [ ] T123 [US6] Crear `backend/src/services/notifications/arrivalNotifier.js` y registrarlo con `positionPipeline.use` después de la etapa de ETA. Para cada colonia de la ruta con estado `approaching` y `etaSeconds <= ETA_NOTIFY_SECONDS`, o recién entrada, obtiene los destinatarios, aplica `tryInsert` y envía en español ("El camión está cerca: llega a {colonia} en aproximadamente 10 minutos" / "El camión ya está en tu colonia")
-- [ ] T124 [US6] Agregar `POST /me/pushTokens` `{expoPushToken}` (`requireRole('citizen')`) en `backend/src/controllers/meController.js` y `backend/src/routes/meRoutes.js`
-- [ ] T125 [P] [US6] Crear `mobile/services/notifications.js` (permiso de notificaciones, canal Android "avisos", `setNotificationHandler` para mostrarlas en primer plano, `showLocal({title, body})` con `trigger: null`, y `tryRegisterPushToken()` dentro de try/catch: en Expo Go puede fallar y no es un error)
-- [ ] T126 [US6] Crear `mobile/hooks/useArrivalNotifications.js` (escucha `notification:show` del socket y llama a `showLocal`; se monta en `mobile/app/(citizen)/_layout.jsx`)
-- [ ] T127 [US6] Crear `mobile/app/(citizen)/(tabs)/account.jsx` (pestaña **Mi cuenta**: foto y nombre arriba; secciones "Cuenta", "Preferencias" y "Sesión" con `ListRow`, como la Configuración de las capturas) con el interruptor "Avisos de llegada del camión" en Preferencias → `PATCH /me/preferences` (FR-030). US8 amplía esta pantalla
+- [X] T123 [US6] Crear `backend/src/services/notifications/arrivalNotifier.js` y registrarlo con `positionPipeline.use` después de la etapa de ETA. Para cada colonia de la ruta con estado `approaching` y `etaSeconds <= ETA_NOTIFY_SECONDS`, o recién entrada, obtiene los destinatarios, aplica `tryInsert` y envía en español ("El camión está cerca: llega a {colonia} en aproximadamente 10 minutos" / "El camión ya está en tu colonia")
+- [X] T124 [US6] Agregar `POST /me/pushTokens` `{expoPushToken}` (`requireRole('citizen')`) en `backend/src/controllers/meController.js` y `backend/src/routes/meRoutes.js`
+- [X] T125 [P] [US6] Crear `mobile/services/notifications.js` (permiso de notificaciones, canal Android "avisos", `setNotificationHandler` para mostrarlas en primer plano, `showLocal({title, body})` con `trigger: null`, y `tryRegisterPushToken()` dentro de try/catch: en Expo Go puede fallar y no es un error)
+- [X] T126 [US6] Crear `mobile/hooks/useArrivalNotifications.js` (escucha `notification:show` del socket y llama a `showLocal`; se monta en `mobile/app/(citizen)/_layout.jsx`)
+- [X] T127 [US6] Crear `mobile/app/(citizen)/(tabs)/account.jsx` (pestaña **Mi cuenta**: foto y nombre arriba; secciones "Cuenta", "Preferencias" y "Sesión" con `ListRow`, como la Configuración de las capturas) con el interruptor "Avisos de llegada del camión" en Preferencias → `PATCH /me/preferences` (FR-030). US8 amplía esta pantalla
 
 ---
 
