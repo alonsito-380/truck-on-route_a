@@ -69,6 +69,17 @@ describe('colonias API and live updates', () => {
     expect(Number(total)).toBe(0);
   });
 
+  it('returns the weekly calendar of a colonia', async () => {
+    const { coloniaIds } = await createRouteWithColonias({ name: 'Ruta 3' });
+    const { auth } = await citizen();
+    const res = await request(app).get(`/api/v1/colonias/${coloniaIds.loma}/calendar`).set(auth);
+    expect(res.status).toBe(200);
+    expect(res.body.colonia).toEqual({ id: coloniaIds.loma, name: 'La Loma' });
+    expect(res.body.days).toHaveLength(7);
+    expect(res.body.days[0]).toMatchObject({ weekday: 1, routeName: 'Ruta 3' });
+    expect(res.body.days[0].approxTime).toMatch(/^\d{2}:\d{2}$/);
+  });
+
   it('only lets citizens use the colonia endpoints', async () => {
     const driver = await createUser({ role: 'driver' });
     const { accessToken } = await createSession(driver);

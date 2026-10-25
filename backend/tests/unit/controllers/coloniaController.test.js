@@ -6,9 +6,11 @@ vi.mock('../../../src/models/coloniaModel.js', () => ({
   findById: vi.fn(),
 }));
 vi.mock('../../../src/services/colonias/liveSnapshotService.js', () => ({ getLive: vi.fn() }));
+vi.mock('../../../src/services/schedule/calendarService.js', () => ({ weekCalendar: vi.fn() }));
 
 const coloniaModel = await import('../../../src/models/coloniaModel.js');
 const { getLive } = await import('../../../src/services/colonias/liveSnapshotService.js');
+const { weekCalendar } = await import('../../../src/services/schedule/calendarService.js');
 const controller = await import('../../../src/controllers/coloniaController.js');
 
 function mockRes() {
@@ -55,5 +57,23 @@ describe('coloniaController', () => {
     await controller.live({ valid: { params: { id: 5 } }, user }, res);
     expect(getLive).toHaveBeenCalledWith(5, user);
     expect(res.json).toHaveBeenCalledWith({ state: 'no_truck' });
+  });
+
+  it('calendar returns the colonia and its week', async () => {
+    coloniaModel.findById.mockResolvedValue({ id: 5, name: 'Centro', zone: {} });
+    weekCalendar.mockResolvedValue([{ weekday: 1, approxTime: '07:15', routeName: 'Ruta 3' }]);
+    const res = mockRes();
+    await controller.calendar({ valid: { params: { id: 5 } } }, res);
+    expect(res.json).toHaveBeenCalledWith({
+      colonia: { id: 5, name: 'Centro' },
+      days: [{ weekday: 1, approxTime: '07:15', routeName: 'Ruta 3' }],
+    });
+  });
+
+  it('calendar answers 404 for an unknown colonia', async () => {
+    coloniaModel.findById.mockResolvedValue(null);
+    await expect(
+      controller.calendar({ valid: { params: { id: 9 } } }, mockRes()),
+    ).rejects.toMatchObject({ status: 404 });
   });
 });

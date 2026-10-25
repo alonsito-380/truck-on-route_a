@@ -370,10 +370,10 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 
 **Independent Test**: el calendario de la colonia 2 muestra 7 días con su hora aproximada; al cambiar el horario en el panel se ve el nuevo.
 
-- [ ] T128 [P] [US7] Escribir `backend/tests/unit/services/calendarService.test.js` (`approxTime = start_time + entry_progress_m / velocidad predeterminada`, redondeado a 15 min; colonia en dos rutas; días sin servicio)
-- [ ] T129 [US7] Crear `backend/src/services/schedule/calendarService.js` y agregar `GET /colonias/:id/calendar` en `backend/src/controllers/coloniaController.js` y `backend/src/routes/coloniaRoutes.js` → `{colonia, days: [{weekday, approxTime, routeName}]}`
-- [ ] T130 [P] [US7] Crear `mobile/components/WeekCalendar.jsx` (lunes a domingo en filas de ≥ 56 dp con el nombre completo del día; hoy resaltado con `primary-container` y la etiqueta "Hoy", no solo con color; "Sin recolección" en los días libres)
-- [ ] T131 [US7] Crear `mobile/app/(citizen)/(tabs)/calendar.jsx` (colonia propia por defecto, `ColoniaSearch` para cambiarla y nueva consulta al recibir `route:changed`)
+- [X] T128 [P] [US7] Escribir `backend/tests/unit/services/calendarService.test.js` (`approxTime = start_time + entry_progress_m / velocidad predeterminada`, redondeado a 15 min; colonia en dos rutas; días sin servicio)
+- [X] T129 [US7] Crear `backend/src/services/schedule/calendarService.js` y agregar `GET /colonias/:id/calendar` en `backend/src/controllers/coloniaController.js` y `backend/src/routes/coloniaRoutes.js` → `{colonia, days: [{weekday, approxTime, routeName}]}`
+- [X] T130 [P] [US7] Crear `mobile/components/WeekCalendar.jsx` (lunes a domingo en filas de ≥ 56 dp con el nombre completo del día; hoy resaltado con `primary-container` y la etiqueta "Hoy", no solo con color; "Sin recolección" en los días libres)
+- [X] T131 [US7] Crear `mobile/app/(citizen)/(tabs)/calendar.jsx` (colonia propia por defecto, `ColoniaSearch` para cambiarla y nueva consulta al recibir `route:changed`)
 
 ---
 

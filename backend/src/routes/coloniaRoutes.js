@@ -21,3 +21,4 @@ coloniaRoutes.get('/search', validate({ query: searchQuery }), coloniaController
 coloniaRoutes.get('/locate', validate({ query: locateQuery }), coloniaController.locate);
 coloniaRoutes.get('/:id', validate({ params: idParams }), coloniaController.getById);
 coloniaRoutes.get('/:id/live', validate({ params: idParams }), coloniaController.live);
+coloniaRoutes.get('/:id/calendar', validate({ params: idParams }), coloniaController.calendar);
