@@ -14,3 +14,18 @@ export function createSocket() {
   });
   return socket;
 }
+
+let shared = null;
+
+/** One connected socket for the whole panel, created on first use. */
+export function getSocket() {
+  shared ??= createSocket();
+  if (!shared.connected && !shared.active) shared.connect();
+  return shared;
+}
+
+/** On sign out: the next getSocket() opens a new connection with the new session. */
+export function closeSocket() {
+  shared?.disconnect();
+  shared = null;
+}

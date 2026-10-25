@@ -1,0 +1,87 @@
+import { Router } from 'express';
+import * as assignmentController from '../../controllers/admin/assignmentController.js';
+import * as auditController from '../../controllers/admin/auditController.js';
+import * as coloniaController from '../../controllers/admin/coloniaController.js';
+import * as driverController from '../../controllers/admin/driverController.js';
+import * as monitorController from '../../controllers/admin/monitorController.js';
+import * as routeController from '../../controllers/admin/routeController.js';
+import * as shiftController from '../../controllers/admin/shiftController.js';
+import * as truckController from '../../controllers/admin/truckController.js';
+import { authenticate } from '../../middlewares/authenticate.js';
+import { requireRole } from '../../middlewares/requireRole.js';
+import { validate } from '../../middlewares/validate.js';
+import * as s from '../schemas/adminSchemas.js';
+
+const byId = validate({ params: s.idParams });
+
+const trucks = Router();
+trucks.get('/', validate({ query: s.pageQuery }), truckController.list);
+trucks.post('/', validate({ body: s.truckCreateBody }), truckController.create);
+trucks.get('/:id', byId, truckController.getById);
+trucks.patch(
+  '/:id',
+  validate({ params: s.idParams, body: s.truckUpdateBody }),
+  truckController.update,
+);
+trucks.delete('/:id', byId, truckController.retire);
+trucks.post('/:id/device/rotateKey', byId, truckController.rotateKey);
+trucks.patch(
+  '/:id/device',
+  validate({ params: s.idParams, body: s.deviceUpdateBody }),
+  truckController.updateDevice,
+);
+
+const drivers = Router();
+drivers.get('/', validate({ query: s.driverListQuery }), driverController.list);
+drivers.post('/', validate({ body: s.driverCreateBody }), driverController.create);
+drivers.get('/:id', byId, driverController.getById);
+drivers.patch(
+  '/:id',
+  validate({ params: s.idParams, body: s.driverUpdateBody }),
+  driverController.update,
+);
+drivers.get('/:id/shifts', byId, shiftController.list);
+drivers.put(
+  '/:id/shifts',
+  validate({ params: s.idParams, body: s.shiftsBody }),
+  shiftController.replace,
+);
+
+const colonias = Router();
+colonias.get('/', validate({ query: s.coloniaListQuery }), coloniaController.list);
+colonias.post('/', validate({ body: s.coloniaCreateBody }), coloniaController.create);
+colonias.patch(
+  '/:id',
+  validate({ params: s.idParams, body: s.coloniaUpdateBody }),
+  coloniaController.update,
+);
+colonias.delete('/:id', byId, coloniaController.deactivate);
+
+const routes = Router();
+routes.get('/', validate({ query: s.pageQuery }), routeController.list);
+routes.post('/', validate({ body: s.routeCreateBody }), routeController.create);
+routes.get('/:id', byId, routeController.getById);
+routes.patch(
+  '/:id',
+  validate({ params: s.idParams, body: s.routeUpdateBody }),
+  routeController.update,
+);
+routes.delete('/:id', byId, routeController.deactivate);
+routes.put(
+  '/:id/assignment',
+  validate({ params: s.idParams, body: s.assignmentBody }),
+  assignmentController.put,
+);
+routes.delete('/:id/assignment', byId, assignmentController.remove);
+
+/** Everything under /admin requires an admin session; every write is audited. */
+export const adminRoutes = Router();
+
+adminRoutes.use(authenticate, requireRole('admin'));
+adminRoutes.use('/trucks', trucks);
+adminRoutes.use('/drivers', drivers);
+adminRoutes.use('/colonias', colonias);
+adminRoutes.use('/routes', routes);
+adminRoutes.get('/monitor/trucks', monitorController.trucks);
+adminRoutes.get('/auditLogs', validate({ query: s.auditQuery }), auditController.list);
+adminRoutes.get('/auditLogs/actions', auditController.actions);

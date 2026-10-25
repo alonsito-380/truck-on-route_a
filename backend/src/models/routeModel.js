@@ -1,5 +1,5 @@
 import { execute } from '../config/db.js';
-import { fromDbGeoJson } from '../utils/geo.js';
+import { fromDbGeoJson, toGeoJsonText } from '../utils/geo.js';
 
 const toTime = (value) => (value ? String(value).slice(0, 5) : null);
 
@@ -86,6 +86,128 @@ export async function findSchedules(routeId) {
   );
   return rows.map((row) => ({
     id: Number(row.id),
+    weekday: Number(row.weekday),
+    startTime: toTime(row.start_time),
+    endTime: toTime(row.end_time),
+  }));
+}
+
+const ADMIN_SELECT = `
+  SELECT r.id, r.name, ST_AsGeoJSON(r.path) AS path, r.path_length_m,
+         a.id AS assignment_id, a.truck_id, t.economic_number, a.driver_id,
+         u.full_name AS driver_name, a.assigned_at
+  FROM routes r
+  LEFT JOIN route_assignments a ON a.active_route_id = r.id
+  LEFT JOIN trucks t ON t.id = a.truck_id
+  LEFT JOIN users u ON u.id = a.driver_id
+  WHERE r.is_active = 1`;
+
+/** Active routes for the panel, with their colonias, weekly schedule and current assignment. */
+export async function list() {
+  return toAdminRoutes(await execute(ADMIN_SELECT + ' ORDER BY r.name'));
+}
+
+export async function findAdminById(id) {
+  const routes = await toAdminRoutes(await execute(ADMIN_SELECT + ' AND r.id = ?', [id]));
+  return routes[0] ?? null;
+}
+
+async function toAdminRoutes(rows) {
+  const routes = [];
+  for (const row of rows) {
+    const id = Number(row.id);
+    const withColonias = await findWithColonias(id);
+    routes.push({
+      id,
+      name: row.name,
+      path: fromDbGeoJson(row.path),
+      pathLengthM: Number(row.path_length_m),
+      colonias: withColonias.colonias,
+      schedules: await findSchedules(id),
+      assignment: row.assignment_id
+        ? {
+            id: Number(row.assignment_id),
+            assignedAt: row.assigned_at,
+            truck: { id: Number(row.truck_id), economicNumber: row.economic_number },
+            driver: { id: Number(row.driver_id), fullName: row.driver_name },
+          }
+        : null,
+    });
+  }
+  return routes;
+}
+
+export async function insert(conn, { name, path, pathLengthM }) {
+  const result = await execute(
+    'INSERT INTO routes (name, path, path_length_m) VALUES (?, ST_GeomFromGeoJSON(?), ?)',
+    [name, toGeoJsonText(path), pathLengthM],
+    conn,
+  );
+  return Number(result.insertId);
+}
+
+export async function update(conn, id, { name, path, pathLengthM }) {
+  await execute(
+    'UPDATE routes SET name = ?, path = ST_GeomFromGeoJSON(?), path_length_m = ? WHERE id = ?',
+    [name, toGeoJsonText(path), pathLengthM, id],
+    conn,
+  );
+}
+
+export async function deactivate(conn, id) {
+  await execute('UPDATE routes SET is_active = 0 WHERE id = ?', [id], conn);
+}
+
+/** Replaces the colonias of a route: rows are { coloniaId, position, entry/exitProgressM }. */
+export async function replaceColonias(conn, routeId, rows) {
+  await execute('DELETE FROM route_colonias WHERE route_id = ?', [routeId], conn);
+  for (const row of rows) {
+    await execute(
+      `INSERT INTO route_colonias
+         (route_id, colonia_id, position, entry_progress_m, exit_progress_m)
+       VALUES (?, ?, ?, ?, ?)`,
+      [routeId, row.coloniaId, row.position, row.entryProgressM, row.exitProgressM],
+      conn,
+    );
+  }
+}
+
+/**
+ * Sets the weekly schedule. Days that stay keep their id, so the driver shifts planned on them
+ * survive; removed days are deleted (and their shifts with them, ON DELETE CASCADE).
+ */
+export async function replaceSchedules(conn, routeId, rows) {
+  const weekdays = rows.map((row) => row.weekday);
+  await execute(
+    'DELETE FROM route_schedules WHERE route_id = ? AND NOT (weekday MEMBER OF (CAST(? AS JSON)))',
+    [routeId, JSON.stringify(weekdays)],
+    conn,
+  );
+  for (const row of rows) {
+    await execute(
+      `INSERT INTO route_schedules (route_id, weekday, start_time, end_time)
+       VALUES (?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time)`,
+      [routeId, row.weekday, row.startTime, row.endTime],
+      conn,
+    );
+  }
+}
+
+export async function findSchedulesByIds(ids, conn) {
+  if (ids.length === 0) return [];
+  const rows = await execute(
+    `SELECT s.id, s.route_id, r.name AS route_name, s.weekday, s.start_time, s.end_time
+     FROM route_schedules s
+     JOIN routes r ON r.id = s.route_id AND r.is_active = 1
+     WHERE s.id MEMBER OF (CAST(? AS JSON))`,
+    [JSON.stringify(ids)],
+    conn,
+  );
+  return rows.map((row) => ({
+    id: Number(row.id),
+    routeId: Number(row.route_id),
+    routeName: row.route_name,
     weekday: Number(row.weekday),
     startTime: toTime(row.start_time),
     endTime: toTime(row.end_time),

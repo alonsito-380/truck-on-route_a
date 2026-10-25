@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { api, setSessionExpiredHandler } from '../services/api';
+import { closeSocket } from '../services/socket';
 
 /** status: 'loading' | 'signedIn' | 'signedOut'. Only admins can sign in to the panel. */
 export const useSession = create((set) => ({
@@ -30,11 +31,13 @@ export const useSession = create((set) => ({
     try {
       await api.post('/auth/logout', undefined, { retry: false });
     } finally {
+      closeSocket();
       set({ user: null, status: 'signedOut' });
     }
   },
 
   expire() {
+    closeSocket();
     set({ user: null, status: 'signedOut' });
   },
 }));

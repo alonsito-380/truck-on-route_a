@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { adminRoutes } from './admin/index.js';
 import { authRoutes } from './authRoutes.js';
 import { coloniaRoutes } from './coloniaRoutes.js';
 import { gpsRoutes } from './gpsRoutes.js';
@@ -9,6 +10,7 @@ import { systemRoutes } from './systemRoutes.js';
 export const apiRoutes = Router();
 
 apiRoutes.use(systemRoutes);
+apiRoutes.use('/admin', adminRoutes);
 apiRoutes.use('/auth', authRoutes);
 apiRoutes.use('/colonias', coloniaRoutes);
 apiRoutes.use('/gps', gpsRoutes);

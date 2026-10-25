@@ -1,5 +1,6 @@
 import { execute } from '../config/db.js';
 import { fromDbGeoJson, toGeoJsonText } from '../utils/geo.js';
+import { escapeLike } from '../utils/sql.js';
 
 const toSummary = (row) => ({
   id: Number(row.id),
@@ -24,7 +25,7 @@ export async function search(query) {
      WHERE is_active = 1 AND name_search LIKE ?
      ORDER BY name
      LIMIT 20`,
-    [normalizeQuery(query).replace(/[\\%_]/g, '\\$&') + '%'],
+    [escapeLike(normalizeQuery(query)) + '%'],
   );
   return rows.map(toSummary);
 }
@@ -62,4 +63,96 @@ export async function findZonesForRoute(routeId) {
     [routeId],
   );
   return new Map(rows.map((row) => [Number(row.id), fromDbGeoJson(row.zone)]));
+}
+
+/** True when MySQL accepts the polygon as valid (closed, no self-intersections). */
+export async function isValidZone(zone) {
+  try {
+    const rows = await execute('SELECT ST_IsValid(ST_GeomFromGeoJSON(?)) AS valid', [
+      toGeoJsonText(zone),
+    ]);
+    return Number(rows[0].valid) === 1;
+  } catch {
+    // ST_GeomFromGeoJSON rejects some malformed geometries instead of returning 0.
+    return false;
+  }
+}
+
+/** Active colonias with their zone, for the panel (optionally filtered by name). */
+export async function listAdmin({ q } = {}) {
+  const filter = q ? escapeLike(normalizeQuery(q)) : '';
+  const rows = await execute(
+    `SELECT c.id, c.name, ST_AsGeoJSON(c.zone) AS zone, ST_AsGeoJSON(c.centroid) AS centroid,
+            (SELECT COUNT(*) FROM route_colonias rc
+             JOIN routes r ON r.id = rc.route_id AND r.is_active = 1
+             WHERE rc.colonia_id = c.id) AS route_count
+     FROM colonias c
+     WHERE c.is_active = 1 AND c.name_search LIKE ?
+     ORDER BY c.name`,
+    ['%' + filter + '%'],
+  );
+  return rows.map((row) => ({
+    ...toSummary(row),
+    zone: fromDbGeoJson(row.zone),
+    routeCount: Number(row.route_count),
+  }));
+}
+
+export async function insert(conn, { name, zone, centroid }) {
+  const result = await execute(
+    `INSERT INTO colonias (name, zone, centroid)
+     VALUES (?, ST_GeomFromGeoJSON(?), ST_GeomFromGeoJSON(?))`,
+    [name, toGeoJsonText(zone), toGeoJsonText(centroid)],
+    conn,
+  );
+  return Number(result.insertId);
+}
+
+/** Updates the name and/or the zone (with its centroid). */
+export async function update(conn, id, { name, zone, centroid }) {
+  await execute(
+    `UPDATE colonias SET
+       name = COALESCE(?, name),
+       zone = COALESCE(ST_GeomFromGeoJSON(?), zone),
+       centroid = COALESCE(ST_GeomFromGeoJSON(?), centroid)
+     WHERE id = ?`,
+    [
+      name ?? null,
+      zone ? toGeoJsonText(zone) : null,
+      centroid ? toGeoJsonText(centroid) : null,
+      id,
+    ],
+    conn,
+  );
+}
+
+export async function deactivate(conn, id) {
+  await execute('UPDATE colonias SET is_active = 0 WHERE id = ?', [id], conn);
+}
+
+/** Active routes that include a colonia: { id, name }. */
+export async function listActiveRoutes(coloniaId, conn) {
+  const rows = await execute(
+    `SELECT r.id, r.name
+     FROM route_colonias rc
+     JOIN routes r ON r.id = rc.route_id AND r.is_active = 1
+     WHERE rc.colonia_id = ?
+     ORDER BY r.name`,
+    [coloniaId],
+    conn,
+  );
+  return rows.map((row) => ({ id: Number(row.id), name: row.name }));
+}
+
+/** Active colonias with their zone, by id (for validating a route). */
+export async function findManyWithZone(ids, conn) {
+  if (ids.length === 0) return [];
+  const rows = await execute(
+    `SELECT id, name, ST_AsGeoJSON(zone) AS zone, ST_AsGeoJSON(centroid) AS centroid
+     FROM colonias
+     WHERE is_active = 1 AND id MEMBER OF (CAST(? AS JSON))`,
+    [JSON.stringify(ids)],
+    conn,
+  );
+  return rows.map((row) => ({ ...toSummary(row), zone: fromDbGeoJson(row.zone) }));
 }

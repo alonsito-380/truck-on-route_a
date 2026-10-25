@@ -42,3 +42,33 @@ export async function findByTruck(truckId) {
 export async function touchLastSeen(deviceId, at, conn) {
   await execute('UPDATE gps_devices SET last_seen_at = ? WHERE id = ?', [at, deviceId], conn);
 }
+
+export async function insert(conn, { truckId, deviceUid, keyHash }) {
+  await execute(
+    'INSERT INTO gps_devices (truck_id, device_uid, key_hash, key_rotated_at) VALUES (?, ?, ?, ?)',
+    [truckId, deviceUid, keyHash, new Date()],
+    conn,
+  );
+}
+
+/** New key for the truck's device: the previous key stops working at once. */
+export async function updateKey(conn, truckId, keyHash) {
+  const result = await execute(
+    'UPDATE gps_devices SET key_hash = ?, key_rotated_at = ? WHERE truck_id = ?',
+    [keyHash, new Date(), truckId],
+    conn,
+  );
+  return result.affectedRows === 1;
+}
+
+export async function update(conn, truckId, { deviceUid, isEnabled }) {
+  const result = await execute(
+    `UPDATE gps_devices SET
+       device_uid = COALESCE(?, device_uid),
+       is_enabled = COALESCE(?, is_enabled)
+     WHERE truck_id = ?`,
+    [deviceUid ?? null, isEnabled === undefined ? null : Number(isEnabled), truckId],
+    conn,
+  );
+  return result.affectedRows === 1;
+}
