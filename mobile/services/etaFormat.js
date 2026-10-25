@@ -62,3 +62,21 @@ export function formatNextService(next) {
   if (!next) return 'Por ahora no hay recolección programada para esta colonia.';
   return `Hoy no pasa el camión. El próximo paso es el ${formatLongDate(next.date)}, aproximadamente a las ${next.approxTime}.`;
 }
+
+/** ISO weekday (1 = Monday … 7 = Sunday) → "Lunes" … "Domingo". */
+export function weekdayName(isoWeekday) {
+  const name = WEEKDAYS[isoWeekday % 7];
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+const dateKeyFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: APP_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** "lunes 20 de octubre a las 06:00" for an instant, in the municipality's time zone. */
+export function formatDateTime(date) {
+  return `${formatLongDate(dateKeyFormatter.format(new Date(date)))} a las ${formatTime(date)}`;
+}

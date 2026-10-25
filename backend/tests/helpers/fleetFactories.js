@@ -61,9 +61,10 @@ export async function countPositions(truckId) {
 
 /**
  * Route of ~1.05 km going east through two colonias ("Centro" then "La Loma"), scheduled every
- * day. Returns { routeId, coloniaIds: { centro, loma } }.
+ * day. Returns { routeId, coloniaIds: { centro, loma } }. A second route in the same test needs a
+ * coloniaSuffix, since colonia names are unique.
  */
-export async function createRouteWithColonias({ name = 'Ruta Prueba' } = {}) {
+export async function createRouteWithColonias({ name = 'Ruta Prueba', coloniaSuffix = '' } = {}) {
   const { computeColoniaSpan, lengthMeters } =
     await import('../../src/services/eta/routeGeometry.js');
   const path = {
@@ -79,8 +80,8 @@ export async function createRouteWithColonias({ name = 'Ruta Prueba' } = {}) {
   };
   return withTransaction(async (conn) => {
     const coloniaIds = {
-      centro: await createColonia(conn, 'Centro', zones.centro),
-      loma: await createColonia(conn, 'La Loma', zones.loma),
+      centro: await createColonia(conn, `Centro${coloniaSuffix}`, zones.centro),
+      loma: await createColonia(conn, `La Loma${coloniaSuffix}`, zones.loma),
     };
     const routeId = await seedModel.insertRoute(conn, {
       name,

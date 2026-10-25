@@ -33,8 +33,9 @@ function routes(session) {
     '(citizen)/(tabs)/_layout': Tabbed,
     '(citizen)/(tabs)/index': () => <Text>Mapa del ciudadano</Text>,
     '(citizen)/(tabs)/account': () => <Text>Mi cuenta</Text>,
-    '(driver)/_layout': Stacked,
+    '(driver)/_layout': Tabbed,
     '(driver)/index': () => <Text>Hoy del chofer</Text>,
+    '(driver)/schedule': () => <Text>Mi horario semanal</Text>,
     admin: () => <Text>Usa el panel web para administrar</Text>,
   };
 }
@@ -54,7 +55,8 @@ describe('navigation by role', () => {
 
   it('shows the driver section to drivers', async () => {
     await renderRouter(routes({ status: 'signedIn', role: 'driver' }), { initialUrl: '/' });
-    expect(await screen.findByText('Hoy del chofer')).toBeOnTheScreen();
+    expect(screen).toHaveSegments(['(driver)']);
+    expect(screen).toHavePathname('/');
   });
 
   it('tells admins to use the web panel', async () => {

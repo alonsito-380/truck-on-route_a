@@ -1,7 +1,15 @@
-import { Stack } from 'expo-router';
+import { Tabs } from 'expo-router';
+import { TabBar } from '../../components/ui/TabBar';
+import { useDriverOfflineSync } from '../../hooks/useDriverOffline';
 
-// Without its own layout the group would be named "(driver)/index" and the role guard in
-// app/_layout.jsx would not apply. US5 (T116) turns it into the driver's tabs.
+/** Driver tabs (plan.md, Navegación): Hoy · Mi horario · Ajustes. Keeps the offline bundle fresh. */
 export default function DriverLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  useDriverOfflineSync();
+  return (
+    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} />}>
+      <Tabs.Screen name="index" options={{ title: 'Hoy', iconName: 'today' }} />
+      <Tabs.Screen name="schedule" options={{ title: 'Mi horario', iconName: 'calendar-month' }} />
+      <Tabs.Screen name="settings" options={{ title: 'Ajustes', iconName: 'settings' }} />
+    </Tabs>
+  );
 }
