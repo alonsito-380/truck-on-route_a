@@ -165,3 +165,7 @@ export async function updateAdminFields(conn, id, { fullName, phone, role, statu
     conn,
   );
 }
+
+export async function updatePasswordHash(id, passwordHash, conn) {
+  await execute('UPDATE users SET password_hash = ? WHERE id = ?', [passwordHash, id], conn);
+}

@@ -8,3 +8,4 @@ healthRoutes.get('/healthz', systemController.healthz);
 /** Mounted under /api/v1. Public: the app reads it before signing in. */
 export const systemRoutes = Router();
 systemRoutes.get('/config/public', systemController.publicConfig);
+systemRoutes.get('/privacyNotice', systemController.privacyNotice);

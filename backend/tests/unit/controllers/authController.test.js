@@ -9,6 +9,11 @@ vi.mock('../../../src/services/auth/sessionService.js', () => ({
   refreshSession: vi.fn(),
 }));
 vi.mock('../../../src/sockets/emitters.js', () => ({ disconnectSession: vi.fn() }));
+vi.mock('../../../src/services/auth/accountService.js', () => ({
+  register: vi.fn(),
+  requestPasswordReset: vi.fn(),
+  resetPassword: vi.fn(),
+}));
 
 const userModel = await import('../../../src/models/userModel.js');
 const sessionModel = await import('../../../src/models/sessionModel.js');
@@ -17,6 +22,7 @@ const { verifyPassword } = await import('../../../src/services/auth/passwordServ
 const { openSession, refreshSession } =
   await import('../../../src/services/auth/sessionService.js');
 const { disconnectSession } = await import('../../../src/sockets/emitters.js');
+const accountService = await import('../../../src/services/auth/accountService.js');
 const controller = await import('../../../src/controllers/authController.js');
 
 function mockRes() {
@@ -148,5 +154,60 @@ describe('authController.logout', () => {
     expect(sessionModel.revoke).toHaveBeenCalledWith('S9');
     expect(disconnectSession).toHaveBeenCalledWith(3, 'S9');
     expect(res.status).toHaveBeenCalledWith(204);
+  });
+});
+
+describe('authController.register', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('answers 201 with the public citizen and the tokens', async () => {
+    accountService.register.mockResolvedValue({ user: user(), tokens });
+    const res = mockRes();
+    const body = { fullName: 'Ana', email: 'a@b.mx', password: 'x', deviceLabel: 'Pixel' };
+    await controller.register({ valid: { body } }, res);
+    expect(accountService.register).toHaveBeenCalledWith(
+      { fullName: 'Ana', email: 'a@b.mx', password: 'x' },
+      { client: 'mobile', deviceLabel: 'Pixel' },
+    );
+    expect(res.status).toHaveBeenCalledWith(201);
+    const sent = res.json.mock.calls[0][0];
+    expect(sent).toMatchObject({
+      accessToken: 'AT',
+      refreshToken: 'RT',
+      user: { role: 'citizen' },
+    });
+    expect(sent.user.passwordHash).toBeUndefined();
+  });
+
+  it('passes the 409 of a used email through', async () => {
+    accountService.register.mockRejectedValue({ status: 409 });
+    await expect(
+      controller.register({ valid: { body: { deviceLabel: 'x' } } }, mockRes()),
+    ).rejects.toMatchObject({ status: 409 });
+  });
+});
+
+describe('authController password reset', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('forgot answers 202 even when nothing is sent', async () => {
+    accountService.requestPasswordReset.mockResolvedValue(undefined);
+    const res = mockRes();
+    await controller.forgotPassword({ valid: { body: { email: 'x@y.mx' } } }, res);
+    expect(accountService.requestPasswordReset).toHaveBeenCalledWith('x@y.mx');
+    expect(res.status).toHaveBeenCalledWith(202);
+  });
+
+  it('reset answers 204, or the 422 of a bad code', async () => {
+    const body = { email: 'a@b.mx', code: '123456', newPassword: 'Nueva1234' };
+    const res = mockRes();
+    await controller.resetPassword({ valid: { body } }, res);
+    expect(accountService.resetPassword).toHaveBeenCalledWith(body);
+    expect(res.status).toHaveBeenCalledWith(204);
+
+    accountService.resetPassword.mockRejectedValue({ status: 422 });
+    await expect(controller.resetPassword({ valid: { body } }, mockRes())).rejects.toMatchObject({
+      status: 422,
+    });
   });
 });

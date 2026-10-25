@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { passwordSchema } from '../../services/auth/passwordService.js';
 import { lineStringSchema, polygonSchema } from '../../utils/geo.js';
+import { phoneSchema } from '../../utils/phone.js';
 
 const id = z.coerce.number().int().positive();
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Usa el formato HH:mm');
@@ -46,10 +47,7 @@ export const deviceUpdateBody = z
 
 // --- Drivers ---
 
-const phone = z
-  .string()
-  .trim()
-  .regex(/^\+?[\d\s-]{10,20}$/, 'Escribe un teléfono de 10 dígitos');
+const phone = phoneSchema;
 
 export const driverListQuery = pageQuery.extend({
   status: z.enum(['active', 'disabled']).optional(),

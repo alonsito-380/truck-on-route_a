@@ -1,6 +1,7 @@
 import { env } from '../config/env.js';
 import { MIN_APP_VERSION, PRIVACY_NOTICE_VERSION } from '../config/constants.js';
 import { execute } from '../config/db.js';
+import { getPrivacyNotice } from '../services/settings/privacyNotice.js';
 
 const HEALTH_TIMEOUT_MS = 2000;
 
@@ -28,4 +29,8 @@ export function publicConfig(_req, res) {
     privacyNoticeVersion: PRIVACY_NOTICE_VERSION,
     minAppVersion: MIN_APP_VERSION,
   });
+}
+
+export async function privacyNotice(_req, res) {
+  return res.json(await getPrivacyNotice());
 }

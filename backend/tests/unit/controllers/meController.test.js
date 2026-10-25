@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../../src/models/userModel.js', () => ({ findById: vi.fn() }));
+vi.mock('../../../src/models/userModel.js', () => ({ findById: vi.fn(), updateFields: vi.fn() }));
 vi.mock('../../../src/models/addressModel.js', () => ({ findByUser: vi.fn() }));
 
 const userModel = await import('../../../src/models/userModel.js');
@@ -52,6 +52,36 @@ describe('meController.getMe', () => {
     userModel.findById.mockResolvedValue(null);
     await expect(controller.getMe({ user: { id: 4 } }, mockRes())).rejects.toMatchObject({
       status: 404,
+    });
+  });
+});
+
+describe('meController.updatePreferences', () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  it('saves only the sent preferences and returns the updated profile', async () => {
+    userModel.findById.mockResolvedValue({ ...baseUser, role: 'driver', remindersEnabled: false });
+    const res = mockRes();
+    await controller.updatePreferences(
+      { user: { id: 4 }, valid: { body: { remindersEnabled: false } } },
+      res,
+    );
+    expect(userModel.updateFields).toHaveBeenCalledWith(4, { remindersEnabled: false });
+    expect(res.json.mock.calls[0][0].preferences.remindersEnabled).toBe(false);
+    expect(addressModel.findByUser).not.toHaveBeenCalled();
+  });
+
+  it('includes the address for citizens', async () => {
+    userModel.findById.mockResolvedValue({ ...baseUser, theme: 'dark' });
+    addressModel.findByUser.mockResolvedValue(null);
+    const res = mockRes();
+    await controller.updatePreferences(
+      { user: { id: 4 }, valid: { body: { theme: 'dark' } } },
+      res,
+    );
+    expect(res.json.mock.calls[0][0]).toMatchObject({
+      preferences: { theme: 'dark' },
+      address: null,
     });
   });
 });

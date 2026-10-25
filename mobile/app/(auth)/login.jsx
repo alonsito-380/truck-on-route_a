@@ -1,5 +1,6 @@
+import { Link } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
 import { BrandHeader } from '../../components/BrandHeader';
 import { AppButton } from '../../components/ui/AppButton';
 import { Card } from '../../components/ui/Card';
@@ -88,7 +89,21 @@ export default function LoginScreen() {
             </Text>
           ) : null}
           <AppButton label="Iniciar sesión" onPress={submit} loading={loading} />
+          <Link href="/forgot-password" asChild>
+            <Pressable accessibilityRole="link" className="min-h-touch items-center justify-center">
+              <Text className="font-sans-bold text-body text-primary">
+                ¿Olvidaste tu contraseña?
+              </Text>
+            </Pressable>
+          </Link>
         </Card>
+        <Link href="/register" replace asChild>
+          <Pressable accessibilityRole="link" className="min-h-touch items-center justify-center">
+            <Text className="font-sans text-body text-on-surface-variant">
+              ¿No tienes cuenta? <Text className="font-sans-bold text-primary">Crear cuenta</Text>
+            </Text>
+          </Pressable>
+        </Link>
       </Screen>
     </KeyboardAvoidingView>
   );

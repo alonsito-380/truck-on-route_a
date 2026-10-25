@@ -2,6 +2,7 @@ import * as addressModel from '../models/addressModel.js';
 import * as sessionModel from '../models/sessionModel.js';
 import * as userModel from '../models/userModel.js';
 import { AppError } from '../middlewares/errorHandler.js';
+import * as accountService from '../services/auth/accountService.js';
 import { verifyPassword } from '../services/auth/passwordService.js';
 import { openSession, refreshSession } from '../services/auth/sessionService.js';
 import { toPublicUser } from '../services/users/publicUser.js';
@@ -75,5 +76,27 @@ export async function logout(req, res) {
   await sessionModel.revoke(req.user.sessionId);
   disconnectSession(req.user.id, req.user.sessionId);
   clearAuthCookies(res);
+  return res.status(204).end();
+}
+
+/** Citizens sign up only in the app, so the tokens go in the body (the panel is admin-only). */
+export async function register(req, res) {
+  const { deviceLabel, ...data } = req.valid.body;
+  const { user, tokens } = await accountService.register(data, { client: 'mobile', deviceLabel });
+  return res.status(201).json({
+    user: toPublicUser(user, null),
+    accessToken: tokens.accessToken,
+    refreshToken: tokens.refreshToken,
+  });
+}
+
+/** Always 202, whether or not the email has an account. */
+export async function forgotPassword(req, res) {
+  await accountService.requestPasswordReset(req.valid.body.email);
+  return res.status(202).json({ ok: true });
+}
+
+export async function resetPassword(req, res) {
+  await accountService.resetPassword(req.valid.body);
   return res.status(204).end();
 }

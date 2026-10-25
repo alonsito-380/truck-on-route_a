@@ -5,6 +5,7 @@ import AuditLogPage from './pages/AuditLogPage';
 import ColoniasPage from './pages/ColoniasPage';
 import ComingSoonPage from './pages/ComingSoonPage';
 import DriversPage from './pages/DriversPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import LoginPage from './pages/LoginPage';
 import MonitorPage from './pages/MonitorPage';
 import RoutesPage from './pages/RoutesPage';
@@ -16,6 +17,7 @@ const upcoming = ['usuarios', 'ayuda', 'configuracion'];
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
+  { path: '/recuperar', element: <ForgotPasswordPage /> },
   {
     element: <ProtectedRoute />,
     children: [

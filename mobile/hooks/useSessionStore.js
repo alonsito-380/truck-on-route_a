@@ -62,6 +62,20 @@ export const useSessionStore = create((set) => ({
     return result.user;
   },
 
+  /** Citizen sign-up (FR-001/002); the account starts signed in, like after a login. */
+  async register(data) {
+    const result = await api.post(
+      '/auth/register',
+      { ...data, privacyAccepted: true, deviceLabel: deviceLabel() },
+      { auth: false },
+    );
+    await saveTokens(result);
+    await saveUser(result.user);
+    applyUserPreferences(result.user);
+    set({ user: result.user, status: 'signedIn' });
+    return result.user;
+  },
+
   setUser(user) {
     saveUser(user);
     set({ user });

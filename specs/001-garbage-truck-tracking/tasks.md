@@ -292,24 +292,24 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 
 ### Tests for User Story 4
 
-- [ ] T101 [P] [US4] Escribir `backend/tests/integration/register.test.js`: 201 con `privacyAccepted: true`; 400 sin aceptar; ignora `role` en el body y siempre crea `citizen`; correo duplicado da 409; correo de una cuenta eliminada se puede registrar de nuevo; el registro crea una fila `user.register` en `audit_logs` sin datos personales en `details`
-- [ ] T102 [P] [US4] Escribir `backend/tests/integration/passwordReset.test.js` (transporte nodemailer `jsonTransport` en pruebas): `forgot` siempre 202; código válido 60 min; 5 intentos máximo; una solicitud nueva invalida las anteriores; el reset revoca todas las sesiones y crea una fila `password.reset` en `audit_logs`
-- [ ] T102b [P] [US4] Ampliar `backend/tests/unit/controllers/authController.test.js` (register, forgot y reset) y `backend/tests/unit/controllers/meController.test.js` (`PATCH /me/preferences`) con modelos mockeados
+- [X] T101 [P] [US4] Escribir `backend/tests/integration/register.test.js`: 201 con `privacyAccepted: true`; 400 sin aceptar; ignora `role` en el body y siempre crea `citizen`; correo duplicado da 409; correo de una cuenta eliminada se puede registrar de nuevo; el registro crea una fila `user.register` en `audit_logs` sin datos personales en `details`
+- [X] T102 [P] [US4] Escribir `backend/tests/integration/passwordReset.test.js` (transporte nodemailer `jsonTransport` en pruebas): `forgot` siempre 202; código válido 60 min; 5 intentos máximo; una solicitud nueva invalida las anteriores; el reset revoca todas las sesiones y crea una fila `password.reset` en `audit_logs`
+- [X] T102b [P] [US4] Ampliar `backend/tests/unit/controllers/authController.test.js` (register, forgot y reset) y `backend/tests/unit/controllers/meController.test.js` (`PATCH /me/preferences`) con modelos mockeados
 
 ### Implementation for User Story 4
 
-- [ ] T103 [P] [US4] Crear `backend/src/services/mail/mailService.js` (nodemailer con `SMTP_*`; `jsonTransport` si `NODE_ENV=test`) y `backend/src/services/mail/templates.js` (correo en español "Tu código para restablecer la contraseña es 123456; vence en 60 minutos")
-- [ ] T104 [P] [US4] Crear `backend/src/models/passwordResetModel.js` (`create`, `invalidateForUser`, `findValid`, `incrementAttempts`, `markUsed`) y `backend/src/models/settingsModel.js` (`get(key)`, `set(key, value)`)
-- [ ] T105 [US4] Ampliar `backend/src/controllers/authController.js` y `backend/src/routes/authRoutes.js` con:
+- [X] T103 [P] [US4] Crear `backend/src/services/mail/mailService.js` (nodemailer con `SMTP_*`; `jsonTransport` si `NODE_ENV=test`) y `backend/src/services/mail/templates.js` (correo en español "Tu código para restablecer la contraseña es 123456; vence en 60 minutos")
+- [X] T104 [P] [US4] Crear `backend/src/models/passwordResetModel.js` (`create`, `invalidateForUser`, `findValid`, `incrementAttempts`, `markUsed`) y `backend/src/models/settingsModel.js` (`get(key)`, `set(key, value)`)
+- [X] T105 [US4] Ampliar `backend/src/controllers/authController.js` y `backend/src/routes/authRoutes.js` con:
   - `POST /auth/register` `{fullName, phone, email, password, privacyAccepted, privacyVersion}`: rol siempre `citizen`; email en minúsculas; `phone` en formato E.164 o 10 dígitos MX; guarda `privacy_accepted_at`/`privacy_version`; audita `user.register` en la misma transacción; responde con tokens;
   - `POST /auth/password/forgot`: código de 6 dígitos con `crypto.randomInt`, guardado como hash SHA-256;
   - `POST /auth/password/reset`: audita `password.reset` en la misma transacción;
   - `GET /privacyNotice`;
   - rate limit de 5/min por IP en `forgot` y `reset`.
-- [ ] T106 [US4] Ampliar `backend/src/controllers/meController.js` y `backend/src/routes/meRoutes.js` (creados en T031c) con `PATCH /me/preferences` `{notificationsEnabled?, remindersEnabled?, theme?}`. Las rutas solo para ciudadanos agregan `requireRole('citizen')`: `PUT /me/address` y `PUT/GET /me/photo` (T135), `POST /me/pushTokens` (T124) y `DELETE /me` (T136)
-- [ ] T107 [P] [US4] Crear `mobile/app/(auth)/register.jsx` según la guía (pantalla 3: marca, "Crear cuenta" / "Únete a Truck On Route" y `TextField` con etiqueta e ícono para nombre, teléfono, correo y contraseña, con validación en español; casilla "Acepto el aviso de privacidad" que abre `mobile/components/PrivacyNoticeModal.jsx` con el texto de `/privacyNotice`; botón deshabilitado sin aceptar) y el enlace desde `login.jsx`
-- [ ] T108 [P] [US4] Crear `mobile/app/(auth)/forgot-password.jsx` (paso 1: correo; paso 2: código de 6 dígitos y nueva contraseña) y `admin-web/src/pages/ForgotPasswordPage.jsx` (mismo flujo, enlazada desde `LoginPage`)
-- [ ] T109 [US4] Completar `mobile/app/_layout.jsx` y `mobile/hooks/useSessionStore.js`: `hydrate` al iniciar (la sesión dura hasta el cierre manual, FR-005), protección de los grupos `(citizen)`/`(driver)` según el rol y pantalla de carga mientras hidrata
+- [X] T106 [US4] Ampliar `backend/src/controllers/meController.js` y `backend/src/routes/meRoutes.js` (creados en T031c) con `PATCH /me/preferences` `{notificationsEnabled?, remindersEnabled?, theme?}`. Las rutas solo para ciudadanos agregan `requireRole('citizen')`: `PUT /me/address` y `PUT/GET /me/photo` (T135), `POST /me/pushTokens` (T124) y `DELETE /me` (T136)
+- [X] T107 [P] [US4] Crear `mobile/app/(auth)/register.jsx` según la guía (pantalla 3: marca, "Crear cuenta" / "Únete a Truck On Route" y `TextField` con etiqueta e ícono para nombre, teléfono, correo y contraseña, con validación en español; casilla "Acepto el aviso de privacidad" que abre `mobile/components/PrivacyNoticeModal.jsx` con el texto de `/privacyNotice`; botón deshabilitado sin aceptar) y el enlace desde `login.jsx`
+- [X] T108 [P] [US4] Crear `mobile/app/(auth)/forgot-password.jsx` (paso 1: correo; paso 2: código de 6 dígitos y nueva contraseña) y `admin-web/src/pages/ForgotPasswordPage.jsx` (mismo flujo, enlazada desde `LoginPage`)
+- [X] T109 [US4] Completar `mobile/app/_layout.jsx` y `mobile/hooks/useSessionStore.js`: `hydrate` al iniciar (la sesión dura hasta el cierre manual, FR-005), protección de los grupos `(citizen)`/`(driver)` según el rol y pantalla de carga mientras hidrata
 
 ---
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import logoMark from '../assets/logo-mark.svg';
 import { Button } from '../components/ui/Button';
 import { useSession } from '../hooks/useSession';
@@ -91,6 +91,9 @@ export default function LoginPage() {
           <Button type="submit" loading={loading}>
             Iniciar sesión
           </Button>
+          <Link to="/recuperar" className="text-center font-bold text-primary underline">
+            ¿Olvidaste tu contraseña?
+          </Link>
         </form>
       </div>
     </main>
