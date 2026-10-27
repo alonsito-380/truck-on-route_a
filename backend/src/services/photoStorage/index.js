@@ -2,10 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { env } from '../../config/env.js';
+import { s3Driver } from './s3Driver.js';
 
 // Profile photos. Drivers share one interface: save(userId, webpBuffer) → relative path,
-// read(relativePath) → Buffer | null, remove(relativePath). Only `disk` exists for now; `s3`
-// (Cloudflare R2, deployment.md) is an optional later phase.
+// read(relativePath) → Buffer | null, remove(relativePath). `disk` for development; `s3`
+// (Cloudflare R2, deployment.md) lives in s3Driver.js.
 
 function diskDriver(root) {
   const absolute = (relativePath) => {
@@ -39,8 +40,16 @@ function diskDriver(root) {
 }
 
 function createDriver() {
-  if (env.STORAGE_DRIVER === 'disk') return diskDriver(env.UPLOADS_DIR);
-  throw new Error(`STORAGE_DRIVER=${env.STORAGE_DRIVER} is not available yet`);
+  if (env.STORAGE_DRIVER === 's3') {
+    return s3Driver({
+      endpoint: env.S3_ENDPOINT,
+      region: env.S3_REGION,
+      bucket: env.S3_BUCKET,
+      accessKeyId: env.S3_ACCESS_KEY_ID,
+      secretAccessKey: env.S3_SECRET_ACCESS_KEY,
+    });
+  }
+  return diskDriver(env.UPLOADS_DIR);
 }
 
 let driver = null;

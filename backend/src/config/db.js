@@ -1,5 +1,12 @@
+import { readFileSync } from 'node:fs';
 import mysql from 'mysql2/promise';
 import { env } from './env.js';
+
+/** TLS options for managed MySQL (deployment.md §3); undefined when DB_SSL_CA is not set (local). */
+export function sslOptions() {
+  if (!env.DB_SSL_CA) return undefined;
+  return { ca: readFileSync(env.DB_SSL_CA, 'utf8'), rejectUnauthorized: true };
+}
 
 export const pool = mysql.createPool({
   host: env.DB_HOST,
@@ -12,6 +19,7 @@ export const pool = mysql.createPool({
   dateStrings: false,
   decimalNumbers: true,
   waitForConnections: true,
+  ssl: sslOptions(),
 });
 
 // Store and compare every DATETIME in UTC, whatever the server time zone is.

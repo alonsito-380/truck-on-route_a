@@ -1,0 +1,16 @@
+[Unit]
+Description=Respaldo diario de la base de datos de recolección (deployment.md §4)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=deploy
+Group=deploy
+ExecStart=/opt/recoleccion/scripts/backup-db.sh
+Nice=10
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/deploy/.config/rclone

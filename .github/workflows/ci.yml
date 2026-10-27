@@ -6,6 +6,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # deploy.yml runs these same jobs first (needs: ci).
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.ref }}

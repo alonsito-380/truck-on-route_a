@@ -467,16 +467,16 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 
 **Purpose**: solo si el municipio decide operar el sistema. Sigue [deployment.md](./deployment.md). **No es necesario para la presentación** y algunos pasos requieren servicios de pago (VM, BD administrada, cuenta de Apple; R2 pide tarjeta).
 
-- [ ] T156 [P] Crear `backend/Dockerfile` (multi-stage `node:24-slim`, `npm ci --omit=dev`, usuario no root, `HEALTHCHECK` a `/healthz`) y `backend/.dockerignore`
-- [ ] T157 [P] Implementar el driver `s3` en `backend/src/services/photoStorage/s3Driver.js` (`@aws-sdk/client-s3` con `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET` y credenciales; compatible con Cloudflare R2) y agregar las variables `S3_*` a `config/env.js` como obligatorias cuando `STORAGE_DRIVER=s3`
-- [ ] T158 [P] Agregar `GET /readyz` (verifica la BD y que los *jobs* corrieron hace < 2 min) en `backend/src/controllers/systemController.js`, la opción `ssl` (`DB_SSL_CA`) en `backend/src/config/db.js` y `JWT_ACCESS_SECRET_PREVIOUS` documentado para rotación
-- [ ] T159 [P] Crear `deploy/docker-compose.prod.yml` (servicios `caddy` y `backend`, `restart: unless-stopped`, logs con `max-size: 50m` y `max-file: 5`, `env_file: .env.production`), `deploy/Caddyfile` (`api.<dominio>` → backend; `panel.<dominio>` → SPA con `try_files` + `/api/*` y `/socket.io/*` → backend; HSTS; página `/privacidad`) y `deploy/web.Dockerfile`
-- [ ] T160 [P] Crear `deploy/.env.production.example` con todas las variables de deployment.md §9, sin valores reales
-- [ ] T161 [P] Crear `deploy/scripts/backup-db.sh` (`mysqldump --single-transaction --routines --triggers` excluyendo los datos de `truck_positions`, gzip, `age`, `rclone` a R2 y heartbeat), `deploy/scripts/restore-db.sh`, `deploy/systemd/backup-db.service` y `deploy/systemd/backup-db.timer` (02:30)
-- [ ] T162 [P] Crear `deploy/scripts/smoke.sh` según deployment.md §7
-- [ ] T163 Crear `.github/workflows/deploy.yml` (`needs: ci`; build y push a GHCR con el SHA; despliegue SSH a staging con migración + `up -d` + smoke; producción con environment y aprobación manual; rollback por SHA)
-- [ ] T164 [P] Crear `mobile/eas.json` (perfiles `preview` y `production` con `EXPO_PUBLIC_API_URL`) y documentar en `deploy/RUNBOOK.md` las credenciales FCM/APNs con `eas credentials` y el cambio a `PUSH_DRIVER=expo`
-- [ ] T165 Crear `deploy/RUNBOOK.md` (provisionar la VM y el firewall; crear la BD administrada con usuarios `app_user`/`migrator`/`backup_user` y `sql_require_primary_key`; DNS con A/AAAA/CAA y SPF/DKIM/DMARC de Brevo; primer despliegue; rollback; restauración trimestral; rotación de secretos)
+- [X] T156 [P] Crear `backend/Dockerfile` (multi-stage `node:24-slim`, `npm ci --omit=dev`, usuario no root, `HEALTHCHECK` a `/healthz`) y `backend/.dockerignore`
+- [X] T157 [P] Implementar el driver `s3` en `backend/src/services/photoStorage/s3Driver.js` (`@aws-sdk/client-s3` con `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET` y credenciales; compatible con Cloudflare R2) y agregar las variables `S3_*` a `config/env.js` como obligatorias cuando `STORAGE_DRIVER=s3`
+- [X] T158 [P] Agregar `GET /readyz` (verifica la BD y que los *jobs* corrieron hace < 2 min) en `backend/src/controllers/systemController.js`, la opción `ssl` (`DB_SSL_CA`) en `backend/src/config/db.js` y `JWT_ACCESS_SECRET_PREVIOUS` documentado para rotación
+- [X] T159 [P] Crear `deploy/docker-compose.prod.yml` (servicios `caddy` y `backend`, `restart: unless-stopped`, logs con `max-size: 50m` y `max-file: 5`, `env_file: .env.production`), `deploy/Caddyfile` (`api.<dominio>` → backend; `panel.<dominio>` → SPA con `try_files` + `/api/*` y `/socket.io/*` → backend; HSTS; página `/privacidad`) y `deploy/web.Dockerfile`
+- [X] T160 [P] Crear `deploy/.env.production.example` con todas las variables de deployment.md §9, sin valores reales
+- [X] T161 [P] Crear `deploy/scripts/backup-db.sh` (`mysqldump --single-transaction --routines --triggers` excluyendo los datos de `truck_positions`, gzip, `age`, `rclone` a R2 y heartbeat), `deploy/scripts/restore-db.sh`, `deploy/systemd/backup-db.service` y `deploy/systemd/backup-db.timer` (02:30)
+- [X] T162 [P] Crear `deploy/scripts/smoke.sh` según deployment.md §7
+- [X] T163 Crear `.github/workflows/deploy.yml` (`needs: ci`; build y push a GHCR con el SHA; despliegue SSH a staging con migración + `up -d` + smoke; producción con environment y aprobación manual; rollback por SHA)
+- [X] T164 [P] Crear `mobile/eas.json` (perfiles `preview` y `production` con `EXPO_PUBLIC_API_URL`) y documentar en `deploy/RUNBOOK.md` las credenciales FCM/APNs con `eas credentials` y el cambio a `PUSH_DRIVER=expo`
+- [X] T165 Crear `deploy/RUNBOOK.md` (provisionar la VM y el firewall; crear la BD administrada con usuarios `app_user`/`migrator`/`backup_user` y `sql_require_primary_key`; DNS con A/AAAA/CAA y SPF/DKIM/DMARC de Brevo; primer despliegue; rollback; restauración trimestral; rotación de secretos)
 - [ ] T166 Desplegar a staging, correr `smoke.sh` y los escenarios de quickstart con un build `preview`, y hacer un simulacro de restauración antes de producción
 
 ---

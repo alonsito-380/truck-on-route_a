@@ -1,0 +1,52 @@
+# Reverse proxy and HTTPS (deployment.md §1 and §5). Caddy gets and renews the Let's Encrypt
+# certificates and redirects HTTP to HTTPS on its own. The domains come from .env.production.
+{
+	email {$ACME_EMAIL}
+}
+
+(common) {
+	encode zstd gzip
+	header {
+		# Add "preload" only after validating every subdomain (deployment.md §5).
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	log {
+		output stdout
+		format json
+	}
+}
+
+# Mobile app and GPS devices.
+{$API_DOMAIN} {
+	import common
+	reverse_proxy backend:3000
+}
+
+# Admin panel: same origin as the API, so there is no CORS and strict cookies work.
+{$PANEL_DOMAIN} {
+	import common
+
+	handle /api/* {
+		reverse_proxy backend:3000
+	}
+	handle /socket.io/* {
+		reverse_proxy backend:3000
+	}
+
+	# Privacy notice linked from the store listings.
+	handle /privacidad* {
+		root * /srv/privacidad
+		uri strip_prefix /privacidad
+		try_files {path} /index.html
+		file_server
+	}
+
+	handle {
+		root * /srv/admin-web
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -5,6 +5,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import mysql from 'mysql2/promise';
+import { sslOptions } from '../src/config/db.js';
 import { env } from '../src/config/env.js';
 
 const MIGRATIONS_DIR = path.join(env.BACKEND_ROOT, 'db', 'migrations');
@@ -15,9 +16,11 @@ export async function migrate({ database = env.DB_NAME, log = console.log } = {}
   const connection = await mysql.createConnection({
     host: env.DB_HOST,
     port: env.DB_PORT,
-    user: env.DB_USER,
-    password: env.DB_PASSWORD,
+    // In production DDL runs with the migrator account; app_user has no DDL rights.
+    user: env.DB_MIGRATOR_USER ?? env.DB_USER,
+    password: env.DB_MIGRATOR_USER ? (env.DB_MIGRATOR_PASSWORD ?? '') : env.DB_PASSWORD,
     database,
+    ssl: sslOptions(),
     multipleStatements: true,
     timezone: 'Z',
   });

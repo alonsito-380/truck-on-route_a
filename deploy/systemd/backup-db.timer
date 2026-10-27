@@ -1,0 +1,11 @@
+[Unit]
+Description=Respaldo diario de la BD a las 02:30 hora local
+
+[Timer]
+# The VM runs in UTC (deployment.md §2); the timer uses the municipality's time zone.
+OnCalendar=*-*-* 02:30:00 America/Mexico_City
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aviso de privacidad · Truck On Route</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6f4;
+        --text: #18201a;
+        --muted: #4a5a4e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101411;
+          --text: #e7ece8;
+          --muted: #a9b6ac;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 1.0625rem/1.6 system-ui, sans-serif;
+      }
+      main {
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 2rem 1rem 4rem;
+      }
+      #version {
+        color: var(--muted);
+      }
+      #text {
+        white-space: pre-line;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Aviso de privacidad</h1>
+      <p id="version"></p>
+      <!-- The text is the one the admin keeps in the panel (GET /api/v1/privacyNotice). -->
+      <div id="text">Cargando…</div>
+    </main>
+    <script>
+      fetch('/api/v1/privacyNotice')
+        .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+        .then((notice) => {
+          document.getElementById('version').textContent = 'Versión ' + notice.version;
+          document.getElementById('text').textContent = notice.text;
+        })
+        .catch(() => {
+          document.getElementById('text').textContent =
+            'No se pudo cargar el aviso de privacidad. Intenta de nuevo más tarde.';
+        });
+    </script>
+  </body>
+</html>

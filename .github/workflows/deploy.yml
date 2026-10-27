@@ -1,0 +1,122 @@
+# Build, publish and deploy (deployment.md §2). Runs only after ci.yml passes (constitución §6).
+# Staging deploys automatically; production waits for approval in the "production" environment.
+# Rollback: run this workflow by hand with the SHA of an earlier commit; it skips CI and build
+# and deploys the images already in GHCR.
+#
+# Per environment (staging, production) configure:
+#   secrets: SSH_HOST, SSH_USER, SSH_KEY, SSH_KNOWN_HOSTS, SMOKE_EMAIL, SMOKE_PASSWORD
+#            (staging only: SMOKE_GPS_DEVICE, SMOKE_GPS_KEY)
+#   vars:    API_URL, PANEL_URL
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: SHA ya publicado en GHCR para hacer rollback (vacío = este commit)
+        required: false
+        default: ''
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  OWNER: ${{ github.repository_owner }}
+  TAG: ${{ inputs.sha || github.sha }}
+
+jobs:
+  ci:
+    if: ${{ !inputs.sha }}
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image names in lowercase
+        run: echo "IMAGE_PREFIX=ghcr.io/${OWNER,,}/recoleccion" >> "$GITHUB_ENV"
+      - uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}-backend:${{ env.TAG }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/web.Dockerfile
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}-web:${{ env.TAG }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+  staging:
+    needs: build
+    # Also runs on a rollback, when ci and build were skipped.
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Deploy over SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./deploy/scripts/ci-ssh-deploy.sh
+      - name: Smoke test
+        env:
+          SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+          SMOKE_GPS_DEVICE: ${{ secrets.SMOKE_GPS_DEVICE }}
+          SMOKE_GPS_KEY: ${{ secrets.SMOKE_GPS_KEY }}
+        run: ./deploy/scripts/smoke.sh "${{ vars.API_URL }}" "${{ vars.PANEL_URL }}"
+
+  production:
+    needs: staging
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    # Required reviewers are set on this GitHub Environment (manual approval).
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Deploy over SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./deploy/scripts/ci-ssh-deploy.sh
+      - name: Smoke test
+        env:
+          SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+        run: ./deploy/scripts/smoke.sh "${{ vars.API_URL }}" "${{ vars.PANEL_URL }}"

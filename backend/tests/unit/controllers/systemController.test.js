@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../src/config/db.js', () => ({ execute: vi.fn() }));
+vi.mock('../../../src/jobs/index.js', () => ({ lastJobRun: vi.fn() }));
 
 const { execute } = await import('../../../src/config/db.js');
+const { lastJobRun } = await import('../../../src/jobs/index.js');
 const controller = await import('../../../src/controllers/systemController.js');
 
 function mockRes() {
@@ -29,6 +31,35 @@ describe('systemController', () => {
     await controller.healthz({}, res);
     expect(res.status).toHaveBeenCalledWith(503);
     expect(res.json).toHaveBeenCalledWith({ status: 'error', db: 'down' });
+  });
+
+  it('readyz answers 200 when the database responds and the jobs ran recently', async () => {
+    const now = new Date('2026-10-27T12:00:00Z');
+    execute.mockResolvedValue([{ 1: 1 }]);
+    lastJobRun.mockReturnValue(new Date('2026-10-27T11:59:30Z'));
+    const res = mockRes();
+    await controller.readyz({}, res, now);
+    expect(res.status).not.toHaveBeenCalled();
+    expect(res.json).toHaveBeenCalledWith({ status: 'ok', db: 'ok', jobs: 'ok' });
+  });
+
+  it('readyz answers 503 when the jobs have not run for 2 minutes', async () => {
+    const now = new Date('2026-10-27T12:00:00Z');
+    execute.mockResolvedValue([{ 1: 1 }]);
+    lastJobRun.mockReturnValue(new Date('2026-10-27T11:57:59Z'));
+    const res = mockRes();
+    await controller.readyz({}, res, now);
+    expect(res.status).toHaveBeenCalledWith(503);
+    expect(res.json).toHaveBeenCalledWith({ status: 'error', db: 'ok', jobs: 'stale' });
+  });
+
+  it('readyz answers 503 when the jobs never ran or the database is down', async () => {
+    execute.mockRejectedValue(new Error('ECONNREFUSED'));
+    lastJobRun.mockReturnValue(null);
+    const res = mockRes();
+    await controller.readyz({}, res);
+    expect(res.status).toHaveBeenCalledWith(503);
+    expect(res.json).toHaveBeenCalledWith({ status: 'error', db: 'down', jobs: 'stale' });
   });
 
   it('publicConfig exposes both map styles', () => {

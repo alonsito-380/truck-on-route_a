@@ -77,3 +77,11 @@ El guion para presentar al municipio, con plan B, está en [docs/guion-demo.md](
 En cada carpeta: `npm run lint` (ESLint + Prettier, sin advertencias) y `npm test`. El backend
 necesita la base `recoleccion_test` para las pruebas de integración (`backend/.env.test`). GitHub
 Actions corre lo mismo en cada push ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
+
+## Producción (opcional)
+
+No hace falta para la presentación. Si el municipio decide operar el sistema, la carpeta
+[deploy/](deploy/) tiene las imágenes Docker, Caddy, los respaldos y el smoke test, y
+[deploy/RUNBOOK.md](deploy/RUNBOOK.md) los pasos (VM, BD administrada, DNS, primer despliegue,
+rollback y rotación de secretos). Las decisiones están en
+[deployment.md](specs/001-garbage-truck-tracking/deployment.md). Algunos servicios son de pago.

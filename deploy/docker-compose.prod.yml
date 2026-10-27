@@ -1,0 +1,45 @@
+# Production and staging (deployment.md §2). Lives in /opt/recoleccion on the VM next to
+# .env.production. GHCR_OWNER and IMAGE_TAG (the commit SHA) come from /opt/recoleccion/.env,
+# which deploy.yml writes on every deploy and rollback.
+name: recoleccion
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 50m
+    max-file: '5'
+
+services:
+  backend:
+    image: ghcr.io/${GHCR_OWNER}/recoleccion-backend:${IMAGE_TAG}
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      DB_SSL_CA: /run/secrets/db-ca.crt
+    volumes:
+      - ./secrets/db-ca.crt:/run/secrets/db-ca.crt:ro
+    expose:
+      - '3000'
+    # server.js closes sockets, jobs and the pool within 10 s.
+    stop_grace_period: 15s
+    logging: *logging
+
+  caddy:
+    image: ghcr.io/${GHCR_OWNER}/recoleccion-web:${IMAGE_TAG}
+    restart: unless-stopped
+    env_file: .env.production
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+    logging: *logging
+
+volumes:
+  # Certificates and ACME account; losing them forces new certificates.
+  caddy_data:
+  caddy_config:

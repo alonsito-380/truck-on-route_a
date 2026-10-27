@@ -3,6 +3,7 @@ import { logger } from '../config/logger.js';
 import * as truckModel from '../models/truckModel.js';
 import { emitToAdmins, emitToRoute } from '../sockets/emitters.js';
 import { displayStatus } from '../services/trucks/displayStatus.js';
+import { recordJobRun } from './index.js';
 
 // Last status seen per truck. The first pass only fills it, so a restart does not flood clients.
 const lastStatus = new Map();
@@ -27,6 +28,7 @@ export async function checkSignals(now = new Date()) {
     if (truck.activeRouteId) emitToRoute(truck.activeRouteId, 'truck:status', payload);
   }
   primed = true;
+  recordJobRun('signalWatcher', now);
 }
 
 /** For tests. */

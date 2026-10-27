@@ -1,9 +1,12 @@
 import { env } from '../config/env.js';
 import { MIN_APP_VERSION, PRIVACY_NOTICE_VERSION } from '../config/constants.js';
 import { execute } from '../config/db.js';
+import { lastJobRun } from '../jobs/index.js';
 import { getPrivacyNotice } from '../services/settings/privacyNotice.js';
 
 const HEALTH_TIMEOUT_MS = 2000;
+// signalWatcher runs every 30 s; two minutes without a run means the jobs are stuck.
+const JOBS_MAX_AGE_MS = 2 * 60 * 1000;
 
 function withTimeout(promise, ms) {
   let timer;
@@ -20,6 +23,21 @@ export async function healthz(_req, res) {
   } catch {
     return res.status(503).json({ status: 'error', db: 'down' });
   }
+}
+
+/** Like healthz, but also requires the in-process jobs to have run recently. */
+export async function readyz(_req, res, now = new Date()) {
+  let db = 'ok';
+  try {
+    await withTimeout(execute('SELECT 1'), HEALTH_TIMEOUT_MS);
+  } catch {
+    db = 'down';
+  }
+  const lastRun = lastJobRun('signalWatcher');
+  const jobs = lastRun && now - lastRun < JOBS_MAX_AGE_MS ? 'ok' : 'stale';
+
+  if (db === 'ok' && jobs === 'ok') return res.json({ status: 'ok', db, jobs });
+  return res.status(503).json({ status: 'error', db, jobs });
 }
 
 export function publicConfig(_req, res) {

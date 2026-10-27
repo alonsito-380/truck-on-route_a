@@ -1,0 +1,12 @@
+node_modules
+coverage
+uploads
+uploads-test
+tests
+.env
+.env.*
+!.env.example
+db/*.local.sql
+*.log
+Dockerfile
+.dockerignore
