@@ -62,7 +62,8 @@ export function AdminLayout() {
           </ul>
         </nav>
       </aside>
-      <div className="flex flex-1 flex-col">
+      {/* min-w-0 lets wide tables scroll inside their own box instead of widening the page. */}
+      <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-end gap-4 border-b border-divider bg-surface px-6 py-3">
           <span className="text-on-surface-variant">{user?.fullName}</span>
           <Button variant="ghost" icon={MdLogout} onClick={signOut}>

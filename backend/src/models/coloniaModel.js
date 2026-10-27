@@ -17,15 +17,19 @@ export function normalizeQuery(text) {
     .trim();
 }
 
-/** Colonias whose name starts with the text (max 20). */
+/**
+ * Colonias with a word that starts with the text, so "loma" finds "La Loma" (max 20).
+ * Names that start with the text come first.
+ */
 export async function search(query) {
+  const text = escapeLike(normalizeQuery(query));
   const rows = await execute(
     `SELECT id, name, ST_AsGeoJSON(centroid) AS centroid
      FROM colonias
-     WHERE is_active = 1 AND name_search LIKE ?
-     ORDER BY name
+     WHERE is_active = 1 AND (name_search LIKE ? OR name_search LIKE ?)
+     ORDER BY name_search NOT LIKE ?, name
      LIMIT 20`,
-    [escapeLike(normalizeQuery(query)) + '%'],
+    [text + '%', '% ' + text + '%', text + '%'],
   );
   return rows.map(toSummary);
 }

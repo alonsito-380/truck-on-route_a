@@ -57,6 +57,16 @@ describe('colonias API and live updates', () => {
     expect(res.body.map((c) => c.name)).toEqual(['La Loma']);
   });
 
+  it('finds a colonia by the start of any word, whole-name matches first', async () => {
+    await createRouteWithColonias();
+    const { auth } = await citizen();
+    const res = await request(app).get('/api/v1/colonias/search').query({ q: 'LOMA' }).set(auth);
+    expect(res.status).toBe(200);
+    expect(res.body.map((c) => c.name)).toEqual(['La Loma']);
+    const mid = await request(app).get('/api/v1/colonias/search').query({ q: 'oma' }).set(auth);
+    expect(mid.body).toEqual([]);
+  });
+
   it('locates the colonia of a point without storing the coordinate', async () => {
     const { coloniaIds } = await createRouteWithColonias();
     const { auth } = await citizen();
