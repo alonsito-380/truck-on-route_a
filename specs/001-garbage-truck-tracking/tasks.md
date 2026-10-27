@@ -477,7 +477,7 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 - [X] T163 Crear `.github/workflows/deploy.yml` (`needs: ci`; build y push a GHCR con el SHA; despliegue SSH a staging con migración + `up -d` + smoke; producción con environment y aprobación manual; rollback por SHA)
 - [X] T164 [P] Crear `mobile/eas.json` (perfiles `preview` y `production` con `EXPO_PUBLIC_API_URL`) y documentar en `deploy/RUNBOOK.md` las credenciales FCM/APNs con `eas credentials` y el cambio a `PUSH_DRIVER=expo`
 - [X] T165 Crear `deploy/RUNBOOK.md` (provisionar la VM y el firewall; crear la BD administrada con usuarios `app_user`/`migrator`/`backup_user` y `sql_require_primary_key`; DNS con A/AAAA/CAA y SPF/DKIM/DMARC de Brevo; primer despliegue; rollback; restauración trimestral; rotación de secretos)
-- [ ] T166 Desplegar a staging, correr `smoke.sh` y los escenarios de quickstart con un build `preview`, y hacer un simulacro de restauración antes de producción
+- [X] T166 ~~Desplegar a staging, correr `smoke.sh` y los escenarios de quickstart con un build `preview`, y hacer un simulacro de restauración antes de producción~~ — **No aplica** (2026-10-27): el sistema se usa solo en local y no se va a desplegar
 
 ---
 
