@@ -9,6 +9,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { useSessionRevoked } from '../hooks/useSessionRevoked';
 import { SocketProvider } from '../hooks/useSocket';
 import { useSessionStore } from '../hooks/useSessionStore';
 
@@ -17,6 +18,12 @@ SplashScreen.preventAutoHideAsync();
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30 * 1000 } },
 });
+
+// Lives inside SocketProvider, which the hook needs.
+function SessionWatcher() {
+  useSessionRevoked();
+  return null;
+}
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold });
@@ -41,6 +48,7 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <SocketProvider>
+        <SessionWatcher />
         <StatusBar style="auto" />
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Protected guard={!signedIn}>

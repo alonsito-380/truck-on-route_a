@@ -69,6 +69,29 @@ export const driverUpdateBody = z
   })
   .refine((body) => Object.keys(body).length > 0, 'No hay cambios que guardar');
 
+// --- Users (any role) ---
+
+const role = z.enum(['citizen', 'driver', 'admin'], { error: 'Rol no válido' });
+
+export const userListQuery = pageQuery.extend({
+  role: role.optional(),
+  status: z.enum(['active', 'disabled', 'deleted']).optional(),
+  q: z.string().trim().max(60).optional(),
+});
+
+export const userCreateBody = driverCreateBody.extend({
+  role: z.enum(['driver', 'admin'], { error: 'Solo se pueden crear choferes y administradores' }),
+});
+
+export const userUpdateBody = z
+  .object({
+    fullName: name('el nombre', 120).optional(),
+    phone: phone.optional(),
+    role: role.optional(),
+    status: z.enum(['active', 'disabled']).optional(),
+  })
+  .refine((body) => Object.keys(body).length > 0, 'No hay cambios que guardar');
+
 // --- Colonias ---
 
 export const coloniaListQuery = z.object({ q: optionalText(60) });
@@ -137,4 +160,60 @@ export const auditQuery = pageQuery.extend({
   to: z.coerce.date().optional(),
   userId: id.optional(),
   action: z.string().trim().max(60).optional(),
+});
+
+// --- Settings ---
+
+export const settingsBody = z
+  .object({
+    defaultAvgSpeedKmh: z
+      .number({ error: 'Escribe la velocidad en km/h' })
+      .min(3, 'La velocidad mínima es 3 km/h')
+      .max(60, 'La velocidad máxima es 60 km/h')
+      .optional(),
+    privacyNoticeVersion: name('la versión del aviso', 20).optional(),
+    privacyNoticeText: z
+      .string()
+      .trim()
+      .min(50, 'El aviso es demasiado corto')
+      .max(20000, 'Máximo 20000 caracteres')
+      .optional(),
+  })
+  .refine((body) => Object.keys(body).length > 0, 'No hay cambios que guardar')
+  .refine(
+    (body) => body.privacyNoticeText === undefined || body.privacyNoticeVersion !== undefined,
+    {
+      error: 'Si cambias el texto del aviso, cambia también su versión',
+      path: ['privacyNoticeVersion'],
+    },
+  );
+
+// --- Help content ---
+
+const faqFields = {
+  question: name('la pregunta', 255),
+  answer: z
+    .string({ error: 'Escribe la respuesta' })
+    .trim()
+    .min(1, 'Escribe la respuesta')
+    .max(5000),
+  position: z.number().int().min(0).max(65535),
+  isPublished: z.boolean(),
+};
+
+export const faqCreateBody = z.object({
+  ...faqFields,
+  position: faqFields.position.default(0),
+  isPublished: faqFields.isPublished.default(true),
+});
+
+export const faqUpdateBody = z
+  .object(faqFields)
+  .partial()
+  .refine((body) => Object.keys(body).length > 0, 'No hay cambios que guardar');
+
+export const contactBody = z.object({
+  phone: phoneSchema,
+  email: z.email('Escribe un correo válido').max(254).toLowerCase(),
+  officeHours: optionalText(120),
 });

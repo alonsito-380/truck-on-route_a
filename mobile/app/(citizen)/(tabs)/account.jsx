@@ -1,21 +1,22 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 import { PrivacyNoticeModal } from '../../../components/PrivacyNoticeModal';
+import { ProfilePhoto } from '../../../components/ProfilePhoto';
 import { Card } from '../../../components/ui/Card';
 import { ListRow } from '../../../components/ui/ListRow';
 import { Screen } from '../../../components/ui/Screen';
 import { ScreenHeader } from '../../../components/ui/ScreenHeader';
+import { SegmentedControl } from '../../../components/ui/SegmentedControl';
 import { useSessionStore } from '../../../hooks/useSessionStore';
+import { useThemePreference } from '../../../hooks/useThemePreference';
 import { api } from '../../../services/api';
 
-function initials(fullName = '') {
-  return fullName
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0].toUpperCase())
-    .join('');
-}
+const THEMES = [
+  { value: 'light', label: 'Claro' },
+  { value: 'dark', label: 'Oscuro' },
+  { value: 'system', label: 'Sistema' },
+];
 
 function Section({ title, children }) {
   return (
@@ -26,54 +27,72 @@ function Section({ title, children }) {
       >
         {title}
       </Text>
-      <Card className="py-2">{children}</Card>
+      <Card className="gap-2 py-2">{children}</Card>
     </View>
   );
 }
 
 /**
  * Mi cuenta (plan.md, screen 11): photo and name, then "Cuenta", "Preferencias" and "Sesión"
- * like the settings screen of the old app. US8 adds the profile, password, theme, sessions and
- * account deletion.
+ * like the settings screen of the old app.
  */
 export default function AccountScreen() {
   const user = useSessionStore((state) => state.user);
   const setUser = useSessionStore((state) => state.setUser);
   const signOut = useSessionStore((state) => state.signOut);
+  const theme = useThemePreference((state) => state.preference);
+  const setTheme = useThemePreference((state) => state.setPreference);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const noticesOn = user?.preferences?.notificationsEnabled !== false;
 
-  async function toggleNotices(value) {
+  async function savePreference(body, undo) {
     if (saving) return;
     setSaving(true);
     try {
-      setUser(await api.patch('/me/preferences', { notificationsEnabled: value }));
+      setUser(await api.patch('/me/preferences', body));
     } catch (error) {
+      undo?.();
       Alert.alert('No se guardó el cambio', error.message);
     } finally {
       setSaving(false);
     }
   }
 
+  function chooseTheme(value) {
+    const previous = theme;
+    // Applied at once; the server copy follows the user to other devices (FR-036).
+    setTheme(value);
+    savePreference({ theme: value }, () => setTheme(previous));
+  }
+
   return (
     <Screen scroll>
       <ScreenHeader title="Mi cuenta" />
       <View className="items-center gap-2 py-2">
-        <View
-          className="h-24 w-24 items-center justify-center rounded-full bg-primary-container"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <Text className="font-sans-bold text-title text-on-primary-container">
-            {initials(user?.fullName)}
-          </Text>
-        </View>
+        <ProfilePhoto user={user} size={96} />
         <Text className="font-sans-bold text-heading text-on-surface">{user?.fullName}</Text>
         <Text className="font-sans text-body text-on-surface-variant">{user?.email}</Text>
       </View>
 
       <Section title="Cuenta">
+        <ListRow
+          icon="person-outline"
+          title="Mi perfil"
+          subtitle="Foto, datos y domicilio"
+          onPress={() => router.push('/profile')}
+        />
+        <ListRow
+          icon="lock-outline"
+          title="Cambiar contraseña"
+          onPress={() => router.push('/change-password')}
+        />
+        <ListRow
+          icon="devices"
+          title="Sesiones abiertas"
+          subtitle="Dispositivos donde entraste"
+          onPress={() => router.push('/sessions')}
+        />
         <ListRow
           icon="privacy-tip"
           title="Aviso de privacidad"
@@ -87,12 +106,25 @@ export default function AccountScreen() {
           icon="notifications-active"
           title="Avisos de llegada del camión"
           subtitle="Cuando esté a unos 10 minutos y cuando entre a tu colonia"
-          toggle={{ value: noticesOn, onChange: toggleNotices }}
+          toggle={{
+            value: noticesOn,
+            onChange: (value) => savePreference({ notificationsEnabled: value }),
+          }}
         />
+        <View className="pb-2">
+          <SegmentedControl label="Tema" options={THEMES} value={theme} onChange={chooseTheme} />
+        </View>
       </Section>
 
       <Section title="Sesión">
-        <ListRow icon="logout" title="Cerrar sesión" onPress={signOut} danger />
+        <ListRow icon="logout" title="Cerrar sesión" onPress={signOut} />
+        <ListRow
+          icon="delete-forever"
+          title="Eliminar cuenta"
+          subtitle="Borra tus datos de forma permanente"
+          onPress={() => router.push('/delete-account')}
+          danger
+        />
       </Section>
 
       <PrivacyNoticeModal visible={privacyOpen} onClose={() => setPrivacyOpen(false)} />

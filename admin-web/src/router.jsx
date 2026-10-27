@@ -3,17 +3,16 @@ import { AdminLayout } from './components/layout/AdminLayout';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import AuditLogPage from './pages/AuditLogPage';
 import ColoniasPage from './pages/ColoniasPage';
-import ComingSoonPage from './pages/ComingSoonPage';
 import DriversPage from './pages/DriversPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import HelpContentPage from './pages/HelpContentPage';
 import LoginPage from './pages/LoginPage';
 import MonitorPage from './pages/MonitorPage';
 import RoutesPage from './pages/RoutesPage';
 import SchedulesPage from './pages/SchedulesPage';
+import SettingsPage from './pages/SettingsPage';
 import TrucksPage from './pages/TrucksPage';
-
-// Pages for the later user stories replace ComingSoonPage as they are built.
-const upcoming = ['usuarios', 'ayuda', 'configuracion'];
+import UsersPage from './pages/UsersPage';
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -30,8 +29,10 @@ export const router = createBrowserRouter([
           { path: 'colonias', element: <ColoniasPage /> },
           { path: 'rutas', element: <RoutesPage /> },
           { path: 'horarios', element: <SchedulesPage /> },
+          { path: 'usuarios', element: <UsersPage /> },
+          { path: 'ayuda', element: <HelpContentPage /> },
           { path: 'auditoria', element: <AuditLogPage /> },
-          ...upcoming.map((path) => ({ path, element: <ComingSoonPage /> })),
+          { path: 'configuracion', element: <SettingsPage /> },
         ],
       },
     ],

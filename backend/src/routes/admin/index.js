@@ -3,10 +3,13 @@ import * as assignmentController from '../../controllers/admin/assignmentControl
 import * as auditController from '../../controllers/admin/auditController.js';
 import * as coloniaController from '../../controllers/admin/coloniaController.js';
 import * as driverController from '../../controllers/admin/driverController.js';
+import * as helpAdminController from '../../controllers/admin/helpAdminController.js';
 import * as monitorController from '../../controllers/admin/monitorController.js';
 import * as routeController from '../../controllers/admin/routeController.js';
+import * as settingsController from '../../controllers/admin/settingsController.js';
 import * as shiftController from '../../controllers/admin/shiftController.js';
 import * as truckController from '../../controllers/admin/truckController.js';
+import * as userAdminController from '../../controllers/admin/userAdminController.js';
 import { authenticate } from '../../middlewares/authenticate.js';
 import { requireRole } from '../../middlewares/requireRole.js';
 import { validate } from '../../middlewares/validate.js';
@@ -74,6 +77,25 @@ routes.put(
 );
 routes.delete('/:id/assignment', byId, assignmentController.remove);
 
+const users = Router();
+users.get('/', validate({ query: s.userListQuery }), userAdminController.list);
+users.post('/', validate({ body: s.userCreateBody }), userAdminController.create);
+users.patch(
+  '/:id',
+  validate({ params: s.idParams, body: s.userUpdateBody }),
+  userAdminController.update,
+);
+
+const faqs = Router();
+faqs.get('/', helpAdminController.listFaqs);
+faqs.post('/', validate({ body: s.faqCreateBody }), helpAdminController.createFaq);
+faqs.patch(
+  '/:id',
+  validate({ params: s.idParams, body: s.faqUpdateBody }),
+  helpAdminController.updateFaq,
+);
+faqs.delete('/:id', byId, helpAdminController.deleteFaq);
+
 /** Everything under /admin requires an admin session; every write is audited. */
 export const adminRoutes = Router();
 
@@ -85,3 +107,9 @@ adminRoutes.use('/routes', routes);
 adminRoutes.get('/monitor/trucks', monitorController.trucks);
 adminRoutes.get('/auditLogs', validate({ query: s.auditQuery }), auditController.list);
 adminRoutes.get('/auditLogs/actions', auditController.actions);
+adminRoutes.use('/users', users);
+adminRoutes.get('/settings', settingsController.get);
+adminRoutes.patch('/settings', validate({ body: s.settingsBody }), settingsController.update);
+adminRoutes.use('/faqs', faqs);
+adminRoutes.get('/contactInfo', helpAdminController.getContact);
+adminRoutes.put('/contactInfo', validate({ body: s.contactBody }), helpAdminController.putContact);

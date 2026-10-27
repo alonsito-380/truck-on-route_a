@@ -28,6 +28,8 @@ function applyUserPreferences(user) {
 export const useSessionStore = create((set) => ({
   user: null,
   status: 'loading',
+  // Why the last session ended when the user did not close it (shown on the login screen).
+  signedOutReason: null,
 
   async hydrate() {
     const token = await getAccessToken();
@@ -58,7 +60,7 @@ export const useSessionStore = create((set) => ({
     await saveTokens(result);
     await saveUser(result.user);
     applyUserPreferences(result.user);
-    set({ user: result.user, status: 'signedIn' });
+    set({ user: result.user, status: 'signedIn', signedOutReason: null });
     return result.user;
   },
 
@@ -93,9 +95,10 @@ export const useSessionStore = create((set) => ({
   },
 
   /** Local sign-out when the server says the session is over. */
-  async expire() {
+  async expire(reason = null) {
     await clearSession();
-    set({ user: null, status: 'signedOut' });
+    applyUserPreferences(null);
+    set({ user: null, status: 'signedOut', signedOutReason: reason });
   },
 }));
 

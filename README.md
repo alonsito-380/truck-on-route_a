@@ -14,12 +14,14 @@ La especificación, el plan y la guía de diseño están en
 [`specs/001-garbage-truck-tracking/`](specs/001-garbage-truck-tracking/). La guía para levantar todo
 en local y validar cada historia es [quickstart.md](specs/001-garbage-truck-tracking/quickstart.md).
 
-## Requisitos (todo gratuito)
+## Requisitos (todo gratuito, sin tarjeta)
 
 - Node.js 24 LTS y npm.
-- MySQL Community Server 8.4 LTS instalado en la PC (puerto 3306).
-- Expo Go en el celular, en la misma red Wi-Fi que la computadora.
-- Mailpit para los correos de recuperación de contraseña (solo desde la historia 4).
+- MySQL Community Server 8.4 LTS instalado en la PC (puerto 3306). En Windows, el instalador de
+  MySQL; en macOS, `brew install mysql@8.4`; en Linux, el paquete `mysql-server` 8.4.
+- Expo Go en el celular (Android o iPhone), en la misma red Wi-Fi que la computadora.
+- [Mailpit](https://mailpit.axllent.org/) para ver los correos de recuperación de contraseña: un
+  solo ejecutable que recibe en el puerto 1025 y muestra los correos en `http://localhost:8025`.
 
 ## Primer arranque
 
@@ -46,7 +48,32 @@ cd ../mobile && cp .env.example .env   # EXPO_PUBLIC_API_URL=http://<IP-de-la-PC
 npm install && npx expo start           # escanea el QR con Expo Go
 ```
 
+## Variables de entorno
+
+Cada carpeta tiene su `.env.example`; copia a `.env` y nunca subas el `.env` a git. Las más
+importantes del backend:
+
+| Variable | Para qué |
+|---|---|
+| `DB_PASSWORD` | Contraseña de `app_user` en MySQL |
+| `JWT_ACCESS_SECRET`, `GPS_KEY_PEPPER` | Secretos de al menos 32 caracteres |
+| `PUSH_DRIVER=socket` | Avisos de llegada como notificaciones locales (funciona en Expo Go) |
+| `SMTP_HOST=127.0.0.1`, `SMTP_PORT=1025` | Mailpit |
+| `DEMO_USER_PASSWORD`, `DEMO_GPS_DEVICE_KEY` | Contraseña de las cuentas demo y llave del GPS del simulador |
+
+## Comandos frecuentes
+
+| Dónde | Comando | Qué hace |
+|---|---|---|
+| `backend/` | `npm run demo:reset` | Deja la demostración lista para hoy |
+| `backend/` | `npm run simulate -- --speed 40` | Mueve el camión por su ruta ([opciones](backend/README.md#simulador-de-gps)) |
+| `admin-web/` | `npm run build` | Compila el panel |
+| `mobile/` | `npx expo start --tunnel` | Si el celular no alcanza la PC por la red local |
+
+El guion para presentar al municipio, con plan B, está en [docs/guion-demo.md](docs/guion-demo.md).
+
 ## Calidad
 
 En cada carpeta: `npm run lint` (ESLint + Prettier, sin advertencias) y `npm test`. El backend
-necesita la base `recoleccion_test` para las pruebas de integración (`backend/.env.test`).
+necesita la base `recoleccion_test` para las pruebas de integración (`backend/.env.test`). GitHub
+Actions corre lo mismo en cada push ([.github/workflows/ci.yml](.github/workflows/ci.yml)).

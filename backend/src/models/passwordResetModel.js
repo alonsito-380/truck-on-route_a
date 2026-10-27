@@ -48,3 +48,7 @@ export async function incrementAttempts(conn, id) {
 export async function markUsed(conn, id, at = new Date()) {
   await execute('UPDATE password_resets SET used_at = ? WHERE id = ?', [at, id], conn);
 }
+
+export async function deleteForUser(conn, userId) {
+  await execute('DELETE FROM password_resets WHERE user_id = ?', [userId], conn);
+}

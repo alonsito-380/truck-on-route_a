@@ -1,5 +1,5 @@
 import { execute } from '../config/db.js';
-import { fromDbGeoJson } from '../utils/geo.js';
+import { fromDbGeoJson, toGeoJsonText } from '../utils/geo.js';
 
 /** The citizen's home address with its colonia, or null. */
 export async function findByUser(userId) {
@@ -19,4 +19,19 @@ export async function findByUser(userId) {
     location: fromDbGeoJson(row.location),
     colonia: row.colonia_id ? { id: Number(row.colonia_id), name: row.colonia_name } : null,
   };
+}
+
+/** Creates or replaces the citizen's single home address. */
+export async function upsert(userId, { addressText, location, coloniaId }) {
+  await execute(
+    `INSERT INTO addresses (user_id, address_text, colonia_id, location)
+     VALUES (?, ?, ?, ST_GeomFromGeoJSON(?))
+     ON DUPLICATE KEY UPDATE address_text = VALUES(address_text),
+       colonia_id = VALUES(colonia_id), location = VALUES(location)`,
+    [userId, addressText, coloniaId, toGeoJsonText(location)],
+  );
+}
+
+export async function deleteByUser(conn, userId) {
+  await execute('DELETE FROM addresses WHERE user_id = ?', [userId], conn);
 }

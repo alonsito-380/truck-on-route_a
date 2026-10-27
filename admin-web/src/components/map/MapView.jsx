@@ -69,7 +69,7 @@ function addLayers(map) {
     paint: {
       'circle-radius': 12,
       'circle-stroke-width': 3,
-      'circle-stroke-color': '#ffffff',
+      'circle-stroke-color': token('surface'),
       'circle-color': [
         'match',
         ['get', 'status'],

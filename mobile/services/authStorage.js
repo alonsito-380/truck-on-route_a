@@ -39,3 +39,16 @@ export async function clearSession() {
     SecureStore.deleteItemAsync(USER_KEY),
   ]);
 }
+
+/** Id of this device's session, read from the access token (claim `sid`), or null. */
+export async function getSessionId() {
+  const token = await getAccessToken();
+  const payload = token?.split('.')[1];
+  if (!payload) return null;
+  try {
+    const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+    return JSON.parse(json).sid ?? null;
+  } catch {
+    return null;
+  }
+}

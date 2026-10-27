@@ -23,3 +23,7 @@ export async function listForUsers(userIds) {
 export async function deleteByToken(token) {
   await execute('DELETE FROM push_tokens WHERE expo_push_token = ?', [token]);
 }
+
+export async function deleteByUser(conn, userId) {
+  await execute('DELETE FROM push_tokens WHERE user_id = ?', [userId], conn);
+}

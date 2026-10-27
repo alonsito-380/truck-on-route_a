@@ -4,7 +4,9 @@ import {
   MdCheckCircle,
   MdLocalShipping,
   MdPauseCircle,
+  MdPublic,
   MdSignalCellularConnectedNoInternet0Bar,
+  MdVisibilityOff,
 } from 'react-icons/md';
 
 // Icon + text + color, never color alone (plan.md, "Estados del camión").
@@ -16,6 +18,8 @@ const STATUSES = {
   no_truck: { icon: MdBlock, text: 'Sin camión asignado', tone: 'neutral' },
   active: { icon: MdCheckCircle, text: 'Activo', tone: 'primary' },
   inactive: { icon: MdPauseCircle, text: 'Inactivo', tone: 'neutral' },
+  published: { icon: MdPublic, text: 'Publicada', tone: 'primary' },
+  hidden: { icon: MdVisibilityOff, text: 'Oculta', tone: 'neutral' },
 };
 
 const TONES = {

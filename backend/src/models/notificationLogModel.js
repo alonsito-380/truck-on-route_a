@@ -12,3 +12,8 @@ export async function tryInsert(userId, coloniaId, type, serviceDate) {
   );
   return result.affectedRows === 1;
 }
+
+/** Keeps the notices that were sent but without saying to whom (FR-056). */
+export async function anonymizeUser(conn, userId) {
+  await execute('UPDATE notification_logs SET user_id = NULL WHERE user_id = ?', [userId], conn);
+}

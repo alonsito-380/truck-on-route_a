@@ -53,7 +53,7 @@ export function DrawEditor({ kind, value, onChange, zones = [], routes = [], lab
 
   const onMapReady = useCallback(
     (map) => {
-      const color = token('accent') || '#0ba84a';
+      const color = token('accent');
       const drawMode =
         kind === 'polygon'
           ? new TerraDrawPolygonMode({

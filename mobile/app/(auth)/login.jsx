@@ -19,6 +19,7 @@ function validate({ email, password }) {
 
 export default function LoginScreen() {
   const signIn = useSessionStore((state) => state.signIn);
+  const signedOutReason = useSessionStore((state) => state.signedOutReason);
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState(null);
@@ -57,6 +58,14 @@ export default function LoginScreen() {
               Inicia sesión para continuar
             </Text>
           </View>
+          {signedOutReason && !message ? (
+            <Text
+              accessibilityRole="alert"
+              className="rounded-control bg-warning-container p-3 font-sans text-body text-warning"
+            >
+              {signedOutReason}
+            </Text>
+          ) : null}
           <TextField
             label="Correo electrónico"
             icon="mail-outline"

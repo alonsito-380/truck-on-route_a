@@ -107,3 +107,23 @@ export async function listForUser(userId) {
   );
   return rows.map(toSession);
 }
+
+/** Revokes one of the user's own sessions; false when it is not theirs or already closed. */
+export async function revokeForUser(userId, id) {
+  const result = await execute(
+    'UPDATE sessions SET revoked_at = ? WHERE id = ? AND user_id = ? AND revoked_at IS NULL',
+    [new Date(), id, userId],
+  );
+  return result.affectedRows === 1;
+}
+
+/** Deletes every session of the user (account deletion) and returns the ids that were open. */
+export async function deleteAllForUser(conn, userId) {
+  const rows = await execute(
+    'SELECT id FROM sessions WHERE user_id = ? AND revoked_at IS NULL',
+    [userId],
+    conn,
+  );
+  await execute('DELETE FROM sessions WHERE user_id = ?', [userId], conn);
+  return rows.map((row) => row.id);
+}

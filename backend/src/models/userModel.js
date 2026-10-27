@@ -188,3 +188,22 @@ export async function updateAdminFields(conn, id, { fullName, phone, role, statu
 export async function updatePasswordHash(id, passwordHash, conn) {
   await execute('UPDATE users SET password_hash = ? WHERE id = ?', [passwordHash, id], conn);
 }
+
+export async function updatePhotoPath(id, photoPath, conn) {
+  await execute('UPDATE users SET photo_path = ? WHERE id = ?', [photoPath, id], conn);
+}
+
+/**
+ * FR-056: the row stays (audit logs point to it) but without personal data or preferences, so
+ * the same email can sign up again.
+ */
+export async function anonymize(conn, id, at = new Date()) {
+  await execute(
+    `UPDATE users SET status = 'deleted', full_name = NULL, phone = NULL, email = NULL,
+       password_hash = NULL, photo_path = NULL, notifications_enabled = 0,
+       reminders_enabled = 0, theme = 'system', deleted_at = ?
+     WHERE id = ?`,
+    [at, id],
+    conn,
+  );
+}

@@ -7,6 +7,8 @@ export const logger = pino({
     paths: [
       'password',
       '*.password',
+      '*.currentPassword',
+      '*.newPassword',
       'token',
       '*.token',
       'refreshToken',

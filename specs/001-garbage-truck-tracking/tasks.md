@@ -385,37 +385,37 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 
 ### Tests for User Story 8
 
-- [ ] T132 [P] [US8] Escribir `backend/tests/integration/me.test.js`: `PUT /me/password` con contraseña actual incorrecta da 422 y con la correcta crea una fila `password.change` en `audit_logs`; un chofer recibe 403 en `PUT /me/address`; `PUT /me/address` detecta la colonia o deja `null`; `DELETE /me/sessions/:id` revoca y emite `session:revoked`; `PUT /me/photo` rechaza archivos de más de 5 MB o de tipo no permitido
-- [ ] T133 [P] [US8] Escribir `backend/tests/integration/deleteAccount.test.js` (FR-056): contraseña incorrecta da 422. Con la correcta:
+- [X] T132 [P] [US8] Escribir `backend/tests/integration/me.test.js`: `PUT /me/password` con contraseña actual incorrecta da 422 y con la correcta crea una fila `password.change` en `audit_logs`; un chofer recibe 403 en `PUT /me/address`; `PUT /me/address` detecta la colonia o deja `null`; `DELETE /me/sessions/:id` revoca y emite `session:revoked`; `PUT /me/photo` rechaza archivos de más de 5 MB o de tipo no permitido
+- [X] T133 [P] [US8] Escribir `backend/tests/integration/deleteAccount.test.js` (FR-056): contraseña incorrecta da 422. Con la correcta:
   - `full_name`, `phone`, `email`, `password_hash` y `photo_path` quedan en NULL y `status = 'deleted'`;
   - se borran `addresses`, `push_tokens` y `sessions` y el archivo de la foto;
   - `notification_logs` y `audit_logs` se conservan;
   - el login falla y el mismo correo puede registrarse de nuevo.
-- [ ] T133b [P] [US8] Escribir con modelos y servicios mockeados los tests unitarios de `meController` (photo, password, address, sessions y `DELETE /me`), `helpController` y `admin/helpAdminController`
+- [X] T133b [P] [US8] Escribir con modelos y servicios mockeados los tests unitarios de `meController` (photo, password, address, sessions y `DELETE /me`), `helpController` y `admin/helpAdminController`
 
 ### Implementation for User Story 8
 
-- [ ] T134 [P] [US8] Crear `backend/src/services/photoStorage/index.js` con el driver `disk` (`UPLOADS_DIR/photos/{userId}/{uuid}.webp`, `save`, `read`, `remove`) y la interfaz preparada para el driver `s3` (fase opcional)
-- [ ] T135 [US8] Ampliar `backend/src/controllers/meController.js` y `backend/src/routes/meRoutes.js` con:
+- [X] T134 [P] [US8] Crear `backend/src/services/photoStorage/index.js` con el driver `disk` (`UPLOADS_DIR/photos/{userId}/{uuid}.webp`, `save`, `read`, `remove`) y la interfaz preparada para el driver `s3` (fase opcional)
+- [X] T135 [US8] Ampliar `backend/src/controllers/meController.js` y `backend/src/routes/meRoutes.js` con:
   - `PATCH /me`;
   - `PUT /me/photo` (multer en memoria, máx. 5 MB, jpg/png/webp, sharp a 512 px WebP, borra la anterior) y `GET /me/photo`;
   - `PUT /me/password` (exige la actual; audita `password.change` en la misma transacción);
   - `PUT /me/address` `{addressText, location, coloniaId?}` (detecta la colonia con `coloniaModel.locate` si no viene);
   - `GET /me/sessions` y `DELETE /me/sessions/:id` (`emitters.disconnectSession`).
   Ampliar también `backend/src/models/addressModel.js` con `upsert`.
-- [ ] T136 [US8] Crear `backend/src/services/account/accountDeletionService.js` (`deleteAccount(userId, password)` en transacción según FR-056; auditoría `account.delete` sin datos personales; borra la foto después del commit) y conectarlo a `DELETE /me`
-- [ ] T137 [P] [US8] Crear `backend/src/controllers/helpController.js` y `backend/src/routes/helpRoutes.js` (`authenticate` + `requireRole('citizen')`; `GET /help/faqs` publicadas y ordenadas, `GET /help/contact`) y `backend/src/controllers/admin/helpAdminController.js` (CRUD de `/admin/faqs` y `PUT /admin/contactInfo`, auditados), montados en `routes/admin/index.js`
-- [ ] T138 [P] [US8] Crear `admin-web/src/pages/HelpContentPage.jsx` (lista de FAQs con orden, publicar/ocultar y formulario de datos de contacto)
-- [ ] T139 [US8] Crear `mobile/components/AddressEditor.jsx` (botón "Detectar mi dirección" con `expo-location` + `reverseGeocodeAsync`; `MapWebView` con `enablePinDrag` para mover el punto; campo de texto editable; guarda con `PUT /me/address` y muestra la colonia detectada)
-- [ ] T140 [US8] Crear `mobile/app/(citizen)/profile.jsx` ("Mi perfil": foto circular de 120 dp con botón de cámara de 48 dp (`expo-image-picker` y subida multipart), nombre, teléfono, correo y `AddressEditor`; sin el campo "Rol"; botón "Guardar cambios")
-- [ ] T141 [US8] Ampliar `mobile/app/(citizen)/(tabs)/account.jsx` y crear `mobile/app/(citizen)/change-password.jsx`, `mobile/app/(citizen)/sessions.jsx` y `mobile/app/(citizen)/delete-account.jsx`:
+- [X] T136 [US8] Crear `backend/src/services/account/accountDeletionService.js` (`deleteAccount(userId, password)` en transacción según FR-056; auditoría `account.delete` sin datos personales; borra la foto después del commit) y conectarlo a `DELETE /me`
+- [X] T137 [P] [US8] Crear `backend/src/controllers/helpController.js` y `backend/src/routes/helpRoutes.js` (`authenticate` + `requireRole('citizen')`; `GET /help/faqs` publicadas y ordenadas, `GET /help/contact`) y `backend/src/controllers/admin/helpAdminController.js` (CRUD de `/admin/faqs` y `PUT /admin/contactInfo`, auditados), montados en `routes/admin/index.js`
+- [X] T138 [P] [US8] Crear `admin-web/src/pages/HelpContentPage.jsx` (lista de FAQs con orden, publicar/ocultar y formulario de datos de contacto)
+- [X] T139 [US8] Crear `mobile/components/AddressEditor.jsx` (botón "Detectar mi dirección" con `expo-location` + `reverseGeocodeAsync`; `MapWebView` con `enablePinDrag` para mover el punto; campo de texto editable; guarda con `PUT /me/address` y muestra la colonia detectada)
+- [X] T140 [US8] Crear `mobile/app/(citizen)/profile.jsx` ("Mi perfil": foto circular de 120 dp con botón de cámara de 48 dp (`expo-image-picker` y subida multipart), nombre, teléfono, correo y `AddressEditor`; sin el campo "Rol"; botón "Guardar cambios")
+- [X] T141 [US8] Ampliar `mobile/app/(citizen)/(tabs)/account.jsx` y crear `mobile/app/(citizen)/change-password.jsx`, `mobile/app/(citizen)/sessions.jsx` y `mobile/app/(citizen)/delete-account.jsx`:
   - Cuenta: Mi perfil, Cambiar contraseña, Sesiones abiertas y Aviso de privacidad (`PrivacyNoticeModal`).
   - Preferencias: tema Claro/Oscuro/Sistema con `SegmentedControl` + `useThemePreference`, que se persiste con `PATCH /me/preferences`.
   - Sesión: Cerrar sesión y, al final, Eliminar cuenta en `danger`.
   - `sessions.jsx`: lista de dispositivos ("Este dispositivo" marcado) con "Cerrar sesión" y confirmación.
   - Eliminar cuenta con advertencia de lo que se borra y confirmación por contraseña.
-- [ ] T142 [P] [US8] Crear `mobile/app/(citizen)/(tabs)/help.jsx` (pestaña **Ayuda**: FAQs en acordeón con filas de ≥ 56 dp; botones "Llamar" con `Linking` `tel:` y "Escribir correo" con `mailto:`)
-- [ ] T143 [US8] Crear `mobile/hooks/useSessionRevoked.js` (escucha `session:revoked`; si coincide con la sesión local, borra los tokens y lleva al login con el mensaje "Tu sesión se cerró desde otro dispositivo"); montarlo en `mobile/app/_layout.jsx`
+- [X] T142 [P] [US8] Crear `mobile/app/(citizen)/(tabs)/help.jsx` (pestaña **Ayuda**: FAQs en acordeón con filas de ≥ 56 dp; botones "Llamar" con `Linking` `tel:` y "Escribir correo" con `mailto:`)
+- [X] T143 [US8] Crear `mobile/hooks/useSessionRevoked.js` (escucha `session:revoked`; si coincide con la sesión local, borra los tokens y lleva al login con el mensaje "Tu sesión se cerró desde otro dispositivo"); montarlo en `mobile/app/_layout.jsx`
 
 ---
 
@@ -425,10 +425,10 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 
 **Independent Test**: al desactivar `ciudadano@demo.local` en el panel, su app vuelve al login y ya no puede entrar.
 
-- [ ] T144 [P] [US9] Escribir `backend/tests/integration/adminUsers.test.js` (lista con filtros `role`/`status`/`q` y paginación; desactivar revoca las sesiones y el login da 401; cambiar el rol revoca las sesiones; crear un `admin`; no se puede desactivar a uno mismo)
-- [ ] T144b [P] [US9] Escribir `backend/tests/unit/controllers/admin/userAdminController.test.js` con modelos mockeados
-- [ ] T145 [US9] Crear `backend/src/controllers/admin/userAdminController.js`: `GET /admin/users`, `POST /admin/users` `{role: driver|admin, ...}` y `PATCH /admin/users/:id` `{fullName?, phone?, role?, status?}`. Al cambiar el rol o desactivar: `sessionModel.revokeAllForUser`, emite `session:revoked` y audita `user.disable`/`user.role_change`. Montarlo en `routes/admin/index.js`
-- [ ] T146 [US9] Crear `admin-web/src/pages/UsersPage.jsx` (tabla con filtros, acciones Desactivar/Activar y cambio de rol con confirmación, y botón para crear un administrador)
+- [X] T144 [P] [US9] Escribir `backend/tests/integration/adminUsers.test.js` (lista con filtros `role`/`status`/`q` y paginación; desactivar revoca las sesiones y el login da 401; cambiar el rol revoca las sesiones; crear un `admin`; no se puede desactivar a uno mismo)
+- [X] T144b [P] [US9] Escribir `backend/tests/unit/controllers/admin/userAdminController.test.js` con modelos mockeados
+- [X] T145 [US9] Crear `backend/src/controllers/admin/userAdminController.js`: `GET /admin/users`, `POST /admin/users` `{role: driver|admin, ...}` y `PATCH /admin/users/:id` `{fullName?, phone?, role?, status?}`. Al cambiar el rol o desactivar: `sessionModel.revokeAllForUser`, emite `session:revoked` y audita `user.disable`/`user.role_change`. Montarlo en `routes/admin/index.js`
+- [X] T146 [US9] Crear `admin-web/src/pages/UsersPage.jsx` (tabla con filtros, acciones Desactivar/Activar y cambio de rol con confirmación, y botón para crear un administrador)
 
 ---
 
@@ -436,8 +436,8 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
 
 **Purpose**: dejar la demo lista para presentar al municipio y cumplir la calidad que exige la constitución.
 
-- [ ] T147 [P] Crear `admin-web/src/pages/SettingsPage.jsx` y `backend/src/controllers/admin/settingsController.js` (`GET/PATCH /admin/settings`: `defaultAvgSpeedKmh`, versión y texto del aviso de privacidad; auditado) con su test `backend/tests/unit/controllers/admin/settingsController.test.js`
-- [ ] T148 [P] Crear `docs/guion-demo.md`, el guion de presentación paso a paso:
+- [X] T147 [P] Crear `admin-web/src/pages/SettingsPage.jsx` y `backend/src/controllers/admin/settingsController.js` (`GET/PATCH /admin/settings`: `defaultAvgSpeedKmh`, versión y texto del aviso de privacidad; auditado) con su test `backend/tests/unit/controllers/admin/settingsController.test.js`
+- [X] T148 [P] Crear `docs/guion-demo.md`, el guion de presentación paso a paso:
   1. verificar `DEMO_USER_PASSWORD` en `.env` y correr `npm run demo:reset`;
   2. panel en Monitoreo;
   3. ciudadano en Expo Go;
@@ -448,17 +448,17 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
   8. chofer en modo avión;
   9. `--bad-key` para mostrar el rechazo.
   Incluir un plan B si falla el Wi-Fi (hotspot y video grabado).
-- [ ] T149 [P] Actualizar `README.md` en la raíz (requisitos gratuitos, instalación de MySQL local y Mailpit, `.env`, comandos y enlace a `quickstart.md` y `docs/guion-demo.md`) y `backend/README.md` (opciones del simulador)
-- [ ] T150 Verificar el rendimiento: correr `EXPLAIN` sobre las consultas de `positionModel`, `coloniaModel.locate`, `routeModel.findRoutesForColoniaOnWeekday` y `notificationLogModel.tryInsert` y confirmar que usan los índices; medir `/colonias/:id/live` con menos de 200 ms en local
-- [ ] T151 [P] Revisar la seguridad: no queda ningún SQL con template strings (`grep` de `` execute(` `` y `` ${ `` en `backend/src/models`); helmet; rate limits; `redact` del logger; ninguna coordenada de ciudadano en logs; `.env` fuera de git
+- [X] T149 [P] Actualizar `README.md` en la raíz (requisitos gratuitos, instalación de MySQL local y Mailpit, `.env`, comandos y enlace a `quickstart.md` y `docs/guion-demo.md`) y `backend/README.md` (opciones del simulador)
+- [X] T150 Verificar el rendimiento: correr `EXPLAIN` sobre las consultas de `positionModel`, `coloniaModel.locate`, `routeModel.findRoutesForColoniaOnWeekday` y `notificationLogModel.tryInsert` y confirmar que usan los índices; medir `/colonias/:id/live` con menos de 200 ms en local
+- [X] T151 [P] Revisar la seguridad: no queda ningún SQL con template strings (`grep` de `` execute(` `` y `` ${ `` en `backend/src/models`); helmet; rate limits; `redact` del logger; ninguna coordenada de ciudadano en logs; `.env` fuera de git
 - [ ] T152 [P] Revisar cada pantalla del inventario de la guía de diseño (plan.md), en tema claro y oscuro, en `mobile` y `admin-web`:
   - contraste según los tokens; táctiles ≥ 48 dp; `accessibilityLabel` en todos los botones de solo ícono;
   - letra del sistema al 200 % sin texto cortado;
   - recorrido completo con TalkBack (Android) y VoiceOver (iPhone);
   - "reducir movimiento";
   - que no quede ningún color hex fuera de `tokens.js` y `theme.css` (`grep -rn "#[0-9A-Fa-f]\{6\}"` en `mobile/app`, `mobile/components` y `admin-web/src/pages`).
-- [ ] T153 Correr `npm run lint` y `npm test -- --coverage` en las tres carpetas; corregir hasta quedar sin advertencias, con ≥ 70% en `backend/src/services` y sin archivos de más de 300 líneas
-- [ ] T154 [P] Crear `.github/workflows/ci.yml` (jobs `backend` con MySQL 8.4 como servicio, `mobile` y `admin-web`: `npm ci`, `lint`, `test`). Es gratuito y cumple la constitución §6
+- [X] T153 Correr `npm run lint` y `npm test -- --coverage` en las tres carpetas; corregir hasta quedar sin advertencias, con ≥ 70% en `backend/src/services` y sin archivos de más de 300 líneas
+- [X] T154 [P] Crear `.github/workflows/ci.yml` (jobs `backend` con MySQL 8.4 como servicio, `mobile` y `admin-web`: `npm ci`, `lint`, `test`). Es gratuito y cumple la constitución §6
 - [ ] T155 Ejecutar de punta a punta los escenarios 1–14 de `specs/001-garbage-truck-tracking/quickstart.md` en local con Expo Go y anotar los resultados en `docs/guion-demo.md`
 
 ---
