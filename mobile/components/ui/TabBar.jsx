@@ -5,8 +5,10 @@ import { Icon } from './Icon';
 /**
  * Bottom tab bar drawn with classes (no tabBarStyle or color props). Each screen declares
  * `title` and `iconName` in its options. Icon and label are always visible.
+ * expo-router 58 passes { state, descriptors, emitter, navigateToTab, insets } to `tabBar`
+ * (there is no `navigation` prop), the same as its default BottomTabBar uses.
  */
-export function TabBar({ state, descriptors, navigation }) {
+export function TabBar({ state, descriptors, emitter, navigateToTab }) {
   return (
     <SafeAreaView edges={['bottom']} className="border-t border-divider bg-surface">
       <View className="flex-row px-2 pt-2" accessibilityRole="tablist">
@@ -17,12 +19,12 @@ export function TabBar({ state, descriptors, navigation }) {
           const label = options.title ?? route.name;
 
           const onPress = () => {
-            const event = navigation.emit({
+            const event = emitter.emit({
               type: 'tabPress',
               target: route.key,
               canPreventDefault: true,
             });
-            if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+            if (!focused && !event.defaultPrevented) navigateToTab(route.key);
           };
 
           return (
