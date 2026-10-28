@@ -3,7 +3,7 @@ import { Icon } from './Icon';
 
 /**
  * Row from the settings screen of the old app: icon in a 48 dp circle, title, subtitle and a
- * chevron, or a switch when `toggle` is given ({ value, onChange }).
+ * chevron, or a switch when `toggle` is given ({ value, onChange, disabled? }).
  */
 export function ListRow({ icon, title, subtitle, onPress, toggle, danger = false }) {
   const titleClass = danger ? 'text-danger' : 'text-on-surface';
@@ -25,6 +25,7 @@ export function ListRow({ icon, title, subtitle, onPress, toggle, danger = false
         <Switch
           value={toggle.value}
           onValueChange={toggle.onChange}
+          disabled={toggle.disabled}
           accessibilityLabel={title}
           accessibilityHint={subtitle}
         />

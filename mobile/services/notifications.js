@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
-import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { api } from './api';
+import { loadNotifications } from './notificationsModule';
 
 // Arrival notices for citizens (US6). Locally they arrive through the socket
 // (PUSH_DRIVER=socket) and are shown as local notifications, which work in Expo Go.
@@ -10,9 +10,14 @@ export const NOTICES_CHANNEL = 'avisos';
 
 let configured = false;
 
-/** Shows notifications while the app is open and creates the Android channel. Runs once. */
+/**
+ * Shows notifications while the app is open and creates the Android channel. Runs once.
+ * Returns false when expo-notifications is not available (Expo Go without its native module).
+ */
 export async function configureNotifications() {
-  if (configured) return;
+  const Notifications = loadNotifications();
+  if (!Notifications) return false;
+  if (configured) return true;
   configured = true;
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
@@ -25,15 +30,16 @@ export async function configureNotifications() {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(NOTICES_CHANNEL, {
       name: 'Avisos de llegada del camión',
-      // Re-exported with `export *` from a types module, which import/namespace cannot follow.
-      // eslint-disable-next-line import/namespace
       importance: Notifications.AndroidImportance.HIGH,
     });
   }
+  return true;
 }
 
 /** Asks for permission only if it was never answered. */
 export async function ensureNotificationPermission() {
+  const Notifications = loadNotifications();
+  if (!Notifications) return false;
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
   if (!current.canAskAgain) return false;
@@ -42,6 +48,8 @@ export async function ensureNotificationPermission() {
 
 /** Shows a notification right away (trigger null; on Android, on the "avisos" channel). */
 export async function showLocal({ title, body }) {
+  const Notifications = loadNotifications();
+  if (!Notifications) return;
   await Notifications.scheduleNotificationAsync({
     content: { title, body },
     trigger: Platform.OS === 'android' ? { channelId: NOTICES_CHANNEL } : null,
@@ -53,6 +61,8 @@ export async function showLocal({ title, body }) {
  * failure here is expected and not an error: the socket notices keep working.
  */
 export async function tryRegisterPushToken() {
+  const Notifications = loadNotifications();
+  if (!Notifications) return false;
   try {
     const projectId = Constants.expoConfig?.extra?.eas?.projectId;
     const { data } = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : {});

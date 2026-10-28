@@ -11,6 +11,10 @@ import { SegmentedControl } from '../../../components/ui/SegmentedControl';
 import { useSessionStore } from '../../../hooks/useSessionStore';
 import { useThemePreference } from '../../../hooks/useThemePreference';
 import { api } from '../../../services/api';
+import {
+  NOTIFICATIONS_UNAVAILABLE_MESSAGE,
+  notificationsAvailable,
+} from '../../../services/notificationsModule';
 
 const THEMES = [
   { value: 'light', label: 'Claro' },
@@ -105,10 +109,15 @@ export default function AccountScreen() {
         <ListRow
           icon="notifications-active"
           title="Avisos de llegada del camión"
-          subtitle="Cuando esté a unos 10 minutos y cuando entre a tu colonia"
+          subtitle={
+            notificationsAvailable()
+              ? 'Cuando esté a unos 10 minutos y cuando entre a tu colonia'
+              : NOTIFICATIONS_UNAVAILABLE_MESSAGE
+          }
           toggle={{
             value: noticesOn,
             onChange: (value) => savePreference({ notificationsEnabled: value }),
+            disabled: !notificationsAvailable(),
           }}
         />
         <View className="pb-2">

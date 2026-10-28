@@ -1,5 +1,5 @@
-import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import { loadNotifications } from './notificationsModule';
 
 // Local reminders for the driver's shifts (FR-043/044): scheduled on the phone, so they arrive
 // even without internet. The phone's clock is assumed to be in the municipality's time zone.
@@ -69,17 +69,15 @@ export function buildReminders(schedule, now = new Date(), enabled = true) {
   return reminders.filter((r) => r.date > now).sort((a, b) => a.date - b.date);
 }
 
-async function ensureChannel() {
+async function ensureChannel(Notifications) {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(REMINDERS_CHANNEL, {
     name: 'Recordatorios de turno',
-    // Re-exported with `export *` from a types module, which import/namespace cannot follow.
-    // eslint-disable-next-line import/namespace
     importance: Notifications.AndroidImportance.HIGH,
   });
 }
 
-async function hasPermission() {
+async function hasPermission(Notifications) {
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
   if (!current.canAskAgain) return false;
@@ -89,13 +87,16 @@ async function hasPermission() {
 /**
  * Cancels every scheduled reminder and, when enabled, schedules those of the next 14 days.
  * Called after each download of the offline bundle and when the switch changes (FR-044/045).
+ * Does nothing (returns 0) when expo-notifications is not available.
  */
 export async function syncReminders(bundle, enabled, now = new Date()) {
+  const Notifications = loadNotifications();
+  if (!Notifications) return 0;
   await Notifications.cancelAllScheduledNotificationsAsync();
   const reminders = buildReminders(bundle?.schedule, now, enabled);
   if (reminders.length === 0) return 0;
-  await ensureChannel();
-  if (!(await hasPermission())) return 0;
+  await ensureChannel(Notifications);
+  if (!(await hasPermission(Notifications))) return 0;
   for (const reminder of reminders) {
     await Notifications.scheduleNotificationAsync({
       identifier: reminder.id,

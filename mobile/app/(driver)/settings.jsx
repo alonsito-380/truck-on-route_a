@@ -1,4 +1,3 @@
-import * as Notifications from 'expo-notifications';
 import { useState } from 'react';
 import { Alert, Text } from 'react-native';
 import { AppButton } from '../../components/ui/AppButton';
@@ -9,6 +8,11 @@ import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { useDriverOffline } from '../../hooks/useDriverOffline';
 import { useSessionStore } from '../../hooks/useSessionStore';
 import { api } from '../../services/api';
+import {
+  NOTIFICATIONS_UNAVAILABLE_MESSAGE,
+  loadNotifications,
+  notificationsAvailable,
+} from '../../services/notificationsModule';
 import * as offlineStore from '../../services/offlineStore';
 import { syncReminders } from '../../services/reminders';
 
@@ -39,7 +43,9 @@ export default function DriverSettingsScreen() {
     setLeaving(true);
     try {
       await offlineStore.clear().catch(() => {});
-      await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+      await loadNotifications()
+        ?.cancelAllScheduledNotificationsAsync()
+        .catch(() => {});
     } finally {
       await signOut();
     }
@@ -56,8 +62,16 @@ export default function DriverSettingsScreen() {
         <ListRow
           icon="notifications-active"
           title="Recordatorios de turno"
-          subtitle="A las 20:00 del día anterior y 1 hora antes de iniciar"
-          toggle={{ value: enabled, onChange: saving ? () => {} : toggleReminders }}
+          subtitle={
+            notificationsAvailable()
+              ? 'A las 20:00 del día anterior y 1 hora antes de iniciar'
+              : NOTIFICATIONS_UNAVAILABLE_MESSAGE
+          }
+          toggle={{
+            value: enabled,
+            onChange: saving ? () => {} : toggleReminders,
+            disabled: !notificationsAvailable(),
+          }}
         />
       </Card>
       <AppButton
