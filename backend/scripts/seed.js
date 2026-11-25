@@ -8,6 +8,7 @@ import { env } from '../src/config/env.js';
 import * as seedModel from '../src/models/demoSeedModel.js';
 import * as userModel from '../src/models/userModel.js';
 import { hashPassword, isValidPassword } from '../src/services/auth/passwordService.js';
+import { assertDevDatabase } from './lib/devGuard.js';
 import { computeColoniaSpan, lengthMeters } from '../src/services/eta/routeGeometry.js';
 import { generateKey, hashKey } from '../src/services/gps/deviceKeyService.js';
 import { PRIVACY_NOTICE_VERSION } from '../src/config/constants.js';
@@ -140,10 +141,14 @@ async function seed(data, { password, deviceKey }) {
 }
 
 async function main() {
-  if (env.NODE_ENV === 'production') {
-    throw new Error('El seed de demostración no se puede ejecutar en producción.');
-  }
-  const { values } = parseArgs({ options: { reset: { type: 'boolean', default: false } } });
+  const { values } = parseArgs({
+    options: {
+      reset: { type: 'boolean', default: false },
+      'allow-real-data': { type: 'boolean', default: false },
+    },
+  });
+  // --reset empties every table, so the seed only runs on a development database.
+  await assertDevDatabase('npm run db:seed', { allowRealData: values['allow-real-data'] });
   const data = JSON.parse(
     await readFile(path.join(env.BACKEND_ROOT, 'db', 'seeds', 'demo-data.json'), 'utf8'),
   );

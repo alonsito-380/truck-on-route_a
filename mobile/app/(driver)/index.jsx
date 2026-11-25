@@ -116,8 +116,7 @@ export default function DriverTodayScreen() {
 
           <View className="h-72 overflow-hidden rounded-card">
             <MapWebView
-              styleUrl={config.data?.mapStyleUrl}
-              styleDarkUrl={config.data?.mapStyleDarkUrl}
+              config={config.data}
               offline={offline}
               route={path}
               bounds={bounds}

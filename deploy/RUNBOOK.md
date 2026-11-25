@@ -132,13 +132,16 @@ arranque: Caddy pide los certificados en cuanto inicia.
    - en `production`, *Required reviewers* con las personas que aprueban.
 3. Hacer *merge* a `main`. `deploy.yml` corre CI, publica las imágenes con el SHA, despliega a
    staging (migración + `up -d`) y corre `smoke.sh`.
-4. Crear el primer administrador y la cuenta técnica del smoke test (la contraseña se genera y
-   se muestra una sola vez; guárdala en el gestor de contraseñas):
+4. Crear el primer administrador y la cuenta técnica del smoke test. El script pide en la
+   terminal lo que falte; la contraseña no se muestra y se pide dos veces (guárdala en el gestor
+   de contraseñas):
    ```bash
    cd /opt/recoleccion
-   docker compose -f docker-compose.prod.yml exec backend      npm run admin:create -- --email ana@example.mx --name "Ana López"
-   docker compose -f docker-compose.prod.yml exec backend      npm run admin:create -- --email smoke@example.mx --name "Cuenta técnica"
+   docker compose -f docker-compose.prod.yml exec backend npm run create-admin -- --email ana@example.mx --name "Ana López"
+   docker compose -f docker-compose.prod.yml exec backend npm run create-admin -- --email smoke@example.mx --name "Cuenta técnica"
    ```
+   Sin terminal interactiva (por ejemplo en un script), pasa la contraseña en la variable
+   `ADMIN_PASSWORD` (`exec -e ADMIN_PASSWORD=...`); nunca la escribas en un archivo.
    **No** corras `db:seed` ni `demo:reset` fuera de local: cargan datos y llaves de demostración.
 5. Revisar `https://api.example.mx/readyz` (debe responder `200` con `db` y `jobs` en `ok`).
 6. Configurar el monitor externo (UptimeRobot o Better Stack): `/healthz` cada minuto y un

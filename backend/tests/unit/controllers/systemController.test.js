@@ -68,6 +68,10 @@ describe('systemController', () => {
     const body = res.json.mock.calls[0][0];
     expect(body.mapStyleUrl).toMatch(/^https:/);
     expect(body.mapStyleDarkUrl).toMatch(/^https:/);
+    expect(body.mapView.center).toEqual({ lat: 20.1767, lng: -98.0525 });
+    expect(body.mapView.zoom).toBe(14);
+    expect(body.mapView.maxBounds).toHaveLength(2);
+    expect(body.mapSatellite.tilesUrl).toContain('{z}');
     expect(body.privacyNoticeVersion).toBeTruthy();
   });
 });

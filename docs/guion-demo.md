@@ -1,44 +1,63 @@
 # Guion de la demostración
 
-Presentación de Truck On Route al municipio, en local y sin servicios de pago. Duración aproximada:
-20 minutos. Se necesitan tres pantallas: la terminal, el panel web en el navegador y la app en un
-celular con Expo Go (si hay un segundo celular, uno para el ciudadano y otro para el chofer).
+Presentación de Truck On Route al municipio de Huauchinango, en local y sin servicios de pago,
+con **cuentas y datos reales** (no hay cuentas de demostración). Duración aproximada: 20 minutos.
+Se necesitan tres pantallas: la terminal, el panel web en el navegador y la app en un celular con
+Expo Go (si hay un segundo celular, uno para el ciudadano y otro para el chofer).
+
+## Preparación (una vez, días antes)
+
+1. Crea tu cuenta de administrador: `cd backend && npm run create-admin` (pide nombre, correo y
+   contraseña; la contraseña no se muestra).
+2. En el panel (`http://localhost:5173`), con esa cuenta, da de alta en este orden:
+   1. **Colonias**: dibuja la zona de cada colonia sobre el mapa de Huauchinango (el botón
+      "Ver satélite" ayuda a ubicar las calles).
+   2. **Rutas**: dibuja el recorrido, elige y ordena las colonias por las que pasa y pon los días
+      y el horario.
+   3. **Camiones**: número económico, placas y el identificador del GPS. Copia la **llave del
+      GPS** que aparece una sola vez y configúrala en el dispositivo.
+   4. **Choferes**: nombre, teléfono, correo y contraseña inicial.
+   5. En **Rutas**, asigna a cada ruta su camión y su chofer; en **Horarios**, los turnos.
+   6. En **Ayuda**, el teléfono, el correo y el horario de atención reales del servicio de limpia.
+3. En el celular del ciudadano: crea una cuenta desde la app (**Crear cuenta**) y, en Mi cuenta →
+   Mi perfil, fija un domicilio dentro de una colonia con ruta.
+4. En el celular del chofer: entra con la cuenta que creaste en el panel.
 
 ## Antes de empezar (30 minutos antes)
 
-1. Revisa `backend/.env`:
-   - `DEMO_USER_PASSWORD` tiene la contraseña de las cuentas `@demo.local` (si está vacía, el seed
-     genera una y la imprime una sola vez);
-   - `DEMO_GPS_DEVICE_KEY` tiene la llave del GPS del camión R-01;
-   - `PUSH_DRIVER=socket`.
-2. Arranca MySQL y Mailpit (`http://localhost:8025`).
-3. Deja la demo como nueva para hoy:
+1. Revisa en `backend/.env`: `PUSH_DRIVER=socket` y el mapa en Huauchinango
+   (`MAP_CENTER_LAT=20.1767`, `MAP_CENTER_LNG=-98.0525`, `MAP_ZOOM=14`).
+2. Arranca MySQL y Mailpit (`http://localhost:8025`), luego `cd backend && npm run dev`.
+3. Panel: `cd admin-web && npm run dev` y entra con tu cuenta de administrador.
+4. App: `cd mobile && npx expo start` y escanea el QR con Expo Go. No hace falta escribir la IP:
+   la app usa la de la computadora que corre Metro. Acepta el permiso de notificaciones.
+5. Sube el volumen del celular y desactiva "No molestar".
 
-   ```bash
-   cd backend
-   npm run demo:reset
-   npm run dev
-   ```
+**Sin GPS instalado todavía**: el simulador puede mover el camión real, pero escribe posiciones de
+prueba en la base. Por eso pide `--allow-real-data` y la llave del GPS del camión:
 
-4. Panel: `cd admin-web && npm run dev`, entra con `admin@demo.local` en `http://localhost:5173`.
-5. App: `cd mobile && npx expo start`. En `mobile/.env`, `EXPO_PUBLIC_API_URL` debe apuntar a la
-   IP de la computadora en la red Wi-Fi (`http://192.168.x.x:3000`). Escanea el QR con Expo Go y
-   entra con `ciudadano@demo.local`. Acepta el permiso de notificaciones.
-6. Sube el volumen del celular y desactiva "No molestar".
+```bash
+cd backend
+npm run simulate -- --allow-real-data --truck <número económico> --key <llave del GPS> --speed 40 --interval 5
+```
+
+Ese día la app mostrará el recorrido simulado (y "ya pasó por tu colonia" al terminar), así que
+ensaya y presenta en un horario en el que no confunda a nadie.
 
 ## Paso a paso
 
 | # | Qué hacer | Qué se ve | Qué decir |
 |---|---|---|---|
-| 1 | Panel en **Monitoreo** | El mapa con el camión R-01 "Fuera de servicio" o detenido y la leyenda de estados | "El municipio ve toda la flota en un solo mapa." |
-| 2 | Celular del ciudadano en **Mapa** | Su colonia, la ruta y "Sin camión en movimiento" o el próximo paso | "El ciudadano no tiene que salir a esperar." |
-| 3 | En la terminal: `npm run simulate -- --speed 40 --interval 5` | El camión se mueve a la vez en el panel y en el celular; el tiempo estimado baja | "Este es el mismo endpoint que usará el GPS real." |
-| 4 | Esperar a que falten ~10 minutos | Llega el aviso "El camión está cerca: llega a … en aproximadamente 10 minutos" | "Cada aviso llega una sola vez al día." |
-| 5 | Esperar a que entre a la colonia | Llega "El camión ya está en tu colonia" | |
-| 6 | Ctrl+C y `npm run simulate -- --start-at 30 --pause-at 50 --pause-seconds 360` | A los 5 minutos sin posiciones el camión cambia a "Sin señal" (ícono y texto, no solo color) y el tiempo muestra la advertencia | "Si el GPS pierde señal, nadie ve datos falsos." |
-| 7 | En el panel, **Rutas** → Ruta Demo → quitar la asignación; luego asignarla de nuevo | En menos de 10 s el ciudadano ve "Sin camión asignado" y después vuelve a ver el camión | "Los cambios del panel se ven al instante." |
-| 8 | Entrar en otro celular como `chofer@demo.local`, ver **Hoy** y **Mi horario**; activar el modo avión y reabrir la app | "Activo", el camión, las colonias en orden y el mapa; sin conexión aparece "Sin conexión: mostrando datos guardados" | "El chofer no depende de tener datos." |
-| 9 | `npm run simulate -- --bad-key` | La terminal muestra respuestas 401 y el camión no se mueve | "Solo los GPS registrados pueden reportar posiciones." |
+| 1 | Panel en **Monitoreo** | El mapa de Huauchinango con los camiones y la leyenda de estados | "El municipio ve toda la flota en un solo mapa." |
+| 2 | Botón **Ver satélite** y de vuelta a **Ver calles** | La imagen satelital con los nombres de las calles en español | "Se reconocen las calles y las colonias como se ven desde arriba." |
+| 3 | Celular del ciudadano en **Mapa** | Su colonia, la ruta y el próximo paso del camión | "El ciudadano no tiene que salir a esperar." |
+| 4 | Encender el GPS del camión (o el simulador de arriba) | El camión se mueve a la vez en el panel y en el celular; el tiempo estimado baja | "El GPS del camión reporta su posición en tiempo real." |
+| 5 | Esperar a que falten ~10 minutos | Llega el aviso "El camión está cerca: llega a … en aproximadamente 10 minutos" | "Cada aviso llega una sola vez al día." |
+| 6 | Esperar a que entre a la colonia | Llega "El camión ya está en tu colonia" | |
+| 7 | Apagar el GPS (o Ctrl+C en el simulador) 5 minutos | El camión cambia a "Sin señal" (ícono y texto, no solo color) y el tiempo muestra la advertencia | "Si el GPS pierde señal, nadie ve datos falsos." |
+| 8 | En el panel, **Rutas** → la ruta → quitar la asignación; luego asignarla de nuevo | En menos de 10 s el ciudadano ve "Sin camión asignado" y después vuelve a ver el camión | "Los cambios del panel se ven al instante." |
+| 9 | En el celular del chofer, ver **Hoy** y **Mi horario**; activar el modo avión y reabrir la app | "Activo", el camión, las colonias en orden y el mapa; sin conexión aparece "Sin conexión: mostrando datos guardados" | "El chofer no depende de tener datos." |
+| 10 | `npm run simulate -- --allow-real-data --truck <número económico> --bad-key` | La terminal muestra respuestas 401 y no se guarda nada | "Solo los GPS registrados pueden reportar posiciones." |
 
 El intervalo mínimo del simulador es de 5 segundos porque el endpoint acepta 12 posiciones por
 minuto por dispositivo; para que la demo sea más rápida se sube la velocidad (`--speed 40`).
@@ -46,10 +65,11 @@ minuto por dispositivo; para que la demo sea más rápida se sube la velocidad (
 ## Plan B
 
 - **Falla el Wi-Fi del lugar**: comparte internet desde el celular (hotspot), conecta la
-  computadora y el celular a esa red, actualiza `EXPO_PUBLIC_API_URL` con la nueva IP de la
-  computadora y reinicia `npx expo start`. La app y el panel funcionan sin internet mientras estén
-  en la misma red; solo los mosaicos del mapa necesitan conexión.
-- **Expo Go no conecta**: usa `npx expo start --tunnel`.
+  computadora y el celular a esa red y reinicia `npx expo start`; la app toma sola la nueva IP.
+  La app y el panel funcionan sin internet mientras estén en la misma red; solo los mosaicos del
+  mapa (calles y satélite) necesitan conexión.
+- **Expo Go no conecta**: usa `npx expo start --tunnel` y, en ese caso, pon la IP de la
+  computadora en `EXPO_PUBLIC_API_URL` de `mobile/.env` (el túnel no lleva al backend).
 - **Nada funciona**: reproduce el video grabado de la demo (guárdalo en el escritorio con el nombre
   `demo-truck-on-route.mp4`; grábalo el día anterior siguiendo esta misma tabla).
 
@@ -58,7 +78,8 @@ minuto por dispositivo; para que la demo sea más rápida se sube la velocidad (
 Resultado de cada escenario de
 [quickstart.md](../specs/001-garbage-truck-tracking/quickstart.md) en local.
 
-**Corrida del 2026-11-24** (Windows 11, MySQL 8.4 local, Mailpit, `PUSH_DRIVER=socket`). Se
+**Corrida del 2026-11-24** (Windows 11, MySQL 8.4 local, Mailpit, `PUSH_DRIVER=socket`), con
+los datos de desarrollo que había entonces (después se vació la base para el uso real). Se
 ejecutó contra la API real con el simulador `npm run simulate`, sin celular. Cada paso del
 quickstart se hizo con la misma llamada que usan la app y el panel. Al terminar se borraron los
 datos de prueba (rutas, colonias, camiones y choferes "QA") y se corrió `npm run demo:reset`.
@@ -90,8 +111,3 @@ datos de prueba (rutas, colonias, camiones y choferes "QA") y se corrió `npm ru
   `getAllScheduledNotificationsAsync`.
 - [ ] 11: la app del chofer actualiza horario y recordatorios sin reiniciar.
 - [ ] 13: el celular con la sesión cerrada regresa al login.
-
-**Antes de presentar:** en la BD local, `chofer@demo.local` está asignado a "Ruta E2E" (camión
-E2E-01) desde una prueba anterior, y "Ruta Demo" (R-01) tiene asignado otro chofer. Para que el
-paso 8 del guion muestre la Ruta Demo, asigna en el panel R-01 y `chofer@demo.local` a la Ruta
-Demo.

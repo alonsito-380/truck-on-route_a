@@ -27,6 +27,9 @@ const defaults = {
   UPLOADS_DIR: './uploads-test',
   MAP_STYLE_URL: 'https://tiles.openfreemap.org/styles/liberty',
   MAP_STYLE_DARK_URL: 'https://tiles.openfreemap.org/styles/dark',
+  MAP_CENTER_LAT: '20.1767',
+  MAP_CENTER_LNG: '-98.0525',
+  MAP_ZOOM: '14',
   ADMIN_WEB_ORIGIN: 'http://localhost:5173',
   LOG_LEVEL: 'silent',
 };

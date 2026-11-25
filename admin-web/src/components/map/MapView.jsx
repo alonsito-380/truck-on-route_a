@@ -2,13 +2,20 @@ import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { useEffect, useRef, useState } from 'react';
+import { MdMap, MdSatellite } from 'react-icons/md';
 import { useColorScheme } from '../../hooks/useColorScheme';
 import { usePublicConfig } from '../../hooks/usePublicConfig';
+import { Button } from '../ui/Button';
+import {
+  LABEL_FONT,
+  addSatelliteLayer,
+  applySpanishLabels,
+  setSatelliteVisible,
+} from './mapStyles';
 
 maplibregl.setWorkerUrl(workerUrl);
 
 const EMPTY = { type: 'FeatureCollection', features: [] };
-const DEFAULT_CENTER = [-99.1332, 19.4326];
 
 /** Reads a design token (CSS variable) so map colors follow the theme without duplicating hex. */
 const token = (name) =>
@@ -85,7 +92,12 @@ function addLayers(map) {
     id: 'trucks-label',
     type: 'symbol',
     source: 'trucks',
-    layout: { 'text-field': ['get', 'label'], 'text-offset': [0, 1.6], 'text-size': 14 },
+    layout: {
+      'text-field': ['get', 'label'],
+      'text-font': LABEL_FONT,
+      'text-offset': [0, 1.6],
+      'text-size': 14,
+    },
     paint: {
       'text-color': token('on-surface'),
       'text-halo-color': token('surface'),
@@ -96,7 +108,9 @@ function addLayers(map) {
 
 /**
  * MapLibre map for the panel with zones, routes and trucks colored by status (with an
- * OpenStreetMap attribution). Editors receive the map instance through onMapReady.
+ * OpenStreetMap attribution). It opens on the municipality view from /config/public, cannot
+ * leave its maxBounds, and has a Calles/Satélite switch. Editors receive the map instance
+ * through onMapReady.
  */
 export function MapView({
   zones = [],
@@ -108,12 +122,16 @@ export function MapView({
   const container = useRef(null);
   const mapRef = useRef(null);
   const [styleLoaded, setStyleLoaded] = useState(false);
+  const [satellite, setSatellite] = useState(false);
+  const satelliteRef = useRef(false);
   const { data: config } = usePublicConfig();
   const scheme = useColorScheme();
   const styleUrl = scheme === 'dark' ? config?.mapStyleDarkUrl : config?.mapStyleUrl;
+  const view = config?.mapView;
+  const satelliteSource = config?.mapSatellite;
 
   useEffect(() => {
-    if (!styleUrl) return undefined;
+    if (!styleUrl || !view) return undefined;
     if (mapRef.current) {
       setStyleLoaded(false);
       mapRef.current.setStyle(styleUrl);
@@ -122,19 +140,27 @@ export function MapView({
     const map = new maplibregl.Map({
       container: container.current,
       style: styleUrl,
-      center: DEFAULT_CENTER,
-      zoom: 13,
+      center: [view.center.lng, view.center.lat],
+      zoom: view.zoom,
+      maxBounds: view.maxBounds,
       attributionControl: { compact: false, customAttribution: '© OpenStreetMap contributors' },
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     map.on('style.load', () => {
+      applySpanishLabels(map);
+      if (satelliteSource) addSatelliteLayer(map, satelliteSource, satelliteRef.current);
       addLayers(map);
       setStyleLoaded(true);
     });
     map.once('load', () => onMapReady?.(map));
     mapRef.current = map;
     return undefined;
-  }, [styleUrl, onMapReady]);
+  }, [styleUrl, view, satelliteSource, onMapReady]);
+
+  useEffect(() => {
+    satelliteRef.current = satellite;
+    if (styleLoaded) setSatelliteVisible(mapRef.current, satellite);
+  }, [styleLoaded, satellite]);
 
   useEffect(
     () => () => {
@@ -154,5 +180,20 @@ export function MapView({
     if (styleLoaded) mapRef.current.getSource('trucks').setData(trucksToGeoJson(trucks));
   }, [styleLoaded, trucks]);
 
-  return <div ref={container} className={className} role="region" aria-label="Mapa" />;
+  return (
+    <div className={`relative ${className}`}>
+      <div ref={container} className="absolute inset-0" role="region" aria-label="Mapa" />
+      {satelliteSource ? (
+        <Button
+          variant="secondary"
+          icon={satellite ? MdMap : MdSatellite}
+          aria-pressed={satellite}
+          onClick={() => setSatellite((value) => !value)}
+          className="absolute left-3 top-3 z-10 shadow-md"
+        >
+          {satellite ? 'Ver calles' : 'Ver satélite'}
+        </Button>
+      ) : null}
+    </div>
+  );
 }

@@ -49,8 +49,7 @@ export function TruckMap({ live, zone, home, config, offline }) {
   return (
     <View className="flex-1">
       <MapWebView
-        styleUrl={config?.mapStyleUrl}
-        styleDarkUrl={config?.mapStyleDarkUrl}
+        config={config}
         offline={offline}
         zones={zones}
         route={tracking ? live.route.path : null}

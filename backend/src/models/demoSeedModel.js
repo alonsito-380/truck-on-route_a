@@ -166,3 +166,15 @@ export async function resetTruckDay(conn, { truckId, serviceDate, since }) {
     conn,
   );
 }
+
+/**
+ * Accounts that are not demo accounts (any email outside DEMO_EMAIL_DOMAIN), ignoring deleted
+ * ones. The development scripts refuse to run when there are any (scripts/lib/devGuard.js).
+ */
+export async function countRealAccounts(demoDomain) {
+  const rows = await execute(
+    "SELECT COUNT(*) AS n FROM users WHERE status <> 'deleted' AND email NOT LIKE ?",
+    [`%@${demoDomain}`],
+  );
+  return Number(rows[0].n);
+}

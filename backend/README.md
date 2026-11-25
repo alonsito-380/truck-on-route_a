@@ -10,11 +10,15 @@ La instalación completa está en el [README de la raíz](../README.md) y en
 |---|---|
 | `npm run dev` | Servidor con recarga en `http://localhost:3000` |
 | `npm run db:migrate` | Aplica las migraciones de `db/migrations/` |
-| `npm run db:seed` | Datos de demostración (colonias, Ruta Demo, camión R-01 y cuentas `@demo.local`) |
-| `npm run demo:reset` | Deja la demo como recién sembrada para el día de hoy (posiciones, visitas y avisos) |
-| `npm run simulate -- [opciones]` | Simulador de GPS (ver abajo) |
+| `npm run create-admin` | Crea una cuenta de administrador; pide nombre, correo y contraseña (oculta) |
+| `npm run db:seed` | **Solo desarrollo.** Datos de demostración (colonias, Ruta Demo, camión R-01 y cuentas `@demo.local`) |
+| `npm run demo:reset` | **Solo desarrollo.** Borra el recorrido de hoy de R-01 (posiciones, visitas y avisos) |
+| `npm run simulate -- [opciones]` | **Solo desarrollo.** Simulador de GPS (ver abajo) |
 | `npm test` | Pruebas unitarias y de integración (necesita `recoleccion_test` y `.env.test`) |
 | `npm run lint` | ESLint sin advertencias |
+
+Los tres scripts de desarrollo se niegan a correr si la base tiene cuentas reales (fuera de
+`@demo.local`); `--allow-real-data` lo permite a propósito.
 
 ## Simulador de GPS
 

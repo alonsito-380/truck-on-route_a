@@ -34,17 +34,14 @@ cd backend
 cp .env.example .env        # llena DB_PASSWORD, JWT_ACCESS_SECRET y GPS_KEY_PEPPER (≥ 32 caracteres)
 npm install
 npm run db:migrate
-npm run db:seed             # cuentas admin@demo.local, chofer@demo.local, ciudadano@demo.local
+npm run create-admin        # pide tu nombre, correo y contraseña (no se muestra)
 npm run dev                 # http://localhost:3000
 
-# 3. Simulador de GPS (otra terminal)
-npm run simulate -- --truck R-01 --loop
-
-# 4. Panel web
+# 3. Panel web: entra con tu cuenta y da de alta colonias, rutas, camiones y choferes
 cd ../admin-web && cp .env.example .env && npm install && npm run dev   # http://localhost:5173
 
-# 5. App móvil
-cd ../mobile && cp .env.example .env   # EXPO_PUBLIC_API_URL=http://<IP-de-la-PC>:3000
+# 4. App móvil (toma sola la IP de la PC desde Metro; no hace falta editar mobile/.env)
+cd ../mobile && cp .env.example .env
 npm install && npx expo start           # escanea el QR con Expo Go
 ```
 
@@ -59,18 +56,21 @@ importantes del backend:
 | `JWT_ACCESS_SECRET`, `GPS_KEY_PEPPER` | Secretos de al menos 32 caracteres |
 | `PUSH_DRIVER=socket` | Avisos de llegada como notificaciones locales (funciona en Expo Go) |
 | `SMTP_HOST=127.0.0.1`, `SMTP_PORT=1025` | Mailpit |
-| `DEMO_USER_PASSWORD`, `DEMO_GPS_DEVICE_KEY` | Contraseña de las cuentas demo y llave del GPS del simulador |
+| `MAP_CENTER_LAT`, `MAP_CENTER_LNG`, `MAP_ZOOM` | Dónde abre el mapa en la app y el panel (Huauchinango: `20.1767`, `-98.0525`, `14`) |
+| `DEMO_USER_PASSWORD`, `DEMO_GPS_DEVICE_KEY` | Solo desarrollo: cuentas demo y llave del GPS del simulador |
 
 ## Comandos frecuentes
 
 | Dónde | Comando | Qué hace |
 |---|---|---|
-| `backend/` | `npm run demo:reset` | Deja la demostración lista para hoy |
-| `backend/` | `npm run simulate -- --speed 40` | Mueve el camión por su ruta ([opciones](backend/README.md#simulador-de-gps)) |
+| `backend/` | `npm run create-admin` | Crea otra cuenta de administrador |
 | `admin-web/` | `npm run build` | Compila el panel |
 | `mobile/` | `npx expo start --tunnel` | Si el celular no alcanza la PC por la red local |
 
 El guion para presentar al municipio, con plan B, está en [docs/guion-demo.md](docs/guion-demo.md).
+Los datos de demostración y el simulador de GPS (`db:seed`, `demo:reset`, `simulate`) son solo
+para desarrollo y se niegan a correr en una base con cuentas reales; ver
+[quickstart.md](specs/001-garbage-truck-tracking/quickstart.md#solo-desarrollo-datos-de-demostración-y-simulador).
 
 ## Calidad
 

@@ -1,6 +1,7 @@
+import { currentApiUrl } from './apiUrl';
 import { clearSession, getAccessToken, getRefreshToken, saveTokens } from './authStorage';
 
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
+export const API_URL = currentApiUrl();
 const BASE_URL = `${API_URL}/api/v1`;
 
 export class ApiError extends Error {

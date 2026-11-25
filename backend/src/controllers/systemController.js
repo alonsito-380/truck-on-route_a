@@ -2,6 +2,7 @@ import { env } from '../config/env.js';
 import { MIN_APP_VERSION, PRIVACY_NOTICE_VERSION } from '../config/constants.js';
 import { execute } from '../config/db.js';
 import { lastJobRun } from '../jobs/index.js';
+import { mapSatellite, mapView } from '../services/settings/mapView.js';
 import { getPrivacyNotice } from '../services/settings/privacyNotice.js';
 
 const HEALTH_TIMEOUT_MS = 2000;
@@ -44,6 +45,8 @@ export function publicConfig(_req, res) {
   return res.json({
     mapStyleUrl: env.MAP_STYLE_URL,
     mapStyleDarkUrl: env.MAP_STYLE_DARK_URL,
+    mapView: mapView(),
+    mapSatellite: mapSatellite(),
     privacyNoticeVersion: PRIVACY_NOTICE_VERSION,
     minAppVersion: MIN_APP_VERSION,
   });

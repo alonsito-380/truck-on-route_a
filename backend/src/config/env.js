@@ -46,6 +46,22 @@ const schema = z
     S3_SECRET_ACCESS_KEY: optional(z.string()),
     MAP_STYLE_URL: required(z.url()),
     MAP_STYLE_DARK_URL: required(z.url()),
+    MAP_CENTER_LAT: required(z.coerce.number().min(-90).max(90)),
+    MAP_CENTER_LNG: required(z.coerce.number().min(-180).max(180)),
+    MAP_ZOOM: required(z.coerce.number().min(0).max(22)),
+    MAP_MAX_BOUNDS_KM: required(z.coerce.number().positive().default(15)),
+    MAP_SATELLITE_TILES_URL: required(
+      z
+        .string()
+        .default(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        ),
+    ),
+    MAP_SATELLITE_ATTRIBUTION: required(
+      z
+        .string()
+        .default('Imágenes © Esri, Maxar, Earthstar Geographics y la comunidad de usuarios de GIS'),
+    ),
     ADMIN_WEB_ORIGIN: required(z.url()),
     DEMO_GPS_DEVICE_KEY: optional(z.string()),
     DEMO_USER_PASSWORD: optional(z.string()),

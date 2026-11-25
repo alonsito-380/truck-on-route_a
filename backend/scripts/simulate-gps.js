@@ -1,4 +1,5 @@
-// GPS simulator: drives a truck along its route by sending positions to the real endpoint.
+// Development only. GPS simulator: drives a truck along its route by sending positions to the
+// real endpoint. Refuses to run on a database with real accounts (scripts/lib/devGuard.js).
 // Usage: npm run simulate -- --truck R-01 [--speed 20] [--interval 5] [--loop] [--bad-key] ...
 import { randomBytes } from 'node:crypto';
 import { parseArgs } from 'node:util';
@@ -8,6 +9,7 @@ import * as assignmentModel from '../src/models/assignmentModel.js';
 import * as gpsDeviceModel from '../src/models/gpsDeviceModel.js';
 import * as routeModel from '../src/models/routeModel.js';
 import * as truckModel from '../src/models/truckModel.js';
+import { assertDevDatabase } from './lib/devGuard.js';
 import { createRoutePlayer } from './simulator/routePlayer.js';
 
 const MIN_INTERVAL_S = 5; // the endpoint accepts 12 requests per minute per device
@@ -27,6 +29,7 @@ const { values: args } = parseArgs({
     key: { type: 'string' },
     'bad-key': { type: 'boolean', default: false },
     'api-url': { type: 'string', default: `http://localhost:${env.PORT}` },
+    'allow-real-data': { type: 'boolean', default: false },
   },
 });
 
@@ -44,6 +47,7 @@ function coloniaAt(route, progressM) {
 }
 
 async function loadSimulation() {
+  await assertDevDatabase('npm run simulate', { allowRealData: args['allow-real-data'] });
   const truck = await truckModel.findByEconomicNumber(args.truck);
   if (!truck) throw new Error(`No existe el camión ${args.truck}.`);
   const device = await gpsDeviceModel.findByTruck(truck.id);

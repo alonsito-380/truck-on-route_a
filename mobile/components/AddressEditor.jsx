@@ -120,8 +120,7 @@ export function AddressEditor({ address, onSaved }) {
       />
       <View className="h-56 overflow-hidden rounded-card">
         <MapWebView
-          styleUrl={config.data?.mapStyleUrl}
-          styleDarkUrl={config.data?.mapStyleDarkUrl}
+          config={config.data}
           home={point}
           pinDrag
           bounds={bounds}

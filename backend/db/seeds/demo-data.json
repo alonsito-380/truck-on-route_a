@@ -1,6 +1,6 @@
 {
-  "_comment": "Demo data. Geometries are meters east (x) and north (y) of `center`. Change `center` to the municipality being presented and everything moves with it. The default is an example location.",
-  "center": { "lat": 19.4326, "lng": -99.1332 },
+  "_comment": "Development-only demo data (npm run db:seed). Geometries are meters east (x) and north (y) of `center`, which matches MAP_CENTER_LAT and MAP_CENTER_LNG (Huauchinango, Puebla) so the demo stays inside the map bounds.",
+  "center": { "lat": 20.1767, "lng": -98.0525 },
   "colonias": [
     {
       "key": "centro",

@@ -27,7 +27,7 @@ como notificaciones locales sin Firebase ni Expo Push. Para probar push remota r
 (opcional): cuenta de Expo y proyecto de Firebase en plan Spark, ambos gratuitos sin tarjeta, y
 `PUSH_DRIVER=expo`.
 
-## Configuración
+## Configuración (uso real en local)
 
 ```bash
 # MySQL local en 3306: crea las BD recoleccion y recoleccion_test y el usuario app_user
@@ -36,30 +36,66 @@ mailpit                         # SMTP en 1025, UI en http://localhost:8025
 
 cd backend
 cp .env.example .env            # DB_*, JWT_ACCESS_SECRET, GPS_KEY_PEPPER, SMTP_* (Mailpit),
-                                # APP_TIMEZONE, STORAGE_DRIVER=disk, UPLOADS_DIR, MAP_STYLE_URL,
-                                # PUSH_DRIVER=socket
+                                # APP_TIMEZONE, STORAGE_DRIVER=disk, UPLOADS_DIR, PUSH_DRIVER=socket,
+                                # mapa: MAP_STYLE_URL, MAP_CENTER_LAT, MAP_CENTER_LNG, MAP_ZOOM
 npm install
 npm run db:migrate              # aplica /backend/db/migrations/*.sql
-npm run db:seed                 # admin demo, 1 chofer, 2 colonias, 1 ruta con recorrido y horario
+npm run create-admin            # pide nombre, correo y contraseña (oculta) de tu administrador
 npm run dev                     # API + Socket.IO en http://localhost:3000
 
 cd ../admin-web
-cp .env.example .env            # VITE_API_URL (la URL del mapa llega de /config/public)
+cp .env.example .env            # VITE_API_URL (el mapa y su centro llegan de /config/public)
 npm install && npm run dev      # http://localhost:5173
 
 cd ../mobile
-cp .env.example .env            # EXPO_PUBLIC_API_URL=http://<IP-LAN-de-la-PC>:3000
+cp .env.example .env            # no hace falta poner la IP: la app usa la de Metro
 npm install && npx expo start   # escanear el QR con Expo Go
-
-cd ../backend                   # en otra terminal: camión recorriendo la ruta demo
-npm run simulate -- --truck R-01 --speed 25 --interval 5 --loop
 ```
 
-## Escenarios de validación
+Después, en el panel: colonias, rutas, camiones (con su GPS) y choferes, en ese orden
+([docs/guion-demo.md](../../docs/guion-demo.md) explica cada paso).
+
+**Mapa.** El centro, el zoom y el área permitida salen de `backend/.env` y llegan a la app y al
+panel por `GET /config/public` (`mapView`):
+
+| Variable | Valor (Huauchinango, Puebla) | Uso |
+|---|---|---|
+| `MAP_CENTER_LAT`, `MAP_CENTER_LNG` | `20.1767`, `-98.0525` | Centro al abrir el mapa |
+| `MAP_ZOOM` | `14` | Zoom inicial |
+| `MAP_MAX_BOUNDS_KM` | `15` (opcional) | El mapa no sale de un cuadro de ±15 km alrededor del centro |
+| `MAP_SATELLITE_TILES_URL`, `MAP_SATELLITE_ATTRIBUTION` | vacías = Esri World Imagery | Capa del botón "Satélite" |
+
+**IP del backend en el celular.** En desarrollo la app toma la IP de la computadora que corre
+Metro (`Constants.expoConfig.hostUri`) y usa el puerto 3000, así que sigue funcionando al cambiar
+de red. Si defines `EXPO_PUBLIC_API_URL` en `mobile/.env`, esa tiene prioridad; es obligatoria
+con `npx expo start --tunnel`.
+
+## Solo desarrollo: datos de demostración y simulador
+
+Estos scripts **no** son parte del uso normal. Cargan cuentas `@demo.local`, borran tablas o
+escriben posiciones GPS falsas, así que se niegan a correr si la base tiene cuentas reales (fuera
+de `@demo.local`). Úsalos con una base de desarrollo vacía, por ejemplo una copia con otro
+`DB_NAME`. Solo si de verdad quieres escribir datos de prueba en una base con cuentas reales,
+agrega `--allow-real-data`.
+
+```bash
+cd backend
+npm run db:seed                 # admin, chofer y ciudadano @demo.local, 3 colonias, Ruta Demo, camión R-01
+npm run db:seed -- --reset      # VACÍA TODAS LAS TABLAS y vuelve a sembrar
+npm run demo:reset              # borra el recorrido de hoy de R-01 para repetir un ensayo
+npm run simulate -- --truck R-01 --speed 25 --interval 5 --loop   # camión recorriendo su ruta
+```
+
+Opciones del simulador: [backend/README.md](../../backend/README.md#simulador-de-gps).
+
+## Escenarios de validación (desarrollo)
+
+Se corren en una base de desarrollo con el seed y el simulador (sección anterior).
+
 
 | # | Historia | Pasos | Resultado esperado |
 |---|---|---|---|
-| 1 | US2 | En el panel (admin del seed): crear camión con `deviceUid` → copiar `deviceKey`; crear chofer, colonia (dibujar zona), ruta (dibujar recorrido, ordenar colonias, días/horario); asignar camión y chofer | Chofer pasa a "Activo"; el camión aparece en Monitoreo; cada acción aparece en Auditoría |
+| 1 | US2 | En el panel (con el admin de `npm run create-admin`, o el del seed en desarrollo): crear camión con `deviceUid` → copiar `deviceKey`; crear chofer, colonia (dibujar zona), ruta (dibujar recorrido, ordenar colonias, días/horario); asignar camión y chofer | Chofer pasa a "Activo"; el camión aparece en Monitoreo; cada acción aparece en Auditoría |
 | 2 | US3 | `npm run simulate -- --truck <economicNumber> --key <deviceKey> --interval 10` (con el camión y la llave del escenario 1) | `202` por envío; `trucks.last_*` se actualiza |
 | 3 | US3 | Repetir con `--bad-key`, y enviar un `POST /api/v1/gps/positions` (por ejemplo con `curl`) con un `X-Device-Id` que no existe | `401 DEVICE_UNAUTHORIZED`; nada guardado |
 | 4 | US1 | En la app, registrarse como ciudadano y luego, en Mi cuenta → Mi perfil, fijar el domicilio en una colonia de la ruta (o usar `ciudadano@demo.local`, que ya lo tiene); abrir el Mapa con el simulador corriendo | El camión se mueve sin recargar (< 5 s por posición); "Aproximadamente X minutos" para colonia y domicilio |

@@ -18,7 +18,8 @@
     "db:seed": "node scripts/seed.js",
     "simulate": "node scripts/simulate-gps.js",
     "demo:reset": "node scripts/demo-reset.js",
-    "admin:create": "node scripts/create-admin.js"
+    "admin:create": "node scripts/create-admin.js",
+    "create-admin": "node scripts/create-admin.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1157.0",
