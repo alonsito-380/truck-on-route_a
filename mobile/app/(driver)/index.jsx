@@ -137,7 +137,7 @@ export default function DriverTodayScreen() {
                 key={colonia.id}
                 className="min-h-touch flex-row items-center gap-3 border-b border-outline py-2"
               >
-                <View className="h-9 w-9 items-center justify-center rounded-full bg-primary-container">
+                <View className="min-h-9 min-w-9 items-center justify-center rounded-full bg-primary-container px-1">
                   <Text className="font-sans-bold text-caption text-on-primary-container">
                     {colonia.position}
                   </Text>

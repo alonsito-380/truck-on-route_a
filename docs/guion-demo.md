@@ -55,10 +55,43 @@ minuto por dispositivo; para que la demo sea más rápida se sube la velocidad (
 
 ## Resultados de la validación (quickstart.md)
 
-Anota aquí el resultado de cada escenario de
-[quickstart.md](../specs/001-garbage-truck-tracking/quickstart.md) al probarlo en local con Expo
-Go (fecha, celular usado y observaciones).
+Resultado de cada escenario de
+[quickstart.md](../specs/001-garbage-truck-tracking/quickstart.md) en local.
 
-| Escenario | Resultado | Observaciones |
-|---|---|---|
-| 1–14 | Pendiente | Requiere probarlo con un celular físico y Expo Go |
+**Corrida del 2026-11-24** (Windows 11, MySQL 8.4 local, Mailpit, `PUSH_DRIVER=socket`). Se
+ejecutó contra la API real con el simulador `npm run simulate`, sin celular. Cada paso del
+quickstart se hizo con la misma llamada que usan la app y el panel. Al terminar se borraron los
+datos de prueba (rutas, colonias, camiones y choferes "QA") y se corrió `npm run demo:reset`.
+
+| # | Historia | API | Observaciones |
+|---|---|---|---|
+| 1 | US2 | ✅ | Camión (con `deviceKey`), chofer, colonia, ruta con horario y asignación. El chofer queda "Activo", el camión aparece en Monitoreo y Auditoría registra `truck.create`, `user.create`, `colonia.create`, `route.create` y `assignment.assign` |
+| 2 | US3 | ✅ | 17 respuestas `202` con la llave del camión nuevo; `trucks.last_*` se actualiza |
+| 3 | US3 | ✅ | `--bad-key` → `401`; `X-Device-Id` inexistente → `401 DEVICE_UNAUTHORIZED` |
+| 4 | US1 | ✅ | ETA "≈ 4 min" para la colonia y "≈ 7 min" para el domicilio; nueva posición cada 4–5 s |
+| 5 | US1 | ✅ | `no_signal` en la vista del ciudadano y en Monitoreo a los 5.7 min sin posiciones (límite: 6), con la última ubicación y `etaMayBeInaccurate` |
+| 6 | US1/US2 | ✅ | Al quitar la asignación, la vista cambia a `no_truck`; al reasignar, vuelve a `tracking`. Las dos cosas en menos de 1 s |
+| 7 | US1 | ✅ | Al terminar la ruta: `passed` con la hora de paso |
+| 8 | US6 | ✅ | `notification_logs`: un `eta_10min` y un `entered_colonia`; la segunda corrida del mismo día no agrega avisos |
+| 9 | US4 | ✅ | Llega el código a Mailpit, la contraseña cambia y la sesión anterior recibe `401` |
+| 10 | US5 | ✅ | `/driver/me/today`, horario de 7 días y paquete sin conexión con rutas y `bbox` |
+| 11 | US5 | ✅ | Al cambiar los turnos en el panel, el horario del chofer pasa a lunes–miércoles |
+| 12 | US7 | ✅ | Búsqueda de "San Miguel" y su semana a las 07:15; un cambio de horario del admin se ve en la siguiente consulta |
+| 13 | US8 | ✅ | Tema oscuro guardado, foto subida, la sesión remota recibe `401`; tras eliminar la cuenta el login falla y el correo se puede registrar de nuevo |
+| 14 | US9 | ✅ | Al desactivar al ciudadano, su sesión recibe `401` y el login se rechaza |
+
+**Falta comprobarlo en el celular con Expo Go** (lo que la API no puede mostrar):
+
+- [ ] 4: el camión se mueve en el mapa sin recargar.
+- [ ] 5: la insignia "Sin señal · hace X min" y el aviso de inexactitud, en la app y el panel.
+- [ ] 6: la app cambia sola en menos de 10 s, sin reiniciar (evento de socket).
+- [ ] 8: las 2 notificaciones locales aparecen en el celular.
+- [ ] 10: con modo avión siguen visibles la ruta, el mapa y el horario; recordatorios en
+  `getAllScheduledNotificationsAsync`.
+- [ ] 11: la app del chofer actualiza horario y recordatorios sin reiniciar.
+- [ ] 13: el celular con la sesión cerrada regresa al login.
+
+**Antes de presentar:** en la BD local, `chofer@demo.local` está asignado a "Ruta E2E" (camión
+E2E-01) desde una prueba anterior, y "Ruta Demo" (R-01) tiene asignado otro chofer. Para que el
+paso 8 del guion muestre la Ruta Demo, asigna en el panel R-01 y `chofer@demo.local` a la Ruta
+Demo.

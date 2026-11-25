@@ -457,9 +457,13 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
   - recorrido completo con TalkBack (Android) y VoiceOver (iPhone);
   - "reducir movimiento";
   - que no quede ningún color hex fuera de `tokens.js` y `theme.css` (`grep -rn "#[0-9A-Fa-f]\{6\}"` en `mobile/app`, `mobile/components` y `admin-web/src/pages`).
+
+  **Avance (2026-11-24)**: la revisión del código está completa: colores, contraste, táctiles, etiquetas, "reducir movimiento" y texto cortado, con 3 correcciones. Ver [docs/revision-accesibilidad.md](../../docs/revision-accesibilidad.md). Falta la parte en el celular: TalkBack, VoiceOver y letra al 200 %, con la lista de esa misma sección.
 - [X] T153 Correr `npm run lint` y `npm test -- --coverage` en las tres carpetas; corregir hasta quedar sin advertencias, con ≥ 70% en `backend/src/services` y sin archivos de más de 300 líneas
 - [X] T154 [P] Crear `.github/workflows/ci.yml` (jobs `backend` con MySQL 8.4 como servicio, `mobile` y `admin-web`: `npm ci`, `lint`, `test`). Es gratuito y cumple la constitución §6
 - [ ] T155 Ejecutar de punta a punta los escenarios 1–14 de `specs/001-garbage-truck-tracking/quickstart.md` en local con Expo Go y anotar los resultados en `docs/guion-demo.md`
+
+  **Avance (2026-11-24)**: los 14 escenarios pasan contra la API real con el simulador, y los resultados están en `docs/guion-demo.md`. Falta confirmar en Expo Go lo que solo se ve en pantalla: los 7 puntos de la lista de esa sección.
 
 ---
 

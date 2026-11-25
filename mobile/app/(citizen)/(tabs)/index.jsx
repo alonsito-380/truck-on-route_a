@@ -58,10 +58,7 @@ export default function MapScreen() {
               className="min-h-touch max-w-[60%] flex-row items-center gap-1 rounded-full bg-primary-container px-3"
             >
               <Icon name="place" size={20} className="text-on-primary-container" />
-              <Text
-                numberOfLines={1}
-                className="font-sans-bold text-caption text-on-primary-container"
-              >
+              <Text className="shrink font-sans-bold text-caption text-on-primary-container">
                 {colonia.name}
               </Text>
             </Pressable>

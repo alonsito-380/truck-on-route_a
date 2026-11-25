@@ -22,7 +22,7 @@ export function Button({
       type={type}
       disabled={inactive}
       aria-busy={loading || undefined}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 font-bold transition ${
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 font-bold transition motion-reduce:transition-none ${
         VARIANTS[variant]
       } ${inactive ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} ${className}`}
       {...props}
