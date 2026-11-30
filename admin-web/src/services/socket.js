@@ -1,9 +1,10 @@
 import { io } from 'socket.io-client';
 import { refreshSession } from './api';
+import { SOCKET_URL } from './apiConfig';
 
-/** Same origin as the panel; the access_token cookie authenticates the handshake. */
+/** The panel's origin or VITE_API_URL's; the access_token cookie authenticates the handshake. */
 export function createSocket() {
-  const socket = io('/', { path: '/socket.io', withCredentials: true, autoConnect: false });
+  const socket = io(SOCKET_URL, { path: '/socket.io', withCredentials: true, autoConnect: false });
   socket.on('connect_error', async (error) => {
     if (error?.message !== 'UNAUTHENTICATED') return;
     try {

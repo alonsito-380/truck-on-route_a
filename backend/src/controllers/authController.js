@@ -1,3 +1,4 @@
+import { env } from '../config/env.js';
 import * as addressModel from '../models/addressModel.js';
 import * as sessionModel from '../models/sessionModel.js';
 import * as userModel from '../models/userModel.js';
@@ -14,10 +15,11 @@ const REFRESH_COOKIE_MS = 400 * 24 * 60 * 60 * 1000;
 const REFRESH_COOKIE_PATH = '/api/v1/auth';
 
 // `secure` is always on: browsers accept it on http://localhost and the panel uses Vite's proxy.
+// SameSite is 'strict' unless COOKIE_SAMESITE says otherwise (panel and API on different sites).
 const cookieOptions = (maxAge, path = '/') => ({
   httpOnly: true,
   secure: true,
-  sameSite: 'strict',
+  sameSite: env.COOKIE_SAMESITE,
   maxAge,
   path,
 });

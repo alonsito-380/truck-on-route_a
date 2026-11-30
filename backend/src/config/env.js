@@ -7,6 +7,35 @@ const backendRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const envFile = process.env.NODE_ENV === 'test' ? '.env.test' : '.env';
 dotenv.config({ path: path.join(backendRoot, envFile), quiet: true });
 
+/**
+ * MySQL connection in this order: Railway's MYSQLHOST/MYSQLPORT/MYSQLUSER/MYSQLPASSWORD/
+ * MYSQLDATABASE, then MYSQL_URL (mysql://user:pass@host:port/db), then the DB_* variables
+ * (local .env). Returns only the DB_* values that a Railway variable provides.
+ */
+export function railwayDbEnv(source) {
+  if (source.MYSQLHOST) {
+    const fromVars = {
+      DB_HOST: source.MYSQLHOST,
+      DB_PORT: source.MYSQLPORT,
+      DB_USER: source.MYSQLUSER,
+      DB_PASSWORD: source.MYSQLPASSWORD,
+      DB_NAME: source.MYSQLDATABASE,
+    };
+    return Object.fromEntries(Object.entries(fromVars).filter(([, v]) => v));
+  }
+  if (source.MYSQL_URL) {
+    const url = new URL(source.MYSQL_URL);
+    return {
+      DB_HOST: url.hostname,
+      DB_PORT: url.port || '3306',
+      DB_USER: decodeURIComponent(url.username),
+      DB_PASSWORD: decodeURIComponent(url.password),
+      DB_NAME: decodeURIComponent(url.pathname.replace(/^\//, '')),
+    };
+  }
+  return {};
+}
+
 // Empty strings in .env files are treated as "not set".
 const optional = (schema) => z.preprocess((v) => (v === '' ? undefined : v), schema.optional());
 const required = (schema) => z.preprocess((v) => (v === '' ? undefined : v), schema);
@@ -62,12 +91,30 @@ const schema = z
         .string()
         .default('Imágenes © Esri, Maxar, Earthstar Geographics y la comunidad de usuarios de GIS'),
     ),
-    ADMIN_WEB_ORIGIN: required(z.url()),
+    ADMIN_WEB_ORIGIN: optional(z.url()),
+    // Extra origins allowed by CORS and Socket.IO, separated by commas (e.g. the Railway panel).
+    CORS_ORIGINS: z.preprocess(
+      (v) =>
+        String(v ?? '')
+          .split(',')
+          .map((origin) => origin.trim().replace(/\/+$/, ''))
+          .filter(Boolean),
+      z.array(z.url()),
+    ),
+    // 'strict' locally and behind one domain; 'none' when the panel and API are on different sites.
+    COOKIE_SAMESITE: required(z.enum(['strict', 'lax', 'none']).default('strict')),
     DEMO_GPS_DEVICE_KEY: optional(z.string()),
     DEMO_USER_PASSWORD: optional(z.string()),
     LOG_LEVEL: required(z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])),
   })
   .superRefine((value, ctx) => {
+    if (!value.ADMIN_WEB_ORIGIN && value.CORS_ORIGINS.length === 0) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['CORS_ORIGINS'],
+        message: 'Define CORS_ORIGINS o ADMIN_WEB_ORIGIN (origen del panel)',
+      });
+    }
     if (value.STORAGE_DRIVER !== 's3') return;
     const s3Vars = [
       'S3_ENDPOINT',
@@ -86,7 +133,7 @@ const schema = z
     }
   });
 
-const parsed = schema.safeParse(process.env);
+const parsed = schema.safeParse({ ...process.env, ...railwayDbEnv(process.env) });
 
 if (!parsed.success) {
   const problems = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`);

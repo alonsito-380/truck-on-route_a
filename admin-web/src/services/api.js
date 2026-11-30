@@ -1,5 +1,6 @@
+import { API_BASE_URL as BASE_URL } from './apiConfig';
+
 // The panel authenticates with httpOnly cookies; JavaScript never sees the tokens.
-const BASE_URL = import.meta.env.VITE_API_URL ?? '/api/v1';
 
 export class ApiError extends Error {
   constructor(status, code, message, fields) {
