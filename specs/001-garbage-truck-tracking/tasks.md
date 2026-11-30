@@ -459,11 +459,36 @@ en orden de dependencia técnica: US3 (GPS + simulador) → US1 (mapa del ciudad
   - que no quede ningún color hex fuera de `tokens.js` y `theme.css` (`grep -rn "#[0-9A-Fa-f]\{6\}"` en `mobile/app`, `mobile/components` y `admin-web/src/pages`).
 
   **Avance (2026-11-24)**: la revisión del código está completa: colores, contraste, táctiles, etiquetas, "reducir movimiento" y texto cortado, con 3 correcciones. Ver [docs/revision-accesibilidad.md](../../docs/revision-accesibilidad.md). Falta la parte en el celular: TalkBack, VoiceOver y letra al 200 %, con la lista de esa misma sección.
+
+  **Avance (2026-11-30, cierre)**: se repitió la revisión del código con las pantallas nuevas y
+  rediseñadas (Inicio del panel, `/privacidad`, login, menú lateral, inicio del ciudadano con mapa
+  a pantalla completa, aviso de privacidad, respaldo GPS del chofer): ningún color hex fuera de
+  los tokens (se agregaron `brand`, `brand-deep` y `on-brand`), contraste con pares de tokens ya
+  verificados, etiquetas en los botones de solo ícono (menú, tema, Mapa/Satélite), animaciones
+  con "reducir movimiento" (marcador del camión, tarjeta de llegada). Ver
+  [docs/revision-accesibilidad.md](../../docs/revision-accesibilidad.md) §3. **Todo lo
+  automatizable está hecho; queda solo la lista manual en el celular.**
 - [X] T153 Correr `npm run lint` y `npm test -- --coverage` en las tres carpetas; corregir hasta quedar sin advertencias, con ≥ 70% en `backend/src/services` y sin archivos de más de 300 líneas
 - [X] T154 [P] Crear `.github/workflows/ci.yml` (jobs `backend` con MySQL 8.4 como servicio, `mobile` y `admin-web`: `npm ci`, `lint`, `test`). Es gratuito y cumple la constitución §6
 - [ ] T155 Ejecutar de punta a punta los escenarios 1–14 de `specs/001-garbage-truck-tracking/quickstart.md` en local con Expo Go y anotar los resultados en `docs/guion-demo.md`
 
   **Avance (2026-11-24)**: los 14 escenarios pasan contra la API real con el simulador, y los resultados están en `docs/guion-demo.md`. Falta confirmar en Expo Go lo que solo se ve en pantalla: los 7 puntos de la lista de esa sección.
+
+  **Avance (2026-11-30, cierre)**: se agregaron los escenarios 15–20 (Google Maps, OsmAnd/Traccar,
+  respaldo del celular, aviso de privacidad, descarga de datos, tablero) y todos pasan en las
+  pruebas automáticas; resultados en `docs/guion-demo.md`. **Todo lo automatizable está hecho;
+  queda la confirmación en el celular listada en esa sección.**
+
+## Phase 12b: Cierre (Fase 5 PMI, 2026-11-30)
+
+- [X] T167 Google Maps en el panel (Maps JavaScript API + terra-draw Google adapter) y en la app (Maps JavaScript API en el WebView), con `MAP_PROVIDER`, `GOOGLE_MAPS_API_KEY`, `GOOGLE_MAPS_MAP_ID` y respaldo automático a MapLibre; `docs/google-maps.md`
+- [X] T168 Ingesta GPS para producción: sin duplicados, reloj del dispositivo, límite por dispositivo + IP, protocolo OsmAnd/Traccar con llave, `truck:position` al chofer; `docs/conectar-gps.md`
+- [X] T169 Respaldo con el GPS del celular del chofer (`POST /driver/me/positions`, migración 005 `truck_positions.source`)
+- [X] T170 Revisión OWASP Top 10 y `npm audit fix` en las tres carpetas; `docs/seguridad.md`
+- [X] T171 Aviso de privacidad integral y simplificado (LFPDPPP 2025) con responsable desde variables de entorno; aceptación por versión (`PUT /me/privacy`); "Descargar mis datos" (`GET /me/export`); página pública `/privacidad`; `docs/aviso-de-privacidad.md`
+- [X] T172 Rediseño: panel (menú agrupado y responsivo, tema claro/oscuro, Inicio con indicadores, búsqueda y filtros) y app (mapa a pantalla completa con tarjeta inferior animada, login), nueva identidad (logo, ícono, splash, favicon)
+- [X] T173 Railway: conexión MySQL por variables de Railway, `PORT`, migraciones al arrancar, `/healthz`, `CORS_ORIGINS`, `railway.json` de backend y panel; `docs/railway.md` (sin desplegar, por indicación del responsable)
+- [X] T174 Documentos de cierre: `docs/cierre.md` y `docs/cierre-decisiones.md`; actualizar README, quickstart, guion de demo y RUNBOOK
 
 ---
 

@@ -53,7 +53,7 @@ export default function LoginPage() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-[#0b6e35] via-[#0a5c2d] to-[#073d1f] p-12 text-white lg:flex lg:flex-col lg:justify-between">
+      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-brand to-brand-deep p-12 text-on-brand lg:flex lg:flex-col lg:justify-between">
         <div className="flex items-center gap-3">
           <img src={logoMark} alt="" className="size-12" />
           <span className="text-xl font-bold">Truck On Route</span>
@@ -62,17 +62,17 @@ export default function LoginPage() {
           <h2 className="text-4xl font-bold leading-tight">
             El camión de la basura, en tiempo real.
           </h2>
-          <p className="text-lg text-white/85">
+          <p className="text-lg text-on-brand/90">
             Monitorea la flota, organiza rutas y horarios y mantén informada a la ciudadanía de
             Huauchinango.
           </p>
-          <ul className="mt-2 flex flex-col gap-2 text-white/90">
+          <ul className="mt-2 flex flex-col gap-2 text-on-brand/90">
             <li>✓ Ubicación GPS en vivo de cada camión</li>
             <li>✓ Rutas y colonias dibujadas sobre el mapa</li>
             <li>✓ Avisos de llegada para la ciudadanía</li>
           </ul>
         </div>
-        <p className="text-sm text-white/70">Servicio de Limpia · Huauchinango, Puebla</p>
+        <p className="text-sm text-on-brand/85">Servicio de Limpia · Huauchinango, Puebla</p>
         <svg
           aria-hidden
           viewBox="0 0 400 400"
@@ -81,12 +81,12 @@ export default function LoginPage() {
           <path
             d="M20 360c80-20 90-90 170-90s110-50 150-120"
             fill="none"
-            stroke="#fff"
+            stroke="currentColor"
             strokeWidth="14"
             strokeLinecap="round"
             strokeDasharray="2 30"
           />
-          <circle cx="340" cy="120" r="34" fill="#fff" />
+          <circle cx="340" cy="120" r="34" fill="currentColor" />
         </svg>
       </aside>
       <main className="flex items-center justify-center p-4 sm:p-8">

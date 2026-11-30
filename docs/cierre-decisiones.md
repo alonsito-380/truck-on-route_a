@@ -77,3 +77,42 @@ Cada una indica la opción elegida y por qué es la más segura o razonable.
     para pruebas).
 18. **Respaldo automático a MapLibre** si no hay llave, si Google la rechaza
     (`gm_authFailure`) o si el celular está sin conexión.
+
+## Diseño
+
+19. **Tema del panel**: además de seguir al sistema, ahora se puede elegir Claro/Oscuro/Sistema;
+    se guarda en el navegador (`localStorage`), no en el servidor, para no agregar migraciones.
+20. **Inicio del panel = Monitoreo**: el antiguo Monitoreo se convirtió en el Inicio con tarjetas
+    de indicadores (nuevo `GET /admin/dashboard`), para no duplicar el mapa en dos páginas.
+21. **Tokens de marca fijos** (`brand`, `brand-deep`, `on-brand`) para el panel de marca del login
+    y el contorno blanco de las rutas, que no deben cambiar con el tema y cumplen la regla de
+    "ningún color fuera de los tokens".
+22. **Imágenes de la app** generadas con `mobile/scripts/build-brand-images.js` usando `sharp`
+    del backend (sin dependencias nuevas en la app). En Expo Go no se ven ícono ni splash propios.
+
+## Privacidad
+
+23. **Responsable desde variables de entorno** (`PRIVACY_*`); mientras estén vacías el aviso
+    muestra «pendiente de configurar» en lugar de inventar un responsable.
+24. **Versión del aviso subida a `2026-11`**: el contenido cambió por la nueva ley, así que la app
+    pide aceptarlo de nuevo a todos (ciudadanos y choferes; los choferes creados por el
+    administrador nunca lo habían aceptado). La alternativa a aceptar es cerrar sesión.
+25. **`/privacidad` lo sirve el panel** con el texto vigente de la API; se eliminó la página
+    estática de `deploy/privacidad` (texto viejo) y su bloque en el Caddyfile.
+26. **Remisión a Google**: el aviso explica que el mapa se carga directamente de Google desde el
+    dispositivo (IP y zona del mapa) y que no se le comparten nombre, correo, teléfono ni
+    domicilio; no se trató como transferencia que requiera consentimiento.
+
+## Datos locales y despliegue
+
+27. **Respaldo antes de migrar la base local**: `mysqldump` de `recoleccion` en
+    `~/recoleccion-backups/` (fuera del repositorio) y luego `npm run db:migrate` (migración 005,
+    solo agrega una columna). No se borró ningún dato. `recoleccion_test` solo la tocan las pruebas.
+28. **`PORT=8080` explícito en Railway** (backend y panel) y dominios apuntando a 8080, para que
+    el puerto del dominio y el del proceso siempre coincidan.
+29. **`SMTP_HOST=smtp.invalid` en el ejemplo de la CLI**: Railway Free/Trial bloquea el SMTP; la
+    variable es obligatoria y así queda claro que el correo no está configurado.
+30. **No se verificó el panel en un navegador real** (la extensión de Chrome no estaba conectada):
+    se comprobó que Vite compila todos los módulos nuevos, que el backend responde
+    (`/healthz`, `/config/public`, `/privacyNotice`) y las pruebas automáticas. La revisión
+    visual queda en la lista del responsable.

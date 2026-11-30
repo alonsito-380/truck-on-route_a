@@ -60,3 +60,23 @@ Anota aquí lo que encuentres:
 | Pantalla | Celular | Problema | Estado |
 |---|---|---|---|
 | | | | |
+
+## 3. Revisión del código del cierre (2026-11-30)
+
+Pantallas nuevas o rediseñadas: panel (Inicio, menú lateral y cajón móvil, `/privacidad`,
+login, búsqueda de camiones) y app (inicio con mapa a pantalla completa, tarjeta de llegada,
+aviso de privacidad con pestañas, aceptación obligatoria, Privacidad en Mi cuenta, respaldo GPS
+del chofer).
+
+| Punto | Resultado |
+|---|---|
+| Colores hex fuera de los tokens | ✅ Ninguno. Para el panel de marca del login y el contorno blanco de la ruta se agregaron tokens fijos (`brand`, `brand-deep`, `on-brand`) en `theme.css` |
+| Contraste | ✅ Solo se usan pares ya medidos (`primary`/`on-primary`, `surface-variant`/`on-surface-variant`, `warning-container`/`warning`); texto blanco al 85–90 % sobre `brand` ≥ 5:1 |
+| Botones de solo ícono | ✅ "Abrir menú", "Cerrar menú", "Tema claro/oscuro/del sistema" con `aria-label`; el selector Mapa/Satélite tiene texto y `aria-pressed` |
+| Táctiles | ✅ Panel ≥ 36 px (filtros) y 44 px (botones); app ≥ 48 dp (Privacidad, tarjeta del chofer) |
+| Reducir movimiento | ✅ Marcador del camión en Google Maps (panel y app) sin animación ni pulso; tarjeta de llegada con `FadeInDown` de Reanimated, que respeta la preferencia del sistema |
+| Lector de pantalla | ✅ Mapa con `role="region"` y nombre; marcadores con título "Camión …"; la tarjeta de respaldo del chofer usa `accessibilityLiveRegion="polite"`; el cajón del menú es `role="dialog"` y cierra con Esc |
+| Responsive (panel) | ✅ Se quitó el ancho mínimo de 1280 px; el menú pasa a cajón bajo 1024 px y el Inicio apila mapa y lista |
+
+Pendiente a mano (sección 2): recorrido en el celular con TalkBack/VoiceOver y letra al 200 %,
+incluidas las pantallas nuevas.

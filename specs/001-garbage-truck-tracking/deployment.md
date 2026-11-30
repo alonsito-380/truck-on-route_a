@@ -148,7 +148,7 @@ GPS reintentan o envían lotes (`positions[]`).
 - **Push**: subir la cuenta de servicio FCM v1 y la llave APNs con `eas credentials`. Activar
   *enhanced push security* en Expo y poner `EXPO_ACCESS_TOKEN` en el backend.
 - **Fichas de tienda**: declarar el uso de ubicación solo en primer plano y la URL del aviso de
-  privacidad (página estática servida por Caddy en `panel.example.mx/privacidad`).
+  privacidad (página pública del panel en `/privacidad`, con el texto vigente de `GET /privacyNotice`).
 - **Actualizaciones OTA (EAS Update)**: opcionales. Ojo: el plan gratuito de Expo limita los
   usuarios activos mensuales que reciben actualizaciones, y no alcanza para la escala supuesta.
   Sin plan de pago, cada cambio se publica con un build nuevo en las tiendas.

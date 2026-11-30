@@ -11,6 +11,9 @@ Tres servicios en un mismo proyecto de Railway, todos desde este repositorio de 
 El uso en local no cambia: sin las variables de Railway el backend sigue leyendo `DB_*` de
 `backend/.env`, el panel usa el proxy de Vite y la app móvil detecta sola la IP de tu computadora.
 
+> **Estado (2026-11-30):** todo quedó listo para desplegar, pero **no se ha creado nada en
+> Railway todavía**. Puedes hacerlo desde la web (secciones 1–3) o con la CLI (sección 7).
+
 > **No pongas secretos en archivos.** Todos los valores se escriben solo en la pestaña
 > **Variables** de cada servicio en Railway.
 
@@ -33,8 +36,8 @@ No hace falta crear tablas: el backend aplica las migraciones cada vez que arran
 - **Source → Root Directory:** `/backend`
 - **Config-as-code → Railway Config File:** `/backend/railway.json`
   (Railway no busca el archivo dentro del Root Directory; hay que darle la ruta completa).
-- **Networking → Generate Domain.** Si te pide puerto, usa el que Railway pone en `PORT`
-  (el backend escucha en `process.env.PORT`). Anota la URL: `https://<backend>.up.railway.app`.
+- **Networking → Generate Domain**, puerto **8080** (el de la variable `PORT` de abajo).
+  Anota la URL: `https://<backend>.up.railway.app`.
 
 `railway.json` construye con el `Dockerfile`, arranca con `node scripts/start-prod.js`
 (migraciones y luego el servidor) y revisa la salud en `/healthz`.
@@ -44,6 +47,7 @@ No hace falta crear tablas: el backend aplica las migraciones cada vez que arran
 | Variable | Qué poner |
 | --- | --- |
 | `NODE_ENV` | `production` |
+| `PORT` | `8080` (el backend escucha en `process.env.PORT`; el dominio apunta a ese puerto) |
 | `MYSQLHOST` | `${{MySQL.MYSQLHOST}}` |
 | `MYSQLPORT` | `${{MySQL.MYSQLPORT}}` |
 | `MYSQLUSER` | `${{MySQL.MYSQLUSER}}` |
@@ -72,9 +76,15 @@ No hace falta crear tablas: el backend aplica las migraciones cada vez que arran
 | `MAP_CENTER_LNG` | `-98.0525` |
 | `MAP_ZOOM` | `14` |
 | `MAP_MAX_BOUNDS_KM` | `15` |
+| `MAP_PROVIDER` | `google` |
+| `GOOGLE_MAPS_API_KEY` | **Déjala vacía hasta tener la llave** ([docs/google-maps.md](./google-maps.md)); mientras esté vacía se usa el mapa libre. |
+| `GOOGLE_MAPS_MAP_ID` | Vacía hasta crear el Map ID (se usa `DEMO_MAP_ID`). |
+| `PRIVACY_RESPONSIBLE_NAME` | **Vacía hasta que la llenes**: nombre del responsable del aviso de privacidad. |
+| `PRIVACY_RESPONSIBLE_ADDRESS` | **Vacía hasta que la llenes**: domicilio del responsable. |
+| `PRIVACY_CONTACT_EMAIL` | **Vacía hasta que la llenes**: correo para derechos ARCO. |
 | `LOG_LEVEL` | `info` |
 
-No pongas `PORT`: Railway la define solo. `DB_SSL_CA`, `DB_MIGRATOR_*`, `ADMIN_WEB_ORIGIN`,
+`DB_SSL_CA`, `DB_MIGRATOR_*`, `ADMIN_WEB_ORIGIN`,
 `DEMO_*` y las `S3_*` se quedan sin definir.
 
 Para generar cada secreto en tu computadora:
@@ -102,6 +112,10 @@ Copia el resultado directo a Railway; no lo guardes en ningún archivo del repos
   **Volume** en el servicio `backend` montado en `/app/uploads` y añade la variable
   `RAILWAY_RUN_UID=0` (los volúmenes de Railway pertenecen a root).
 
+Trust proxy y HTTPS: el backend ya confía en el primer proxy (`app.set('trust proxy', 1)`), así
+que las IP de los límites de frecuencia y las cookies `secure` funcionan detrás del proxy HTTPS
+de Railway, y Socket.IO usa la misma URL `https://` (WebSocket `wss://`).
+
 ## 3. Servicio `admin-web`
 
 En el proyecto: **+ Create → GitHub Repo →** el mismo repositorio.
@@ -110,7 +124,7 @@ En el proyecto: **+ Create → GitHub Repo →** el mismo repositorio.
 
 - **Source → Root Directory:** `/admin-web`
 - **Config-as-code → Railway Config File:** `/admin-web/railway.json`
-- **Networking → Generate Domain** (puerto: el de `PORT`). Anota `https://<admin-web>.up.railway.app`.
+- **Networking → Generate Domain**, puerto **8080**. Anota `https://<admin-web>.up.railway.app`.
 
 `railway.json` ejecuta `npm run build` y arranca con `npm start`
 (`serve -s dist -l tcp://0.0.0.0:$PORT`, que también resuelve las rutas del panel).
@@ -120,6 +134,7 @@ En el proyecto: **+ Create → GitHub Repo →** el mismo repositorio.
 | Variable | Qué poner |
 | --- | --- |
 | `VITE_API_URL` | `https://<backend>.up.railway.app/api/v1` |
+| `PORT` | `8080` |
 
 `VITE_API_URL` se lee **al compilar**: si la cambias, vuelve a desplegar el panel
 (*Deployments → Redeploy*). El Socket.IO del panel se conecta al mismo dominio del backend.
@@ -166,5 +181,47 @@ computadora como siempre.
   `JWT_ACCESS_TTL`, `GPS_KEY_PEPPER`, `CORS_ORIGINS`, `COOKIE_SAMESITE`, `SMTP_HOST`,
   `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `PUSH_DRIVER`, `STORAGE_DRIVER`,
   `UPLOADS_DIR`, `MAP_STYLE_URL`, `MAP_STYLE_DARK_URL`, `MAP_CENTER_LAT`, `MAP_CENTER_LNG`,
-  `MAP_ZOOM`, `MAP_MAX_BOUNDS_KM`, `LOG_LEVEL` (+ `RAILWAY_RUN_UID=0` si montas un volumen).
-- **admin-web:** `VITE_API_URL`.
+  `MAP_ZOOM`, `MAP_MAX_BOUNDS_KM`, `LOG_LEVEL`, `PORT`, `MAP_PROVIDER`, `GOOGLE_MAPS_API_KEY`,
+  `GOOGLE_MAPS_MAP_ID`, `PRIVACY_RESPONSIBLE_NAME`, `PRIVACY_RESPONSIBLE_ADDRESS`,
+  `PRIVACY_CONTACT_EMAIL` (+ `RAILWAY_RUN_UID=0` si montas un volumen).
+- **admin-web:** `VITE_API_URL`, `PORT`.
+
+## 7. Desplegar con la CLI de Railway (alternativa a la web)
+
+Desde la raíz del repositorio, con `railway login` hecho. Los secretos se generan y se mandan
+directo a Railway por `--stdin`, sin pasar por ningún archivo ni quedar en el historial.
+
+```bash
+# Proyecto y servicios (máximo 3: MySQL, backend y admin-web)
+railway init --name truck-on-route
+railway add --database mysql
+railway add --service backend
+railway add --service admin-web
+
+# Secretos del backend (aleatorios, nunca se imprimen)
+node -e "process.stdout.write(require('crypto').randomBytes(48).toString('base64url'))"   | railway variable set JWT_ACCESS_SECRET --stdin --service backend --skip-deploys
+node -e "process.stdout.write(require('crypto').randomBytes(48).toString('base64url'))"   | railway variable set GPS_KEY_PEPPER --stdin --service backend --skip-deploys
+
+# Resto de variables del backend (las de Google Maps y privacidad se quedan vacías)
+railway variable set --service backend --skip-deploys   NODE_ENV=production PORT=8080 APP_TIMEZONE=America/Mexico_City DB_POOL_LIMIT=5   'MYSQLHOST=${{MySQL.MYSQLHOST}}' 'MYSQLPORT=${{MySQL.MYSQLPORT}}'   'MYSQLUSER=${{MySQL.MYSQLUSER}}' 'MYSQLPASSWORD=${{MySQL.MYSQLPASSWORD}}'   'MYSQLDATABASE=${{MySQL.MYSQLDATABASE}}'   JWT_ACCESS_TTL=15m COOKIE_SAMESITE=none PUSH_DRIVER=socket   SMTP_HOST=smtp.invalid SMTP_PORT=587 'MAIL_FROM=Servicio de Limpia <no-responder@example.mx>'   STORAGE_DRIVER=disk UPLOADS_DIR=/app/uploads LOG_LEVEL=info MAP_PROVIDER=google   MAP_STYLE_URL=https://tiles.openfreemap.org/styles/liberty   MAP_STYLE_DARK_URL=https://tiles.openfreemap.org/styles/dark   MAP_CENTER_LAT=20.1767 MAP_CENTER_LNG=-98.0525 MAP_ZOOM=14 MAP_MAX_BOUNDS_KM=15
+
+# Dominios (anota las dos URL que imprime)
+railway domain --service backend --port 8080
+railway domain --service admin-web --port 8080
+
+# Con las URL: CORS del backend y API del panel
+railway variable set --service backend --skip-deploys CORS_ORIGINS=https://<admin-web>.up.railway.app
+railway variable set --service admin-web --skip-deploys PORT=8080   VITE_API_URL=https://<backend>.up.railway.app/api/v1
+
+# Subir y desplegar cada carpeta (cada una trae su railway.json)
+railway up ./backend --path-as-root --service backend --detach
+railway up ./admin-web --path-as-root --service admin-web --detach
+```
+
+`railway up` sube el código desde tu computadora. Si prefieres que cada `git push` despliegue
+solo, conecta el repositorio en cada servicio (Settings → Source) con los Root Directory y
+archivos de configuración de las secciones 2 y 3.
+
+Al terminar, revisa la sección 6 (`/healthz` y que el panel abra) y crea tu administrador
+(sección 4). Si `SMTP_HOST=smtp.invalid`, los correos no salen (Railway Free/Trial bloquea SMTP
+de todos modos); el resto funciona.

@@ -24,6 +24,11 @@
   --color-danger-container: #f9dedc;
   --color-neutral: #5f6660;
 
+  /* Brand colors that do not change with the theme (login panel, white map casing). */
+  --color-brand: #0b6e35;
+  --color-brand-deep: #073d1f;
+  --color-on-brand: #ffffff;
+
   --radius-card: 20px;
   --radius-control: 14px;
 

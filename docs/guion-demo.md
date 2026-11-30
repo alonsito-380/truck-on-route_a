@@ -11,11 +11,12 @@ Expo Go (si hay un segundo celular, uno para el ciudadano y otro para el chofer)
    contraseña; la contraseña no se muestra).
 2. En el panel (`http://localhost:5173`), con esa cuenta, da de alta en este orden:
    1. **Colonias**: dibuja la zona de cada colonia sobre el mapa de Huauchinango (el botón
-      "Ver satélite" ayuda a ubicar las calles).
+      "Satélite" ayuda a ubicar las calles).
    2. **Rutas**: dibuja el recorrido, elige y ordena las colonias por las que pasa y pon los días
       y el horario.
    3. **Camiones**: número económico, placas y el identificador del GPS. Copia la **llave del
-      GPS** que aparece una sola vez y configúrala en el dispositivo.
+      GPS** que aparece una sola vez y configúrala en el dispositivo o en Traccar Client
+      ([conectar-gps.md](./conectar-gps.md)).
    4. **Choferes**: nombre, teléfono, correo y contraseña inicial.
    5. En **Rutas**, asigna a cada ruta su camión y su chofer; en **Horarios**, los turnos.
    6. En **Ayuda**, el teléfono, el correo y el horario de atención reales del servicio de limpia.
@@ -25,8 +26,11 @@ Expo Go (si hay un segundo celular, uno para el ciudadano y otro para el chofer)
 
 ## Antes de empezar (30 minutos antes)
 
-1. Revisa en `backend/.env`: `PUSH_DRIVER=socket` y el mapa en Huauchinango
-   (`MAP_CENTER_LAT=20.1767`, `MAP_CENTER_LNG=-98.0525`, `MAP_ZOOM=14`).
+1. Revisa en `backend/.env`: `PUSH_DRIVER=socket`, el mapa en Huauchinango
+   (`MAP_CENTER_LAT=20.1767`, `MAP_CENTER_LNG=-98.0525`, `MAP_ZOOM=14`), `GOOGLE_MAPS_API_KEY`
+   (la llave de desarrollo, [google-maps.md](./google-maps.md); sin ella se ve el mapa libre) y
+   los datos `PRIVACY_*` del responsable.
+   Si presentas desde Railway, usa sus URL y pon `EXPO_PUBLIC_API_URL` en `mobile/.env`.
 2. Arranca MySQL y Mailpit (`http://localhost:8025`), luego `cd backend && npm run dev`.
 3. Panel: `cd admin-web && npm run dev` y entra con tu cuenta de administrador.
 4. App: `cd mobile && npx expo start` y escanea el QR con Expo Go. No hace falta escribir la IP:
@@ -48,8 +52,8 @@ ensaya y presenta en un horario en el que no confunda a nadie.
 
 | # | Qué hacer | Qué se ve | Qué decir |
 |---|---|---|---|
-| 1 | Panel en **Monitoreo** | El mapa de Huauchinango con los camiones y la leyenda de estados | "El municipio ve toda la flota en un solo mapa." |
-| 2 | Botón **Ver satélite** y de vuelta a **Ver calles** | La imagen satelital con los nombres de las calles en español | "Se reconocen las calles y las colonias como se ven desde arriba." |
+| 1 | Panel en **Inicio** | Tarjetas (en ruta, sin señal, rutas de hoy, avisos), el mapa de Google de Huauchinango con los camiones y la lista con búsqueda | "El municipio ve toda la flota y el día en una sola pantalla." |
+| 2 | Botón **Satélite** y de vuelta a **Mapa**; cambiar a tema oscuro arriba a la derecha | La imagen satelital con las calles en español; el panel en oscuro | "Se reconocen las calles y las colonias como se ven desde arriba." |
 | 3 | Celular del ciudadano en **Mapa** | Su colonia, la ruta y el próximo paso del camión | "El ciudadano no tiene que salir a esperar." |
 | 4 | Encender el GPS del camión (o el simulador de arriba) | El camión se mueve a la vez en el panel y en el celular; el tiempo estimado baja | "El GPS del camión reporta su posición en tiempo real." |
 | 5 | Esperar a que falten ~10 minutos | Llega el aviso "El camión está cerca: llega a … en aproximadamente 10 minutos" | "Cada aviso llega una sola vez al día." |
@@ -58,9 +62,11 @@ ensaya y presenta en un horario en el que no confunda a nadie.
 | 8 | En el panel, **Rutas** → la ruta → quitar la asignación; luego asignarla de nuevo | En menos de 10 s el ciudadano ve "Sin camión asignado" y después vuelve a ver el camión | "Los cambios del panel se ven al instante." |
 | 9 | En el celular del chofer, ver **Hoy** y **Mi horario**; activar el modo avión y reabrir la app | "Activo", el camión, las colonias en orden y el mapa; sin conexión aparece "Sin conexión: mostrando datos guardados" | "El chofer no depende de tener datos." |
 | 10 | `npm run simulate -- --allow-real-data --truck <número económico> --bad-key` | La terminal muestra respuestas 401 y no se guarda nada | "Solo los GPS registrados pueden reportar posiciones." |
+| 11 | Apagar el GPS del camión con la pantalla **Hoy** del chofer abierta | A los 2 min la tarjeta dice "tu celular envía la ubicación como respaldo" y el camión sigue moviéndose | "Si falla el GPS, el celular del chofer lo respalda." |
+| 12 | En la app del ciudadano: Mi cuenta → Privacidad | Aviso simplificado/integral, Descargar mis datos, Eliminar mi cuenta | "Cumplimos la Ley de Protección de Datos: el ciudadano controla sus datos." |
 
-El intervalo mínimo del simulador es de 5 segundos porque el endpoint acepta 12 posiciones por
-minuto por dispositivo; para que la demo sea más rápida se sube la velocidad (`--speed 40`).
+El endpoint acepta hasta 30 posiciones por minuto por dispositivo; con el simulador usa
+`--interval 5` o más y, para que la demo sea más rápida, sube la velocidad (`--speed 40`).
 
 ## Plan B
 
@@ -74,6 +80,24 @@ minuto por dispositivo; para que la demo sea más rápida se sube la velocidad (
   `demo-truck-on-route.mp4`; grábalo el día anterior siguiendo esta misma tabla).
 
 ## Resultados de la validación (quickstart.md)
+
+**Corrida del 2026-11-30 (cierre, automatizada).** Los escenarios 1–20 que se pueden comprobar
+sin un celular se verificaron con las pruebas automáticas contra MySQL 8.4 local
+(`recoleccion_test`): backend 51 archivos / 300+ pruebas, panel y app en verde (detalle en
+[cierre.md](./cierre.md)). Los escenarios nuevos:
+
+| # | Resultado | Cómo |
+|---|---|---|
+| 15 | ✅ API: `mapProvider` es `maplibre` sin llave y `google` con llave; panel y app vuelven solos al mapa libre si Google rechaza la llave | `privacyAndMap.test.js`; backend local con `GET /config/public` |
+| 16 | ✅ OsmAnd GET (llave en la ruta), POST formulario y JSON de Traccar Client 9; `401` sin llave; `400` con coordenadas inválidas; sin duplicados | `gpsOsmandAndPhone.test.js`, `osmand.test.js` |
+| 17 | ✅ API: el celular del chofer solo guarda con el GPS callado > 2 min (`source = 'phone'`); `409` sin asignación; `403` para ciudadanos | `gpsOsmandAndPhone.test.js`, `driverLocationBackup.test.js` |
+| 18 | ✅ API: `PUT /me/privacy` guarda versión y fecha y rechaza versiones viejas | `dataExport.test.js` |
+| 19 | ✅ API: `GET /me/export` sin contraseñas ni tokens | `dataExport.test.js` |
+| 20 | ✅ API: `GET /admin/dashboard` y búsqueda de camiones; solo administradores | `adminDashboard.test.js` |
+
+**Falta en el celular / navegador** (no automatizable aquí): ver Google Maps con tu llave real en
+el panel y en Expo Go, Traccar Client en un celular dentro del camión, la tarjeta del respaldo
+del chofer, la ventana de aceptación del aviso y el botón Compartir de "Descargar mis datos".
 
 Resultado de cada escenario de
 [quickstart.md](../specs/001-garbage-truck-tracking/quickstart.md) en local.

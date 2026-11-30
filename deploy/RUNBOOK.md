@@ -7,12 +7,27 @@ pasos. Haz todo primero en **staging** y después en **producción**.
 En los ejemplos, `example.mx` es el dominio del municipio y `/opt/recoleccion` la carpeta de la
 aplicación en la VM.
 
+> **Versión final (cierre, 2026-11-30).** La opción recomendada para publicar con el plan
+> gratuito es **Railway** (MySQL + backend + panel): sigue [docs/railway.md](../docs/railway.md).
+> Este runbook describe la alternativa con servidor propio (VM + Caddy) y sigue siendo válido.
+> En cualquiera de las dos:
+>
+> - Las migraciones se aplican solas al arrancar el backend en Railway
+>   (`scripts/start-prod.js`); en la VM, `scripts/remote-deploy.sh` corre `npm run db:migrate` antes de `up -d`
+>   (§6). Nunca se corre el seed en producción.
+> - Google Maps: `MAP_PROVIDER`, `GOOGLE_MAPS_API_KEY`, `GOOGLE_MAPS_MAP_ID`
+>   ([docs/google-maps.md](../docs/google-maps.md)).
+> - Aviso de privacidad: `PRIVACY_RESPONSIBLE_NAME`, `PRIVACY_RESPONSIBLE_ADDRESS`,
+>   `PRIVACY_CONTACT_EMAIL` ([docs/aviso-de-privacidad.md](../docs/aviso-de-privacidad.md)).
+> - GPS: [docs/conectar-gps.md](../docs/conectar-gps.md) (JSON nativo y OsmAnd/Traccar).
+> - Seguridad: [docs/seguridad.md](../docs/seguridad.md).
+
 ## Contenido de esta carpeta
 
 | Archivo | Para qué |
 |---|---|
 | `docker-compose.prod.yml` | Servicios `backend` y `caddy` en la VM |
-| `Caddyfile`, `web.Dockerfile`, `privacidad/` | Imagen de Caddy con HTTPS, el panel y el aviso de privacidad |
+| `Caddyfile`, `web.Dockerfile` | Imagen de Caddy con HTTPS y el panel (que incluye la página pública `/privacidad`) |
 | `.env.production.example` | Variables del backend (copiar a `/opt/recoleccion/.env.production`) |
 | `backup.env.example` | Variables del respaldo (copiar a `/opt/recoleccion/backup.env`) |
 | `scripts/remote-deploy.sh`, `scripts/ci-ssh-deploy.sh` | Despliegue desde GitHub Actions |
@@ -215,3 +230,13 @@ Después de cualquier cambio en `.env.production`:
 - Disco de la VM o de la BD arriba de 80 %: alertas del proveedor.
 - Más del 20 % de camiones asignados en "Sin señal" en horario de servicio: revisar el panel de
   Monitoreo y `docker compose logs backend`.
+
+## 12. Verificación después de cada despliegue (versión final)
+
+1. `GET /healthz` → `{"status":"ok","db":"ok"}`.
+2. `GET /api/v1/config/public` → `mapProvider` es `google` si hay llave (o `maplibre`).
+3. Panel: entra, el **Inicio** muestra las tarjetas de indicadores y el mapa.
+4. `/privacidad` muestra el aviso con los datos reales del responsable (sin «pendiente de
+   configurar»).
+5. GPS: `curl "https://<backend>/api/v1/gps/osmand/<LLAVE>?id=<ID>&lat=20.1767&lon=-98.0525"` →
+   `OK` y el camión se mueve en el panel ([docs/conectar-gps.md](../docs/conectar-gps.md) §4).

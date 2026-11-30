@@ -181,7 +181,7 @@ export function GoogleMapView({
           new maps.Polyline({
             map: mapRef.current,
             path,
-            strokeColor: '#ffffff',
+            strokeColor: token('on-brand'),
             strokeOpacity: 0.9,
             strokeWeight: 9,
             clickable: false,

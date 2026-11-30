@@ -31,7 +31,7 @@ Tras `colonia:subscribe` el cliente pide el *snapshot* `GET /colonias/:id/live`.
 
 ## Servidor → cliente
 
-### `truck:position` → `route:{routeId}`, `admin:monitor`
+### `truck:position` → `route:{routeId}`, `admin:monitor`, `user:{driverId}` (chofer de la asignación)
 
 ```json
 { "truckId": 7, "routeId": 3,

@@ -109,6 +109,12 @@ Se corren en una base de desarrollo con el seed y el simulador (sección anterio
 | 12 | US7 | Abrir Calendario y buscar otra colonia | Días y horario aproximado de cada colonia; reflejan cambios del admin |
 | 13 | US8 | Cambiar foto y tema; cerrar una sesión de otro dispositivo; eliminar cuenta | La sesión remota vuelve al login; tras eliminar, el login falla y el correo puede registrarse de nuevo |
 | 14 | US9 | Desactivar un ciudadano en el panel | Sus sesiones se cierran y no puede iniciar sesión |
+| 15 | Cierre | Sin `GOOGLE_MAPS_API_KEY`, abrir el panel y la app; luego poner una llave válida (o una inválida) y reiniciar el backend | Sin llave: mapa libre (OpenFreeMap). Con llave: Google Maps en español con Mapa/Satélite. Con llave inválida: vuelve solo al mapa libre |
+| 16 | Cierre | `curl "http://localhost:3000/api/v1/gps/osmand/<deviceKey>?id=<deviceUid>&lat=20.1767&lon=-98.0525&speed=10"` (o Traccar Client, [docs/conectar-gps.md](../../docs/conectar-gps.md)) | `OK`; el camión se mueve en el panel, la app del ciudadano y la del chofer. Sin llave: `401`. Repetir la misma petición con el mismo `timestamp`: no se duplica |
+| 17 | Cierre | Con el GPS del camión apagado > 2 min, abrir **Hoy** en la app del chofer con ruta asignada | Tarjeta "tu celular envía la ubicación como respaldo"; posiciones con `source = 'phone'`. Al volver el GPS: "El GPS del camión está enviando la ubicación" |
+| 18 | Cierre | Subir `PRIVACY_NOTICE_VERSION` (o entrar con un chofer recién creado) | La app pide aceptar el aviso (Simplificado/Integral); "Cerrar sesión" es la única otra opción. `/privacidad` del panel muestra el aviso integral |
+| 19 | Cierre | Mi cuenta → Privacidad → Descargar mis datos | Se abre Compartir con el JSON de tus datos (sin contraseña ni tokens) |
+| 20 | Cierre | Panel → Inicio | Tarjetas (en ruta, sin señal, rutas de hoy, avisos de hoy), mapa grande y lista con búsqueda y filtro; tema claro/oscuro desde la barra superior |
 
 ## Pruebas automáticas
 
@@ -124,6 +130,12 @@ a correr si el nombre de la BD no termina en `_test`. Jest la migra al iniciar y
 entre pruebas.
 
 CI (`.github/workflows/ci.yml`) ejecuta lo mismo por carpeta; un fallo bloquea el despliegue.
+
+## Validación en Railway
+
+Ver [docs/railway.md](../../docs/railway.md) §6: `GET /healthz` → 200, el panel abre y permite
+iniciar sesión, y los escenarios 15–20 con las URL `https://…up.railway.app` (en la app,
+`EXPO_PUBLIC_API_URL`).
 
 ## Validación en staging y producción
 

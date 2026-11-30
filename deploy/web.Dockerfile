@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Caddy with the built admin panel and the privacy page (deployment.md §2 and §8).
+# Caddy with the built admin panel (deployment.md §2); /privacidad is a page of the panel.
 # Build from the repository root: docker build -f deploy/web.Dockerfile -t web .
 
 FROM node:24-slim AS build
@@ -15,4 +15,3 @@ RUN npm run build
 FROM caddy:2-alpine
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/dist /srv/admin-web
-COPY deploy/privacidad /srv/privacidad

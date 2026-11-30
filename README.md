@@ -1,8 +1,14 @@
 # Truck On Route
 
-Monitoreo en tiempo real de camiones de recolección: los ciudadanos ven en el mapa por dónde va el
-camión y en cuánto tiempo llega a su colonia y a su domicilio; los choferes consultan su ruta y su
-horario; el municipio administra camiones, rutas y asignaciones desde un panel web.
+Monitoreo en tiempo real de camiones de recolección en **Huauchinango, Puebla**: los ciudadanos
+ven en el mapa por dónde va el camión y en cuánto tiempo llega a su colonia y a su domicilio; los
+choferes consultan su ruta y su horario; el municipio administra camiones, rutas y asignaciones
+desde un panel web.
+
+**Versión final (cierre, 2026-11-30)**: mapas de Google Maps con respaldo automático al mapa
+libre, GPS real por JSON u OsmAnd/Traccar con el celular del chofer como respaldo, aviso de
+privacidad conforme a la LFPDPPP (2025) con derechos ARCO en la app, panel rediseñado y listo
+para Railway. Estado y pendientes: [docs/cierre.md](docs/cierre.md).
 
 | Carpeta | Qué es | Tecnología |
 |---|---|---|
@@ -57,6 +63,9 @@ importantes del backend:
 | `PUSH_DRIVER=socket` | Avisos de llegada como notificaciones locales (funciona en Expo Go) |
 | `SMTP_HOST=127.0.0.1`, `SMTP_PORT=1025` | Mailpit |
 | `MAP_CENTER_LAT`, `MAP_CENTER_LNG`, `MAP_ZOOM` | Dónde abre el mapa en la app y el panel (Huauchinango: `20.1767`, `-98.0525`, `14`) |
+| `MAP_PROVIDER`, `GOOGLE_MAPS_API_KEY`, `GOOGLE_MAPS_MAP_ID` | Google Maps; sin llave se usa el mapa libre ([docs/google-maps.md](docs/google-maps.md)) |
+| `PRIVACY_RESPONSIBLE_NAME`, `PRIVACY_RESPONSIBLE_ADDRESS`, `PRIVACY_CONTACT_EMAIL` | Responsable que aparece en el aviso de privacidad |
+| `CORS_ORIGINS`, `COOKIE_SAMESITE` | Dominios del panel cuando está en otro dominio (Railway) |
 | `DEMO_USER_PASSWORD`, `DEMO_GPS_DEVICE_KEY` | Solo desarrollo: cuentas demo y llave del GPS del simulador |
 
 ## Comandos frecuentes
@@ -78,10 +87,22 @@ En cada carpeta: `npm run lint` (ESLint + Prettier, sin advertencias) y `npm tes
 necesita la base `recoleccion_test` para las pruebas de integración (`backend/.env.test`). GitHub
 Actions corre lo mismo en cada push ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [docs/railway.md](docs/railway.md) | Despliegue en Railway (MySQL + backend + panel), variables y comandos |
+| [docs/google-maps.md](docs/google-maps.md) | APIs, llave restringida, Map ID, presupuesto y cuotas |
+| [docs/conectar-gps.md](docs/conectar-gps.md) | Alta del GPS, URL y formato (JSON y OsmAnd/Traccar), pruebas |
+| [docs/aviso-de-privacidad.md](docs/aviso-de-privacidad.md) | Aviso integral y simplificado, conservación de datos |
+| [docs/seguridad.md](docs/seguridad.md) | Revisión OWASP Top 10 y `npm audit` |
+| [docs/cierre.md](docs/cierre.md) | Cierre del proyecto: URLs, tareas, pruebas, pendientes |
+| [docs/cierre-decisiones.md](docs/cierre-decisiones.md) | Decisiones tomadas durante el cierre |
+
 ## Producción (opcional)
 
-No hace falta para la presentación. Si el municipio decide operar el sistema, la carpeta
+La opción recomendada es **Railway** ([docs/railway.md](docs/railway.md)). Como alternativa, la carpeta
 [deploy/](deploy/) tiene las imágenes Docker, Caddy, los respaldos y el smoke test, y
 [deploy/RUNBOOK.md](deploy/RUNBOOK.md) los pasos (VM, BD administrada, DNS, primer despliegue,
-rollback y rotación de secretos). Las decisiones están en
+rollback y rotación de secretos) para operarlo en un servidor propio. Las decisiones están en
 [deployment.md](specs/001-garbage-truck-tracking/deployment.md). Algunos servicios son de pago.

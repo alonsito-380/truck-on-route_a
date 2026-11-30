@@ -123,3 +123,17 @@ Contraseña: mínimo 8 caracteres, al menos una letra y un número.
 ## Paginación
 
 Listas admin: `?page=1&pageSize=25` → `{items:[...], page, pageSize, total}`.
+
+## Agregados en el cierre (Fase 5)
+
+| Método y ruta | Rol | Descripción |
+|---|---|---|
+| `GET /me/export` | todos | Copia de los datos personales del usuario en JSON (derecho de acceso y portabilidad). Sin contraseñas ni tokens. `Cache-Control: no-store`. Límite: 5/min |
+| `PUT /me/privacy` `{ version }` | todos | Registra la aceptación del aviso de privacidad vigente. `409 PRIVACY_VERSION_CHANGED` si `version` no es la vigente |
+| `GET /me` | todos | Ahora incluye `privacy: { version, acceptedAt }` |
+| `GET /privacyNotice` | público | Ahora devuelve `{ version, text (simplificado), integral, responsible, updatedAt }` |
+| `GET /config/public` | público | Ahora incluye `mapProvider` (`google` \| `maplibre`), `googleMapsApiKey` y `googleMapsMapId` |
+| `GET /admin/dashboard` | admin | Indicadores: `trucks { total, on_route, no_signal, out_of_service, idle }`, `routesToday`, `activeAssignments`, `citizens`, `noticesToday` |
+| `GET /admin/trucks?q=&displayStatus=` | admin | Búsqueda por número, placas, GPS, ruta o chofer, y filtro por estado |
+| `POST /driver/me/positions` | driver | Respaldo de ubicación desde el celular (ver [gps-ingest.md](./gps-ingest.md)) |
+| `GET\|POST /gps/osmand[/:key]` | dispositivo | Protocolo OsmAnd / Traccar (ver [gps-ingest.md](./gps-ingest.md)) |
