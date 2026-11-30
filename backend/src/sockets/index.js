@@ -38,7 +38,12 @@ async function authenticateSocket(socket, next) {
 }
 
 export function initSockets(httpServer) {
-  const io = new Server(httpServer, { path: '/socket.io', cors: corsOptions });
+  // Clients only send small events (colonia:subscribe), so a large message is refused.
+  const io = new Server(httpServer, {
+    path: '/socket.io',
+    cors: corsOptions,
+    maxHttpBufferSize: 16 * 1024,
+  });
   io.use(authenticateSocket);
 
   io.on('connection', (socket) => {

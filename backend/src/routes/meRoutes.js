@@ -3,6 +3,7 @@ import { z } from 'zod';
 import * as meController from '../controllers/meController.js';
 import { authenticate } from '../middlewares/authenticate.js';
 import { photoUpload } from '../middlewares/photoUpload.js';
+import { perMinute } from '../middlewares/rateLimit.js';
 import { requireRole } from '../middlewares/requireRole.js';
 import { validate } from '../middlewares/validate.js';
 import { passwordSchema } from '../services/auth/passwordService.js';
@@ -59,6 +60,11 @@ const citizenOnly = requireRole('citizen');
 
 meRoutes.use(authenticate, requireRole('citizen', 'driver', 'admin'));
 meRoutes.get('/', meController.getMe);
+meRoutes.get(
+  '/export',
+  perMinute(5, { keyGenerator: (req) => `export:${req.user.id}` }),
+  meController.exportData,
+);
 meRoutes.patch('/', validate({ body: profileSchema }), meController.updateProfile);
 meRoutes.patch(
   '/preferences',

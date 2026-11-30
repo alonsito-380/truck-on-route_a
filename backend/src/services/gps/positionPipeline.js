@@ -1,5 +1,5 @@
 import { logger } from '../../config/logger.js';
-import { emitToAdmins } from '../../sockets/emitters.js';
+import { emitToAdmins, emitToUser } from '../../sockets/emitters.js';
 import { displayStatus } from '../trucks/displayStatus.js';
 
 // Stages run in registration order for every accepted position: the ETA stage (US1) and the
@@ -55,6 +55,10 @@ export async function processPositions(truck, positions) {
         );
       }
     }
-    emitToAdmins('truck:position', context.payload ?? basicPayload(context));
+    const payload = context.payload ?? basicPayload(context);
+    emitToAdmins('truck:position', payload);
+    // The driver of the current assignment sees their own truck move too.
+    if (context.assignment?.driverId)
+      emitToUser(context.assignment.driverId, 'truck:position', payload);
   }
 }

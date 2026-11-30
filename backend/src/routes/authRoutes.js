@@ -46,7 +46,14 @@ const resetSchema = z.object({
 export const authRoutes = Router();
 
 authRoutes.use(perMinute(10));
-authRoutes.post('/login', validate({ body: loginSchema }), authController.login);
+// Besides the per-IP limit: at most 5 tries per minute for one account, from any IP.
+const perAccount = perMinute(5, {
+  keyGenerator: (req) =>
+    `login:${String(req.body?.email ?? '')
+      .trim()
+      .toLowerCase()}`,
+});
+authRoutes.post('/login', perAccount, validate({ body: loginSchema }), authController.login);
 authRoutes.post('/refresh', validate({ body: refreshSchema }), authController.refresh);
 authRoutes.post(
   '/logout',

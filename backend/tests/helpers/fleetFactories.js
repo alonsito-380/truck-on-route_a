@@ -46,7 +46,7 @@ export function createColonia(conn, name, zone) {
 
 export async function findTruckRow(truckId) {
   const rows = await execute(
-    'SELECT last_lat, last_lng, last_recorded_at, last_received_at FROM trucks WHERE id = ?',
+    'SELECT last_lat, last_lng, last_recorded_at, last_received_at, last_speed_kmh FROM trucks WHERE id = ?',
     [truckId],
   );
   return rows[0];

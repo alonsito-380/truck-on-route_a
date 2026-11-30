@@ -6,8 +6,8 @@ export async function insertBatch(conn, rows) {
   for (const row of rows) {
     const result = await execute(
       `INSERT INTO truck_positions
-         (truck_id, recorded_at, received_at, lat, lng, speed_kmh, heading)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+         (truck_id, recorded_at, received_at, lat, lng, speed_kmh, heading, source)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         row.truckId,
         row.recordedAt,
@@ -16,6 +16,7 @@ export async function insertBatch(conn, rows) {
         row.lng,
         row.speedKmh ?? null,
         row.heading ?? null,
+        row.source ?? 'device',
       ],
       conn,
     );

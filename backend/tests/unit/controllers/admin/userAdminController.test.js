@@ -9,7 +9,9 @@ vi.mock('../../../../src/models/userModel.js', () => ({
   insert: vi.fn(),
   updateAdminFields: vi.fn(),
 }));
-vi.mock('../../../../src/models/sessionModel.js', () => ({ revokeAllForUser: vi.fn(async () => []) }));
+vi.mock('../../../../src/models/sessionModel.js', () => ({
+  revokeAllForUser: vi.fn(async () => []),
+}));
 vi.mock('../../../../src/services/audit/auditService.js', () => ({ record: vi.fn() }));
 vi.mock('../../../../src/services/auth/passwordService.js', () => ({
   hashPassword: vi.fn(async () => 'hash'),
@@ -65,7 +67,10 @@ describe('userAdminController', () => {
       expect.objectContaining({ role: 'admin', passwordHash: 'hash' }),
       'conn',
     );
-    expect(record.mock.calls[0][1]).toMatchObject({ action: 'user.create', details: { role: 'admin' } });
+    expect(record.mock.calls[0][1]).toMatchObject({
+      action: 'user.create',
+      details: { role: 'admin' },
+    });
     expect(res.status).toHaveBeenCalledWith(201);
   });
 
@@ -73,7 +78,10 @@ describe('userAdminController', () => {
     userModel.insert.mockRejectedValue(Object.assign(new Error('dup'), { code: 'ER_DUP_ENTRY' }));
     await expect(
       controller.create(
-        { user: admin, valid: { body: { role: 'driver', fullName: 'X', email: 'x@t', password: 'p' } } },
+        {
+          user: admin,
+          valid: { body: { role: 'driver', fullName: 'X', email: 'x@t', password: 'p' } },
+        },
         mockRes(),
       ),
     ).rejects.toMatchObject({ status: 409 });
@@ -108,7 +116,9 @@ describe('userAdminController', () => {
 
   it('an admin cannot disable themselves', async () => {
     userModel.findAdminById.mockResolvedValue({ ...citizen, id: 1, role: 'admin' });
-    await expect(controller.update(patchReq({ status: 'disabled' }, 1), mockRes())).rejects.toMatchObject({
+    await expect(
+      controller.update(patchReq({ status: 'disabled' }, 1), mockRes()),
+    ).rejects.toMatchObject({
       status: 422,
     });
     expect(userModel.updateAdminFields).not.toHaveBeenCalled();
@@ -116,9 +126,11 @@ describe('userAdminController', () => {
 
   it('a driver with a route must be unassigned first', async () => {
     userModel.findAdminById.mockResolvedValue({ ...citizen, role: 'driver', route: { id: 3 } });
-    await expect(controller.update(patchReq({ role: 'citizen' }), mockRes())).rejects.toMatchObject({
-      status: 409,
-    });
+    await expect(controller.update(patchReq({ role: 'citizen' }), mockRes())).rejects.toMatchObject(
+      {
+        status: 409,
+      },
+    );
   });
 
   it('answers 404 for deleted accounts', async () => {

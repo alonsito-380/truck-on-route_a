@@ -30,12 +30,17 @@ export async function findByUidWithTruck(deviceUid) {
 
 export async function findByTruck(truckId) {
   const rows = await execute(
-    'SELECT id, device_uid, is_enabled FROM gps_devices WHERE truck_id = ? LIMIT 1',
+    'SELECT id, device_uid, is_enabled, last_seen_at FROM gps_devices WHERE truck_id = ? LIMIT 1',
     [truckId],
   );
   const row = rows[0];
   return row
-    ? { id: Number(row.id), deviceUid: row.device_uid, isEnabled: Boolean(row.is_enabled) }
+    ? {
+        id: Number(row.id),
+        deviceUid: row.device_uid,
+        isEnabled: Boolean(row.is_enabled),
+        lastSeenAt: row.last_seen_at ?? null,
+      }
     : null;
 }
 

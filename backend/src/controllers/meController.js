@@ -4,6 +4,7 @@ import * as sessionModel from '../models/sessionModel.js';
 import * as userModel from '../models/userModel.js';
 import { AppError } from '../middlewares/errorHandler.js';
 import { deleteAccount } from '../services/account/accountDeletionService.js';
+import { exportUserData } from '../services/account/dataExportService.js';
 import * as profileService from '../services/account/profileService.js';
 import { toPublicUser } from '../services/users/publicUser.js';
 import { disconnectSession } from '../sockets/emitters.js';
@@ -82,4 +83,10 @@ export async function registerPushToken(req, res) {
 export async function deleteMe(req, res) {
   await deleteAccount(req.user.id, req.valid.body.password);
   return res.status(204).end();
+}
+
+/** GET /me/export: a copy of the user's personal data (derecho de acceso y portabilidad). */
+export async function exportData(req, res) {
+  res.set('Cache-Control', 'no-store');
+  return res.json(await exportUserData(req.user.id));
 }

@@ -64,9 +64,14 @@ describe('/api/v1/admin/users', () => {
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('disabled');
     expect(events).toContainEqual(
-      expect.objectContaining({ event: 'session:revoked', payload: { sessionId: session.sessionId } }),
+      expect.objectContaining({
+        event: 'session:revoked',
+        payload: { sessionId: session.sessionId },
+      }),
     );
-    expect((await request(app).get('/api/v1/me').set(bearer(session.accessToken))).status).toBe(401);
+    expect((await request(app).get('/api/v1/me').set(bearer(session.accessToken))).status).toBe(
+      401,
+    );
     expect((await login('ana@test.local')).status).toBe(401);
     const [audit] = await execute("SELECT action FROM audit_logs WHERE action = 'user.disable'");
     expect(audit).toBeDefined();
@@ -77,7 +82,9 @@ describe('/api/v1/admin/users', () => {
     const session = await createSession(citizen);
     const res = await patch(citizen.id, { role: 'driver' });
     expect(res.body.role).toBe('driver');
-    expect((await request(app).get('/api/v1/me').set(bearer(session.accessToken))).status).toBe(401);
+    expect((await request(app).get('/api/v1/me').set(bearer(session.accessToken))).status).toBe(
+      401,
+    );
     const [audit] = await execute(
       "SELECT details FROM audit_logs WHERE action = 'user.role_change'",
     );

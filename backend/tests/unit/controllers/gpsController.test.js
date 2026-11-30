@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../src/config/db.js', () => ({
   withTransaction: vi.fn((fn) => fn('conn')),
+  // Duplicate check: nothing stored yet.
+  execute: vi.fn(async () => []),
 }));
 vi.mock('../../../src/models/positionModel.js', () => ({
   insertBatch: vi.fn(async (_conn, rows) => rows.map((row, i) => ({ ...row, id: i + 1 }))),
