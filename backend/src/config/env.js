@@ -91,6 +91,15 @@ const schema = z
         .string()
         .default('Imágenes © Esri, Maxar, Earthstar Geographics y la comunidad de usuarios de GIS'),
     ),
+    // Map provider: google needs GOOGLE_MAPS_API_KEY; without it the maps use MapLibre.
+    MAP_PROVIDER: required(z.enum(['google', 'maplibre']).default('google')),
+    GOOGLE_MAPS_API_KEY: optional(z.string().max(200)),
+    // Map ID from Google Cloud (needed for the truck markers); DEMO_MAP_ID works for testing.
+    GOOGLE_MAPS_MAP_ID: optional(z.string().max(100)),
+    // Data controller shown in the privacy notice (LFPDPPP); empty until the owner fills them.
+    PRIVACY_RESPONSIBLE_NAME: optional(z.string().max(200)),
+    PRIVACY_RESPONSIBLE_ADDRESS: optional(z.string().max(300)),
+    PRIVACY_CONTACT_EMAIL: optional(z.email()),
     ADMIN_WEB_ORIGIN: optional(z.url()),
     // Extra origins allowed by CORS and Socket.IO, separated by commas (e.g. the Railway panel).
     CORS_ORIGINS: z.preprocess(

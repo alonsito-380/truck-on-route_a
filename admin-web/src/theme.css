@@ -62,3 +62,68 @@
     @apply outline-3 outline-offset-2 outline-primary;
   }
 }
+
+/* Truck marker on Google Maps (GoogleMapView.jsx): disc with icon, pulse while on route, label. */
+@layer components {
+  .truck-marker {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transform: translateY(50%);
+  }
+  .truck-marker__disc {
+    position: relative;
+    display: flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid #fff;
+    border-radius: 9999px;
+    background: var(--truck-color);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+  }
+  .truck-marker__disc svg {
+    width: 22px;
+    height: 22px;
+    fill: #fff;
+  }
+  .truck-marker__pulse {
+    position: absolute;
+    top: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    background: var(--truck-color);
+    opacity: 0;
+  }
+  .truck-marker[data-status='on_route'] .truck-marker__pulse {
+    animation: truck-pulse 2s ease-out infinite;
+  }
+  .truck-marker__label {
+    border-radius: 9999px;
+    background: var(--color-surface);
+    padding: 1px 8px;
+    color: var(--color-on-surface);
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+  }
+  @keyframes truck-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.45;
+    }
+    100% {
+      transform: scale(2.2);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .truck-marker[data-status='on_route'] .truck-marker__pulse {
+      animation: none;
+    }
+  }
+}

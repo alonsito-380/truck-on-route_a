@@ -30,3 +30,24 @@ export function mapView({
 export function mapSatellite() {
   return { tilesUrl: env.MAP_SATELLITE_TILES_URL, attribution: env.MAP_SATELLITE_ATTRIBUTION };
 }
+
+/**
+ * Which map the clients draw. Google Maps only when MAP_PROVIDER=google AND there is a key, so
+ * a missing or removed key falls back to MapLibre/OpenFreeMap and the map never disappears.
+ * The key is a browser key: it is public by design and must be restricted in Google Cloud
+ * (docs/google-maps.md).
+ */
+export function mapProvider({
+  provider = env.MAP_PROVIDER,
+  key = env.GOOGLE_MAPS_API_KEY,
+  mapId = env.GOOGLE_MAPS_MAP_ID,
+} = {}) {
+  if (provider === 'google' && key) {
+    return {
+      mapProvider: 'google',
+      googleMapsApiKey: key,
+      googleMapsMapId: mapId || 'DEMO_MAP_ID',
+    };
+  }
+  return { mapProvider: 'maplibre', googleMapsApiKey: null, googleMapsMapId: null };
+}

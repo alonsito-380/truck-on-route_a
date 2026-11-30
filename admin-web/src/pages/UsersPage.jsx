@@ -24,7 +24,8 @@ export default function UsersPage() {
   const close = () => setDialog(null);
 
   const params = new URLSearchParams({ page, pageSize: PAGE_SIZE });
-  for (const [key, value] of Object.entries(filters)) if (value.trim()) params.set(key, value.trim());
+  for (const [key, value] of Object.entries(filters))
+    if (value.trim()) params.set(key, value.trim());
   const users = useQuery({
     queryKey: ['admin', 'users', page, filters],
     queryFn: () => api.get(`/admin/users?${params}`),
@@ -114,8 +115,20 @@ export default function UsersPage() {
         </Button>
       </div>
       <div className="grid gap-3 md:grid-cols-3">
-        <FormField id="users-q" label="Buscar por nombre o correo" type="search" value={filters.q} onChange={setFilter('q')} />
-        <FormField id="users-role" as="select" label="Rol" value={filters.role} onChange={setFilter('role')}>
+        <FormField
+          id="users-q"
+          label="Buscar por nombre o correo"
+          type="search"
+          value={filters.q}
+          onChange={setFilter('q')}
+        />
+        <FormField
+          id="users-role"
+          as="select"
+          label="Rol"
+          value={filters.role}
+          onChange={setFilter('role')}
+        >
           <option value="">Todos</option>
           {Object.entries(ROLES).map(([value, label]) => (
             <option key={value} value={value}>
@@ -123,7 +136,13 @@ export default function UsersPage() {
             </option>
           ))}
         </FormField>
-        <FormField id="users-status" as="select" label="Cuenta" value={filters.status} onChange={setFilter('status')}>
+        <FormField
+          id="users-status"
+          as="select"
+          label="Cuenta"
+          value={filters.status}
+          onChange={setFilter('status')}
+        >
           <option value="">Activas y desactivadas</option>
           {Object.entries(STATUSES).map(([value, label]) => (
             <option key={value} value={value}>
@@ -138,7 +157,11 @@ export default function UsersPage() {
         rows={users.data?.items}
         loading={users.isLoading}
         error={users.error}
-        empty={{ icon: MdGroup, title: 'No encontramos usuarios', message: 'Prueba con otros filtros.' }}
+        empty={{
+          icon: MdGroup,
+          title: 'No encontramos usuarios',
+          message: 'Prueba con otros filtros.',
+        }}
         page={users.data && { ...users.data, onPageChange: setPage }}
       />
 

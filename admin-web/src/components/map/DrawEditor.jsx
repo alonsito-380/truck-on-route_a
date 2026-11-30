@@ -6,7 +6,6 @@ import {
   TerraDrawPolygonMode,
   TerraDrawSelectMode,
 } from 'terra-draw';
-import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
 import { Button } from '../ui/Button';
 import { MapView } from './MapView';
 
@@ -35,7 +34,7 @@ function bounds(geometries) {
 }
 
 /**
- * Draws one polygon or one line on the map with terra-draw: Dibujar, Editar vértices (drag a
+ * Draws one polygon or one line on the map (Google Maps or MapLibre) with terra-draw: Dibujar, Editar vértices (drag a
  * vertex or a midpoint) and Borrar, all with buttons. `value` is only read when the editor
  * mounts (give it a `key` to load another geometry); every finished change calls onChange with
  * the GeoJSON geometry, or null after Borrar.
@@ -52,7 +51,7 @@ export function DrawEditor({ kind, value, onChange, zones = [], routes = [], lab
   }, [onChange]);
 
   const onMapReady = useCallback(
-    (map) => {
+    ({ createAdapter, fitBounds }) => {
       const color = token('accent');
       const drawMode =
         kind === 'polygon'
@@ -61,19 +60,20 @@ export function DrawEditor({ kind, value, onChange, zones = [], routes = [], lab
             })
           : new TerraDrawLineStringMode({ styles: { lineStringColor: color, lineStringWidth: 5 } });
       const draw = new TerraDraw({
-        adapter: new TerraDrawMapLibreGLAdapter({ map }),
+        adapter: createAdapter(),
         modes: [drawMode, new TerraDrawSelectMode({ flags: { [kind]: editableFeature } })],
       });
-      draw.start();
-
       const { value: start, zones: refZones, routes: refRoutes } = initial.current;
-      if (start) {
+      // Google Maps needs its overlay ready before features can be added.
+      draw.on('ready', () => {
+        if (!start) return;
         const id = crypto.randomUUID();
         draw.addFeatures([{ id, type: 'Feature', geometry: start, properties: { mode: kind } }]);
         featureId.current = id;
-      }
+      });
+      draw.start();
       const box = bounds([start, ...refZones.map((z) => z.zone), ...refRoutes.map((r) => r.path)]);
-      if (box) map.fitBounds(box, { padding: 48, duration: 0, maxZoom: 16 });
+      if (box) fitBounds(box);
 
       draw.on('finish', (id) => {
         const feature = draw.getSnapshotFeature(id);

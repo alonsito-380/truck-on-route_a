@@ -1,15 +1,17 @@
 import { cssInterop, useColorScheme } from 'nativewind';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { WebView } from 'react-native-webview';
+import { googleMapHtml } from '../assets/map/googleMapHtml';
 import { MAP_HTML } from '../assets/map/mapHtml.generated';
+import { API_URL } from '../services/api';
 import { useThemeColors } from '../hooks/useThemePreference';
 import { Icon } from './ui/Icon';
 
 cssInterop(WebView, { className: 'style' });
 
-const SOURCE = { html: MAP_HTML };
+const MAPLIBRE_SOURCE = { html: MAP_HTML };
 // Theme, initial view and base style go first so the overlays are painted with the right colors
 // and the map never shows the wrong place.
 const FIRST_COMMANDS = ['setTheme', 'setView', 'setStyle'];
@@ -33,12 +35,57 @@ function BaseLayerToggle({ base, onChange }) {
 }
 
 /**
- * MapLibre map inside a WebView (works in Expo Go). Props are declarative: each change becomes
+ * Map inside a WebView (works in Expo Go): Google Maps (Maps JavaScript API) when
+ * /config/public says mapProvider "google", MapLibre/OpenFreeMap otherwise. If Google rejects
+ * the key, or the phone is offline, it switches to MapLibre so the map never disappears.
+ */
+export function MapWebView(props) {
+  const { config, offline = false } = props;
+  const [googleFailed, setGoogleFailed] = useState(false);
+  const isDark = useColorScheme().colorScheme === 'dark';
+  const useGoogle =
+    config?.mapProvider === 'google' &&
+    Boolean(config.googleMapsApiKey) &&
+    Boolean(config.mapView) &&
+    !offline &&
+    !googleFailed;
+  const source = useMemo(
+    () =>
+      useGoogle
+        ? {
+            html: googleMapHtml({
+              apiKey: config.googleMapsApiKey,
+              mapId: config.googleMapsMapId,
+              view: config.mapView,
+              dark: isDark,
+            }),
+            // The Referer of the Google requests: allowed in the key's restrictions.
+            baseUrl: API_URL,
+          }
+        : MAPLIBRE_SOURCE,
+    [useGoogle, config, isDark],
+  );
+  // A new page needs every command again: remount when the page changes.
+  const pageKey = useGoogle ? `google-${isDark ? 'dark' : 'light'}` : 'maplibre';
+  return (
+    <MapPage
+      key={pageKey}
+      {...props}
+      source={source}
+      onGoogleFailure={useGoogle ? () => setGoogleFailed(true) : undefined}
+    />
+  );
+}
+
+/**
+ * One map page inside a WebView. Props are declarative: each change becomes
  * a command for assets/map/map.template.html. Commands sent before the page is ready are
  * queued, keeping only the latest of each type. `config` is GET /config/public: map styles,
  * the municipality view (center, zoom, maxBounds) and the satellite layer.
  */
-export function MapWebView({
+function MapPage({
+  source,
+  onGoogleFailure,
   config,
   offline = false,
   route = null,
@@ -108,16 +155,18 @@ export function MapWebView({
         onTap?.(message.payload);
       } else if (message.type === 'pinMoved') {
         onPinMoved?.(message.payload);
+      } else if (message.type === 'error' && message.payload?.code === 'GOOGLE_AUTH') {
+        onGoogleFailure?.();
       }
     },
-    [onTap, onPinMoved],
+    [onTap, onPinMoved, onGoogleFailure],
   );
 
   return (
     <View className={className}>
       <WebView
         ref={webview}
-        source={SOURCE}
+        source={source}
         originWhitelist={['*']}
         onMessage={onMessage}
         javaScriptEnabled

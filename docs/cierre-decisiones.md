@@ -58,3 +58,22 @@ Cada una indica la opción elegida y por qué es la más segura o razonable.
 13. **"Descargar mis datos"** es `GET /api/v1/me/export` (JSON sin contraseñas ni tokens). En
     la app se comparte con el menú del sistema (Compartir), que funciona en Expo Go sin
     permisos de archivos.
+
+## Google Maps
+
+14. **La llave se entrega desde el backend** (`GOOGLE_MAPS_API_KEY` en `/config/public`) en vez
+    de `VITE_GOOGLE_MAPS_API_KEY` / `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY`: una sola configuración,
+    y cambiarla no exige recompilar el panel ni la app. Es una llave de navegador (pública por
+    diseño) protegida con restricciones por dominio y por API (docs/google-maps.md).
+15. **App móvil: Maps JavaScript API dentro del WebView actual**, no `react-native-maps`: en
+    Expo Go, `react-native-maps` con Google en Android requiere su propia llave nativa en una
+    build propia; el WebView funciona igual en Expo Go, Android e iOS y comparte la llave.
+16. **Panel: `@googlemaps/js-api-loader` + `terra-draw-google-maps-adapter`** en lugar de
+    `@vis.gl/react-google-maps`: el mapa del panel ya era imperativo (MapLibre) y así ambos
+    proveedores comparten la misma interfaz (`onMapReady` con `createAdapter` y `fitBounds`) y
+    la edición de colonias y rutas sigue igual.
+17. **Map ID**: los marcadores avanzados (camión animado) y el modo oscuro de Google requieren un
+    Map ID. Se agregó `GOOGLE_MAPS_MAP_ID`; si está vacío se usa `DEMO_MAP_ID` (válido solo
+    para pruebas).
+18. **Respaldo automático a MapLibre** si no hay llave, si Google la rechaza
+    (`gm_authFailure`) o si el celular está sin conexión.
