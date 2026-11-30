@@ -72,6 +72,11 @@ meRoutes.patch(
   meController.updatePreferences,
 );
 meRoutes.put('/password', validate({ body: passwordChangeSchema }), meController.changePassword);
+meRoutes.put(
+  '/privacy',
+  validate({ body: z.object({ version: z.string().min(1).max(20) }) }),
+  meController.acceptPrivacy,
+);
 meRoutes.get('/sessions', meController.listSessions);
 meRoutes.delete('/sessions/:id', validate({ params: sessionParams }), meController.closeSession);
 

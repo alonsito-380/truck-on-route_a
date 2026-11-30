@@ -68,9 +68,7 @@ describe('useColoniaLive', () => {
     await waitFor(() => expect(result.current.live.eta.colonia.etaSeconds).toBe(300));
     expect(result.current.live.truck.progressM).toBe(400);
 
-    await act(async () =>
-      mockHandlers['truck:status']({ truckId: 7, displayStatus: 'no_signal' }),
-    );
+    await act(async () => mockHandlers['truck:status']({ truckId: 7, displayStatus: 'no_signal' }));
     await waitFor(() => expect(result.current.live.etaMayBeInaccurate).toBe(true));
   });
 

@@ -10,7 +10,9 @@ import { OfflineBanner } from '../../components/ui/OfflineBanner';
 import { Screen } from '../../components/ui/Screen';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { StatusBadge } from '../../components/ui/StatusBadge';
+import { useDriverLocationBackup } from '../../hooks/useDriverLocationBackup';
 import { useDriverOffline } from '../../hooks/useDriverOffline';
+import { useOwnTruckPosition } from '../../hooks/useOwnTruckPosition';
 import { getPublicConfig } from '../../services/config';
 import { formatDateTime, formatLongDate } from '../../services/etaFormat';
 import { shortTime } from '../../services/reminders';
@@ -35,6 +37,38 @@ function TruckRow({ truck }) {
   );
 }
 
+const BACKUP_TEXT = {
+  asking: { icon: 'gps-not-fixed', text: 'Pidiendo permiso de ubicación…' },
+  device: { icon: 'gps-fixed', text: 'El GPS del camión está enviando la ubicación.' },
+  phone: {
+    icon: 'smartphone',
+    text: 'El GPS del camión no responde: tu celular envía la ubicación como respaldo. Mantén esta pantalla abierta.',
+  },
+  denied: {
+    icon: 'location-disabled',
+    text: 'Sin permiso de ubicación: si falla el GPS del camión no habrá respaldo. Actívalo en Ajustes del teléfono.',
+  },
+  error: {
+    icon: 'sync-problem',
+    text: 'No se pudo enviar la ubicación de respaldo; se reintentará.',
+  },
+};
+
+/** Explains what the phone backup is doing (only during an assignment). */
+function LocationBackupNotice({ state }) {
+  const info = BACKUP_TEXT[state];
+  if (!info) return null;
+  return (
+    <Card className="flex-row items-center gap-3" accessibilityLiveRegion="polite">
+      <Icon
+        name={info.icon}
+        className={state === 'phone' || state === 'denied' ? 'text-warning' : 'text-primary'}
+      />
+      <Text className="flex-1 font-sans text-body text-on-surface">{info.text}</Text>
+    </Card>
+  );
+}
+
 /** "Hoy" (FR-040/041): status, truck, today's route and colonias, from the current assignment. */
 export default function DriverTodayScreen() {
   const { bundle, stale, loading, error, refresh } = useDriverOffline();
@@ -46,6 +80,9 @@ export default function DriverTodayScreen() {
   const today = bundle?.today;
   const path = today?.serviceToday ? today.route.path : null;
   const bounds = useMemo(() => (path?.coordinates?.length ? boundsOf(path) : null), [path]);
+  const onAssignment = status?.status === 'active';
+  const backup = useDriverLocationBackup(onAssignment && !offline);
+  const liveTruck = useOwnTruckPosition(today?.truck?.id);
 
   if (loading && !bundle) {
     return (
@@ -76,6 +113,7 @@ export default function DriverTodayScreen() {
       <ScreenHeader title="Hoy" />
       {offline ? <OfflineBanner message="Sin conexión: mostrando datos guardados" /> : null}
       <StatusBadge status={active ? 'active' : 'inactive'} />
+      {active ? <LocationBackupNotice state={backup} /> : null}
 
       {!active || !today ? (
         <EmptyState
@@ -119,6 +157,7 @@ export default function DriverTodayScreen() {
               config={config.data}
               offline={offline}
               route={path}
+              truck={liveTruck}
               bounds={bounds}
               accessibilityLabel={`Mapa del recorrido de la ${today.route.name}`}
             />

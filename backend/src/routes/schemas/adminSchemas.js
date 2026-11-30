@@ -22,6 +22,11 @@ export const pageQuery = z.object({
 
 // --- Trucks and GPS devices ---
 
+export const truckListQuery = pageQuery.extend({
+  q: z.string().trim().max(60).optional(),
+  displayStatus: z.enum(['on_route', 'no_signal', 'out_of_service', 'idle']).optional(),
+});
+
 const economicNumber = name('el número económico', 20);
 const plates = name('las placas', 15).transform((value) => value.toUpperCase());
 const deviceUid = name('el identificador del GPS', 64);

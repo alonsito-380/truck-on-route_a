@@ -1,78 +1,206 @@
+import { useEffect, useState } from 'react';
 import {
   MdAltRoute,
   MdCalendarMonth,
+  MdClose,
+  MdDashboard,
   MdHelpOutline,
   MdHistory,
   MdLocalShipping,
   MdLogout,
-  MdMap,
+  MdMenu,
   MdPeople,
   MdPersonPin,
   MdSettings,
   MdTravelExplore,
 } from 'react-icons/md';
-import { NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import logoMark from '../../assets/logo-mark.svg';
 import { useSession } from '../../hooks/useSession';
-import { Button } from '../ui/Button';
+import { ThemeSwitch } from '../ui/ThemeSwitch';
 
 const MENU = [
-  { to: '/', label: 'Monitoreo', icon: MdMap, end: true },
-  { to: '/camiones', label: 'Camiones', icon: MdLocalShipping },
-  { to: '/choferes', label: 'Choferes', icon: MdPersonPin },
-  { to: '/colonias', label: 'Colonias', icon: MdTravelExplore },
-  { to: '/rutas', label: 'Rutas', icon: MdAltRoute },
-  { to: '/horarios', label: 'Horarios', icon: MdCalendarMonth },
-  { to: '/usuarios', label: 'Usuarios', icon: MdPeople },
-  { to: '/ayuda', label: 'Ayuda', icon: MdHelpOutline },
-  { to: '/auditoria', label: 'Auditoría', icon: MdHistory },
-  { to: '/configuracion', label: 'Configuración', icon: MdSettings },
+  {
+    group: 'Operación',
+    items: [
+      { to: '/', label: 'Inicio', icon: MdDashboard, end: true },
+      { to: '/camiones', label: 'Camiones', icon: MdLocalShipping },
+      { to: '/choferes', label: 'Choferes', icon: MdPersonPin },
+      { to: '/rutas', label: 'Rutas', icon: MdAltRoute },
+      { to: '/horarios', label: 'Horarios', icon: MdCalendarMonth },
+      { to: '/colonias', label: 'Colonias', icon: MdTravelExplore },
+    ],
+  },
+  {
+    group: 'Ciudadanía',
+    items: [
+      { to: '/usuarios', label: 'Usuarios', icon: MdPeople },
+      { to: '/ayuda', label: 'Ayuda', icon: MdHelpOutline },
+    ],
+  },
+  {
+    group: 'Sistema',
+    items: [
+      { to: '/auditoria', label: 'Auditoría', icon: MdHistory },
+      { to: '/configuracion', label: 'Configuración', icon: MdSettings },
+    ],
+  },
 ];
 
-/** Fixed side menu with the brand, top bar with the admin's name and Cerrar sesión. */
-export function AdminLayout() {
-  const { user, signOut } = useSession();
+const initials = (name = '') =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+
+function Brand() {
   return (
-    <div className="flex min-h-screen min-w-[1280px]">
-      <aside className="flex w-64 shrink-0 flex-col gap-6 border-r border-divider bg-surface p-4">
-        <div className="flex items-center gap-3 px-2">
-          <img src={logoMark} alt="" className="size-10" />
-          <span className="text-lg font-bold text-primary">Truck On Route</span>
-        </div>
-        <nav aria-label="Menú principal">
-          <ul className="flex flex-col gap-1">
-            {MENU.map(({ to, label, icon: IconComponent, end }) => (
+    <Link to="/" className="flex items-center gap-3 rounded-control px-2 py-1">
+      <img src={logoMark} alt="" className="size-10" />
+      <span className="flex flex-col leading-tight">
+        <span className="text-lg font-bold text-on-surface">Truck On Route</span>
+        <span className="text-xs font-bold uppercase tracking-wide text-on-surface-variant">
+          Huauchinango
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+function Navigation({ onNavigate }) {
+  return (
+    <nav aria-label="Menú principal" className="flex flex-col gap-5">
+      {MENU.map(({ group, items }) => (
+        <div key={group} className="flex flex-col gap-1">
+          <p className="px-3 text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+            {group}
+          </p>
+          <ul className="flex flex-col gap-0.5">
+            {items.map(({ to, label, icon: IconComponent, end }) => (
               <li key={to}>
                 <NavLink
                   to={to}
                   end={end}
+                  onClick={onNavigate}
                   className={({ isActive }) =>
-                    `flex min-h-11 items-center gap-3 rounded-control px-3 font-bold ${
+                    `group flex min-h-11 items-center gap-3 rounded-control px-3 font-bold transition-colors motion-reduce:transition-none ${
                       isActive
-                        ? 'bg-primary-container text-on-primary-container'
-                        : 'text-on-surface-variant hover:bg-surface-variant'
+                        ? 'bg-primary text-on-primary shadow-[var(--shadow-card)]'
+                        : 'text-on-surface-variant hover:bg-surface-variant hover:text-on-surface'
                     }`
                   }
                 >
-                  <IconComponent aria-hidden className="size-6" />
+                  <IconComponent aria-hidden className="size-5 shrink-0" />
                   {label}
                 </NavLink>
               </li>
             ))}
           </ul>
-        </nav>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+/**
+ * Panel frame: side menu grouped by area (a drawer below 1024 px), top bar with the theme
+ * switch and the admin's name, and a footer with the privacy notice link.
+ */
+export function AdminLayout() {
+  const { user, signOut } = useSession();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+    const onKey = (event) => event.key === 'Escape' && setDrawerOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [drawerOpen]);
+
+  return (
+    <div className="flex min-h-screen bg-background">
+      <aside className="sticky top-0 hidden h-screen w-68 shrink-0 flex-col gap-6 overflow-y-auto border-r border-divider bg-surface p-4 lg:flex">
+        <Brand />
+        <Navigation />
       </aside>
+
+      {drawerOpen ? (
+        <div
+          className="fixed inset-0 z-40 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menú"
+        >
+          <button
+            type="button"
+            aria-label="Cerrar menú"
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setDrawerOpen(false)}
+          />
+          <aside className="relative flex h-full w-72 flex-col gap-6 overflow-y-auto bg-surface p-4 shadow-[var(--shadow-raised)]">
+            <div className="flex items-center justify-between">
+              <Brand />
+              <button
+                type="button"
+                aria-label="Cerrar menú"
+                onClick={() => setDrawerOpen(false)}
+                className="flex size-11 items-center justify-center rounded-control hover:bg-surface-variant"
+              >
+                <MdClose aria-hidden className="size-6" />
+              </button>
+            </div>
+            <Navigation key={location.pathname} onNavigate={() => setDrawerOpen(false)} />
+          </aside>
+        </div>
+      ) : null}
+
       {/* min-w-0 lets wide tables scroll inside their own box instead of widening the page. */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-end gap-4 border-b border-divider bg-surface px-6 py-3">
-          <span className="text-on-surface-variant">{user?.fullName}</span>
-          <Button variant="ghost" icon={MdLogout} onClick={signOut}>
-            Cerrar sesión
-          </Button>
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-divider bg-surface/90 px-4 py-2.5 backdrop-blur lg:px-6">
+          <button
+            type="button"
+            aria-label="Abrir menú"
+            onClick={() => setDrawerOpen(true)}
+            className="flex size-11 items-center justify-center rounded-control hover:bg-surface-variant lg:hidden"
+          >
+            <MdMenu aria-hidden className="size-6" />
+          </button>
+          <div className="flex-1" />
+          <ThemeSwitch />
+          <div className="flex items-center gap-2 rounded-full bg-surface-variant py-1 pl-1 pr-3">
+            <span
+              aria-hidden
+              className="flex size-8 items-center justify-center rounded-full bg-primary text-sm font-bold text-on-primary"
+            >
+              {initials(user?.fullName)}
+            </span>
+            <span className="hidden max-w-48 truncate text-sm font-bold sm:inline">
+              {user?.fullName}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={signOut}
+            className="flex min-h-11 items-center gap-2 rounded-control px-3 font-bold text-primary hover:bg-surface-variant"
+          >
+            <MdLogout aria-hidden className="size-5" />
+            <span className="hidden sm:inline">Cerrar sesión</span>
+          </button>
         </header>
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 lg:p-6">
           <Outlet />
         </main>
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-divider px-4 py-3 text-sm text-on-surface-variant lg:px-6">
+          <span>
+            © {new Date().getFullYear()} Truck On Route · Servicio de Limpia de Huauchinango
+          </span>
+          <Link to="/privacidad" className="font-bold text-primary underline">
+            Aviso de privacidad
+          </Link>
+        </footer>
       </div>
     </div>
   );

@@ -34,7 +34,18 @@ async function findOrFail(id) {
 }
 
 export async function list(req, res) {
-  const trucks = (await truckModel.list()).map(withStatus);
+  const { q, displayStatus: status } = req.valid.query;
+  const needle = q?.toLowerCase();
+  const trucks = (await truckModel.list())
+    .map(withStatus)
+    .filter((t) => !status || t.displayStatus === status)
+    .filter(
+      (t) =>
+        !needle ||
+        [t.economicNumber, t.plates, t.device?.deviceUid, t.route?.name, t.driver?.fullName].some(
+          (value) => value?.toLowerCase().includes(needle),
+        ),
+    );
   return res.json(paginate(trucks, req.valid.query));
 }
 

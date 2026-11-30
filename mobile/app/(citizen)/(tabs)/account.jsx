@@ -11,6 +11,7 @@ import { SegmentedControl } from '../../../components/ui/SegmentedControl';
 import { useSessionStore } from '../../../hooks/useSessionStore';
 import { useThemePreference } from '../../../hooks/useThemePreference';
 import { api } from '../../../services/api';
+import { shareMyData } from '../../../services/dataExport';
 import {
   NOTIFICATIONS_UNAVAILABLE_MESSAGE,
   notificationsAvailable,
@@ -97,11 +98,29 @@ export default function AccountScreen() {
           subtitle="Dispositivos donde entraste"
           onPress={() => router.push('/sessions')}
         />
+      </Section>
+
+      <Section title="Privacidad">
         <ListRow
           icon="privacy-tip"
           title="Aviso de privacidad"
-          subtitle="Cómo usamos tus datos"
+          subtitle="Cómo usamos y protegemos tus datos"
           onPress={() => setPrivacyOpen(true)}
+        />
+        <ListRow
+          icon="download"
+          title="Descargar mis datos"
+          subtitle="Una copia de toda tu información"
+          onPress={() =>
+            shareMyData().catch((error) => Alert.alert('No se pudieron obtener', error.message))
+          }
+        />
+        <ListRow
+          icon="delete-forever"
+          title="Eliminar mi cuenta"
+          subtitle="Borra tus datos de forma permanente"
+          onPress={() => router.push('/delete-account')}
+          danger
         />
       </Section>
 
@@ -127,13 +146,6 @@ export default function AccountScreen() {
 
       <Section title="Sesión">
         <ListRow icon="logout" title="Cerrar sesión" onPress={signOut} />
-        <ListRow
-          icon="delete-forever"
-          title="Eliminar cuenta"
-          subtitle="Borra tus datos de forma permanente"
-          onPress={() => router.push('/delete-account')}
-          danger
-        />
       </Section>
 
       <PrivacyNoticeModal visible={privacyOpen} onClose={() => setPrivacyOpen(false)} />

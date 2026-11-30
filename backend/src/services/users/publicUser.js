@@ -12,6 +12,11 @@ export function toPublicUser(user, address) {
       remindersEnabled: user.remindersEnabled,
       theme: user.theme,
     },
+    // Accepted privacy notice; the app asks again when the current version is different.
+    privacy: {
+      version: user.privacyVersion ?? null,
+      acceptedAt: user.privacyAcceptedAt ? new Date(user.privacyAcceptedAt).toISOString() : null,
+    },
   };
   if (address !== undefined) result.address = address;
   return result;

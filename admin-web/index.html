@@ -2,9 +2,19 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Truck On Route: monitoreo del servicio de recolección de basura de Huauchinango, Puebla." />
+    <meta name="theme-color" content="#0b6e35" />
     <title>Truck On Route · Panel</title>
+    <script>
+      // Applies the saved theme before the first paint (useColorScheme.js keeps it in sync).
+      try {
+        var t = localStorage.getItem('tor-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

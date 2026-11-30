@@ -23,12 +23,18 @@ export function isExpoGo() {
 function loadLocalOnly() {
   const { setNotificationHandler } = require('expo-notifications/build/NotificationsHandler');
   const permissions = require('expo-notifications/build/NotificationPermissions');
-  const { setNotificationChannelAsync } = require('expo-notifications/build/setNotificationChannelAsync');
-  const { scheduleNotificationAsync } = require('expo-notifications/build/scheduleNotificationAsync');
+  const {
+    setNotificationChannelAsync,
+  } = require('expo-notifications/build/setNotificationChannelAsync');
+  const {
+    scheduleNotificationAsync,
+  } = require('expo-notifications/build/scheduleNotificationAsync');
   const {
     cancelAllScheduledNotificationsAsync,
   } = require('expo-notifications/build/cancelAllScheduledNotificationsAsync');
-  const { AndroidImportance } = require('expo-notifications/build/NotificationChannelManager.types');
+  const {
+    AndroidImportance,
+  } = require('expo-notifications/build/NotificationChannelManager.types');
   const { SchedulableTriggerInputTypes } = require('expo-notifications/build/Notifications.types');
   return {
     setNotificationHandler,

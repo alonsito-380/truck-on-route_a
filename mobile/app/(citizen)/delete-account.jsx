@@ -78,7 +78,13 @@ export default function DeleteAccountScreen() {
             secure
             autoComplete="current-password"
           />
-          <AppButton label="Eliminar cuenta" icon="delete-forever" variant="danger" loading={deleting} onPress={confirm} />
+          <AppButton
+            label="Eliminar cuenta"
+            icon="delete-forever"
+            variant="danger"
+            loading={deleting}
+            onPress={confirm}
+          />
         </Card>
       </Screen>
     </KeyboardAvoidingView>

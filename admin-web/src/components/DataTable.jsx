@@ -21,9 +21,15 @@ export function DataTable({
 }) {
   if (loading) {
     return (
-      <p role="status" className="rounded-card bg-surface p-6 text-on-surface-variant">
-        Cargando…
-      </p>
+      <div
+        role="status"
+        aria-label="Cargando"
+        className="flex flex-col gap-2 rounded-card bg-surface p-4 shadow-[var(--shadow-card)]"
+      >
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="h-12 animate-pulse rounded-control bg-surface-variant" />
+        ))}
+      </div>
     );
   }
   if (error) {
@@ -38,11 +44,11 @@ export function DataTable({
   const pages = page ? Math.max(1, Math.ceil(page.total / page.pageSize)) : 1;
   return (
     <div className="flex flex-col gap-3">
-      <div className="overflow-x-auto rounded-card bg-surface">
+      <div className="overflow-x-auto rounded-card bg-surface shadow-[var(--shadow-card)]">
         <table className="w-full border-collapse text-left">
           {caption ? <caption className="sr-only">{caption}</caption> : null}
           <thead>
-            <tr className="border-b border-divider text-sm text-on-surface-variant">
+            <tr className="border-b border-divider bg-surface-variant/60 text-xs uppercase tracking-wide text-on-surface-variant">
               {columns.map((column) => (
                 <th key={column.key} scope="col" className={`px-4 py-3 ${column.className ?? ''}`}>
                   {column.header}

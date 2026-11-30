@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { MdAdd, MdDelete, MdEdit, MdKey, MdLocalShipping } from 'react-icons/md';
 import { ConfirmDialog, Dialog } from '../components/ConfirmDialog';
 import { DataTable } from '../components/DataTable';
+import { FormField } from '../components/FormField';
 import { DeviceKeyDialog } from '../components/trucks/DeviceKeyDialog';
 import { TruckForm } from '../components/trucks/TruckForm';
 import { TRUCK_STATUS_LABELS } from '../components/trucks/truckStatus';
@@ -16,13 +17,24 @@ const PAGE_SIZE = 25;
 export default function TrucksPage() {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
+  const [filters, setFilters] = useState({ q: '', displayStatus: '' });
+  const setFilter = (field) => (event) => {
+    setPage(1);
+    setFilters((current) => ({ ...current, [field]: event.target.value }));
+  };
   // { type: 'create' | 'edit' | 'retire' | 'rotate' | 'key', truck?, deviceKey? }
   const [dialog, setDialog] = useState(null);
   const close = () => setDialog(null);
 
   const trucks = useQuery({
-    queryKey: ['admin', 'trucks', page],
-    queryFn: () => api.get(`/admin/trucks?page=${page}&pageSize=${PAGE_SIZE}`),
+    queryKey: ['admin', 'trucks', page, filters],
+    queryFn: () => {
+      const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
+      if (filters.q.trim()) params.set('q', filters.q.trim());
+      if (filters.displayStatus) params.set('displayStatus', filters.displayStatus);
+      return api.get(`/admin/trucks?${params}`);
+    },
+    placeholderData: (previous) => previous,
   });
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['admin'] });
 
@@ -135,6 +147,28 @@ export default function TrucksPage() {
         <Button icon={MdAdd} onClick={() => open('create')}>
           Registrar camión
         </Button>
+      </div>
+      <div className="grid gap-3 md:grid-cols-3">
+        <FormField
+          id="trucks-q"
+          label="Buscar por número, placas, GPS, ruta o chofer"
+          type="search"
+          value={filters.q}
+          onChange={setFilter('q')}
+        />
+        <FormField
+          id="trucks-status"
+          as="select"
+          label="Estado"
+          value={filters.displayStatus}
+          onChange={setFilter('displayStatus')}
+        >
+          <option value="">Todos</option>
+          <option value="on_route">En ruta</option>
+          <option value="no_signal">Sin señal</option>
+          <option value="idle">Detenido</option>
+          <option value="out_of_service">Fuera de servicio</option>
+        </FormField>
       </div>
       {toggleDevice.error ? (
         <p role="alert" className="rounded-control bg-danger-container p-3 text-danger">

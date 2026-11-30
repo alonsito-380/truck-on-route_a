@@ -5,6 +5,7 @@ import * as userModel from '../models/userModel.js';
 import { AppError } from '../middlewares/errorHandler.js';
 import { deleteAccount } from '../services/account/accountDeletionService.js';
 import { exportUserData } from '../services/account/dataExportService.js';
+import { getPrivacyNotice } from '../services/settings/privacyNotice.js';
 import * as profileService from '../services/account/profileService.js';
 import { toPublicUser } from '../services/users/publicUser.js';
 import { disconnectSession } from '../sockets/emitters.js';
@@ -89,4 +90,16 @@ export async function deleteMe(req, res) {
 export async function exportData(req, res) {
   res.set('Cache-Control', 'no-store');
   return res.json(await exportUserData(req.user.id));
+}
+
+/** PUT /me/privacy: records that the user accepted the current privacy notice version. */
+export async function acceptPrivacy(req, res) {
+  const notice = await getPrivacyNotice();
+  if (req.valid.body.version !== notice.version) {
+    throw new AppError(409, 'PRIVACY_VERSION_CHANGED', 'El aviso cambió; léelo de nuevo', {
+      version: 'No es la versión vigente',
+    });
+  }
+  await userModel.setPrivacyAcceptance(req.user.id, notice.version, new Date());
+  return res.json(await currentUser(req.user.id));
 }

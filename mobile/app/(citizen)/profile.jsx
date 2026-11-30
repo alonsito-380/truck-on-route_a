@@ -1,6 +1,13 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  Text,
+  View,
+} from 'react-native';
 import { AddressEditor } from '../../components/AddressEditor';
 import { ProfilePhoto } from '../../components/ProfilePhoto';
 import { AppButton } from '../../components/ui/AppButton';

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Alert, Text } from 'react-native';
+import { PrivacyNoticeModal } from '../../components/PrivacyNoticeModal';
 import { AppButton } from '../../components/ui/AppButton';
 import { Card } from '../../components/ui/Card';
 import { ListRow } from '../../components/ui/ListRow';
@@ -8,6 +9,7 @@ import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { useDriverOffline } from '../../hooks/useDriverOffline';
 import { useSessionStore } from '../../hooks/useSessionStore';
 import { api } from '../../services/api';
+import { shareMyData } from '../../services/dataExport';
 import {
   NOTIFICATIONS_UNAVAILABLE_MESSAGE,
   loadNotifications,
@@ -24,6 +26,7 @@ export default function DriverSettingsScreen() {
   const { bundle } = useDriverOffline();
   const [saving, setSaving] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const enabled = user?.preferences?.remindersEnabled !== false;
 
   async function toggleReminders(value) {
@@ -74,6 +77,23 @@ export default function DriverSettingsScreen() {
           }}
         />
       </Card>
+      <Card>
+        <ListRow
+          icon="privacy-tip"
+          title="Aviso de privacidad"
+          subtitle="Incluye cómo usamos la ubicación durante tu turno"
+          onPress={() => setPrivacyOpen(true)}
+        />
+        <ListRow
+          icon="download"
+          title="Descargar mis datos"
+          subtitle="Una copia de tu información"
+          onPress={() =>
+            shareMyData().catch((error) => Alert.alert('No se pudieron obtener', error.message))
+          }
+        />
+      </Card>
+      <PrivacyNoticeModal visible={privacyOpen} onClose={() => setPrivacyOpen(false)} />
       <AppButton
         label="Cerrar sesión"
         icon="logout"

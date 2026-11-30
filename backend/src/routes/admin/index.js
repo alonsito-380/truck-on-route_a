@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as assignmentController from '../../controllers/admin/assignmentController.js';
 import * as auditController from '../../controllers/admin/auditController.js';
+import * as dashboardController from '../../controllers/admin/dashboardController.js';
 import * as coloniaController from '../../controllers/admin/coloniaController.js';
 import * as driverController from '../../controllers/admin/driverController.js';
 import * as helpAdminController from '../../controllers/admin/helpAdminController.js';
@@ -18,7 +19,7 @@ import * as s from '../schemas/adminSchemas.js';
 const byId = validate({ params: s.idParams });
 
 const trucks = Router();
-trucks.get('/', validate({ query: s.pageQuery }), truckController.list);
+trucks.get('/', validate({ query: s.truckListQuery }), truckController.list);
 trucks.post('/', validate({ body: s.truckCreateBody }), truckController.create);
 trucks.get('/:id', byId, truckController.getById);
 trucks.patch(
@@ -105,6 +106,7 @@ adminRoutes.use('/drivers', drivers);
 adminRoutes.use('/colonias', colonias);
 adminRoutes.use('/routes', routes);
 adminRoutes.get('/monitor/trucks', monitorController.trucks);
+adminRoutes.get('/dashboard', (req, res) => dashboardController.summary(req, res));
 adminRoutes.get('/auditLogs', validate({ query: s.auditQuery }), auditController.list);
 adminRoutes.get('/auditLogs/actions', auditController.actions);
 adminRoutes.use('/users', users);

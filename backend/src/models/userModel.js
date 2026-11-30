@@ -207,3 +207,12 @@ export async function anonymize(conn, id, at = new Date()) {
     conn,
   );
 }
+
+/** Records the accepted privacy notice (version and moment). */
+export async function setPrivacyAcceptance(id, version, at) {
+  await execute('UPDATE users SET privacy_version = ?, privacy_accepted_at = ? WHERE id = ?', [
+    version,
+    at,
+    id,
+  ]);
+}

@@ -8,6 +8,7 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import HelpContentPage from './pages/HelpContentPage';
 import LoginPage from './pages/LoginPage';
 import MonitorPage from './pages/MonitorPage';
+import PrivacyPage from './pages/PrivacyPage';
 import RoutesPage from './pages/RoutesPage';
 import SchedulesPage from './pages/SchedulesPage';
 import SettingsPage from './pages/SettingsPage';
@@ -17,6 +18,7 @@ import UsersPage from './pages/UsersPage';
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/recuperar', element: <ForgotPasswordPage /> },
+  { path: '/privacidad', element: <PrivacyPage /> },
   {
     element: <ProtectedRoute />,
     children: [
