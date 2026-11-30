@@ -2,6 +2,7 @@ import { Link } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
 import { BrandHeader } from '../../components/BrandHeader';
+import { PrivacyNoticeModal } from '../../components/PrivacyNoticeModal';
 import { AppButton } from '../../components/ui/AppButton';
 import { Card } from '../../components/ui/Card';
 import { Screen } from '../../components/ui/Screen';
@@ -24,6 +25,7 @@ export default function LoginScreen() {
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
 
   const update = (field) => (value) => setForm((current) => ({ ...current, [field]: value }));
 
@@ -113,6 +115,16 @@ export default function LoginScreen() {
             </Text>
           </Pressable>
         </Link>
+        <Pressable
+          onPress={() => setPrivacyOpen(true)}
+          accessibilityRole="link"
+          className="min-h-touch items-center justify-center"
+        >
+          <Text className="font-sans text-caption text-on-surface-variant underline">
+            Aviso de privacidad
+          </Text>
+        </Pressable>
+        <PrivacyNoticeModal visible={privacyOpen} onClose={() => setPrivacyOpen(false)} />
       </Screen>
     </KeyboardAvoidingView>
   );

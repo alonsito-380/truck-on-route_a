@@ -17,7 +17,7 @@ function boundsOf(zone) {
  * Map of the selected colonia: its zone, the route and the moving truck only when a truck is
  * assigned (FR-016, FR-017), and the home marker. The "Centrar" button fits the colonia again.
  */
-export function TruckMap({ live, zone, home, config, offline }) {
+export function TruckMap({ live, zone, home, config, offline, controlsTop = 16 }) {
   const [recenterCount, setRecenterCount] = useState(0);
   const tracking = live?.state === 'tracking';
   const position = tracking ? live.truck.position : null;
@@ -57,12 +57,14 @@ export function TruckMap({ live, zone, home, config, offline }) {
         home={homePoint}
         bounds={fit?.bounds}
         accessibilityLabel="Mapa de tu colonia con el camión de recolección"
+        controlsTop={controlsTop}
       />
       <Pressable
         onPress={() => setRecenterCount((count) => count + 1)}
         accessibilityRole="button"
         accessibilityLabel="Centrar en mi colonia"
-        className="absolute right-4 top-4 h-12 w-12 items-center justify-center rounded-full bg-surface shadow-md active:bg-surface-variant dark:shadow-none"
+        style={{ top: controlsTop }}
+        className="absolute right-4 h-12 w-12 items-center justify-center rounded-full bg-surface shadow-md active:bg-surface-variant dark:shadow-none"
       >
         <Icon name="center-focus-strong" className="text-primary" />
       </Pressable>

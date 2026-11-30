@@ -17,14 +17,15 @@ const MAPLIBRE_SOURCE = { html: MAP_HTML };
 const FIRST_COMMANDS = ['setTheme', 'setView', 'setStyle'];
 
 /** Pill button that switches between the street map and the satellite imagery. */
-function BaseLayerToggle({ base, onChange }) {
+function BaseLayerToggle({ base, onChange, top = 12 }) {
   const satellite = base === 'satellite';
   return (
     <Pressable
       onPress={() => onChange(satellite ? 'streets' : 'satellite')}
       accessibilityRole="button"
       accessibilityLabel={satellite ? 'Ver mapa de calles' : 'Ver vista satélite'}
-      className="absolute left-3 top-3 min-h-touch flex-row items-center gap-2 rounded-full bg-surface px-4 shadow-md active:bg-surface-variant dark:shadow-none"
+      style={{ top }}
+      className="absolute left-3 min-h-touch flex-row items-center gap-2 rounded-full bg-surface px-4 shadow-md active:bg-surface-variant dark:shadow-none"
     >
       <Icon name={satellite ? 'map' : 'satellite'} className="text-primary" />
       <Text className="font-sans-bold text-caption text-on-surface">
@@ -98,6 +99,7 @@ function MapPage({
   onPinMoved,
   className = 'flex-1',
   accessibilityLabel = 'Mapa',
+  controlsTop = 12,
 }) {
   const webview = useRef(null);
   const ready = useRef(false);
@@ -175,7 +177,9 @@ function MapPage({
         accessibilityLabel={accessibilityLabel}
         className="flex-1"
       />
-      {satellite && !offline ? <BaseLayerToggle base={base} onChange={setBase} /> : null}
+      {satellite && !offline ? (
+        <BaseLayerToggle base={base} onChange={setBase} top={controlsTop} />
+      ) : null}
     </View>
   );
 }

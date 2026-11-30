@@ -29,7 +29,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Usamos tu ubicación solo para centrar el mapa y detectar tu colonia. No guardamos tu ubicación."
+          "locationWhenInUsePermission": "Usamos tu ubicación para detectar tu colonia (no la guardamos) y, si eres chofer, como respaldo del GPS del camión mientras tienes abierta la pantalla de tu turno."
         }
       ],
       "expo-secure-store",

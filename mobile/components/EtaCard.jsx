@@ -1,4 +1,5 @@
 import { ActivityIndicator, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useThrottledValue } from '../hooks/useTimers';
 import { formatAgo, formatEta, formatNextService, formatPassed } from '../services/etaFormat';
 import { AppButton } from './ui/AppButton';
@@ -106,10 +107,17 @@ export function EtaCard({ live, coloniaName, isLoading, error, onRetry, now = ne
     );
   }
 
+  // Bottom sheet over the map; it slides in (Reanimated respects the system's reduced motion).
   return (
-    <View className="gap-1 rounded-t-card bg-surface px-5 pb-4 pt-5 shadow-lg dark:shadow-none">
-      <Text className="font-sans text-caption text-on-surface-variant">{coloniaName}</Text>
-      {content}
-    </View>
+    <Animated.View entering={FadeInDown.duration(320)}>
+      <View className="gap-2 rounded-t-[28px] bg-surface px-5 pb-5 pt-3 shadow-2xl dark:shadow-none">
+        <View className="h-1.5 w-12 self-center rounded-full bg-divider" />
+        <View className="flex-row items-center gap-1.5">
+          <Icon name="place" size={18} className="text-primary" />
+          <Text className="font-sans-bold text-caption text-on-surface-variant">{coloniaName}</Text>
+        </View>
+        {content}
+      </View>
+    </Animated.View>
   );
 }
