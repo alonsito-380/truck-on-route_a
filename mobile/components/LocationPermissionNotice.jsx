@@ -35,7 +35,7 @@ export function LocationPermissionNotice({ permission, onAllow, onSkip }) {
             label="Abrir ajustes"
             variant="secondary"
             icon="settings"
-            onPress={() => Linking.openSettings()}
+            onPress={() => Linking.openSettings().catch(() => {})}
           />
         </>
       ) : (

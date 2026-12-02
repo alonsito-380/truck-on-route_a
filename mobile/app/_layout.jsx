@@ -13,7 +13,11 @@ import { useSessionRevoked } from '../hooks/useSessionRevoked';
 import { SocketProvider } from '../hooks/useSocket';
 import { useSessionStore } from '../hooks/useSessionStore';
 
-SplashScreen.preventAutoHideAsync();
+// If this section fails, show "Algo salió mal · Reintentar" instead of the red screen.
+export { ErrorBoundary } from '../components/ErrorScreen';
+
+// May reject if the splash screen is already gone (fast refresh); that is harmless.
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30 * 1000 } },
@@ -38,7 +42,7 @@ export default function RootLayout() {
   const ready = fontsLoaded && status !== 'loading';
 
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
+    if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
 
   // The splash screen stays up until the font and the saved session are loaded.

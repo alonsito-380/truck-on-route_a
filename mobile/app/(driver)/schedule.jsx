@@ -39,7 +39,12 @@ export default function DriverScheduleScreen() {
                 </Text>
                 <Text className="font-sans text-caption text-on-surface-variant">
                   {day.works
-                    ? `${day.route.name} · Camión ${day.truck.economicNumber}`
+                    ? [
+                        day.route?.name,
+                        day.truck?.economicNumber && `Camión ${day.truck.economicNumber}`,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ') || 'Trabajas'
                     : 'Descansas'}
                 </Text>
               </View>

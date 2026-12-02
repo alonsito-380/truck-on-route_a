@@ -5,6 +5,9 @@ import { Card } from '../components/ui/Card';
 import { Screen } from '../components/ui/Screen';
 import { useSessionStore } from '../hooks/useSessionStore';
 
+// If this section fails, show "Algo salió mal · Reintentar" instead of the red screen.
+export { ErrorBoundary } from '../components/ErrorScreen';
+
 /** Administrators manage the system from the web panel; the app only tells them so. */
 export default function AdminNoticeScreen() {
   const signOut = useSessionStore((state) => state.signOut);

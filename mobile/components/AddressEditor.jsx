@@ -86,13 +86,18 @@ export function AddressEditor({ address, onSaved }) {
         addressText: text.trim(),
         location: { type: 'Point', coordinates: [point.lng, point.lat] },
       });
-      setColonia(result.address.colonia);
+      const saved = result?.address ?? {
+        addressText: text.trim(),
+        location: { type: 'Point', coordinates: [point.lng, point.lat] },
+        colonia: null,
+      };
+      setColonia(saved.colonia ?? null);
       setMessage(
-        result.address.colonia
-          ? `Domicilio guardado en la colonia ${result.address.colonia.name}`
+        saved.colonia
+          ? `Domicilio guardado en la colonia ${saved.colonia.name}`
           : 'Domicilio guardado. No está dentro de ninguna colonia registrada.',
       );
-      onSaved?.(result.address);
+      onSaved?.(saved);
     } catch (saveError) {
       setError(saveError.fields?.addressText ?? saveError.message);
     } finally {

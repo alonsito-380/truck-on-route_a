@@ -37,6 +37,9 @@ export default function HelpScreen() {
     queryFn: () => api.get('/help/contact'),
   });
   const [openId, setOpenId] = useState(null);
+  const faqList = Array.isArray(faqs.data) ? faqs.data : [];
+  const phone = contact.data?.phone;
+  const email = contact.data?.email;
 
   return (
     <Screen scroll>
@@ -51,11 +54,11 @@ export default function HelpScreen() {
           actionLabel="Reintentar"
           onAction={() => faqs.refetch()}
         />
-      ) : faqs.data.length === 0 ? (
+      ) : faqList.length === 0 ? (
         <EmptyState icon="help-outline" title="Aún no hay preguntas frecuentes" />
       ) : (
         <Card className="py-1">
-          {faqs.data.map((faq) => (
+          {faqList.map((faq) => (
             <FaqItem
               key={faq.id}
               faq={faq}
@@ -66,7 +69,7 @@ export default function HelpScreen() {
         </Card>
       )}
 
-      {contact.data ? (
+      {phone || email ? (
         <Card className="gap-3">
           <Text accessibilityRole="header" className="font-sans-bold text-heading text-on-surface">
             Servicio de limpia
@@ -76,19 +79,23 @@ export default function HelpScreen() {
               {`Horario de atención: ${contact.data.officeHours}`}
             </Text>
           ) : null}
-          <AppButton
-            label="Llamar"
-            icon="call"
-            accessibilityHint={`Llama al ${contact.data.phone}`}
-            onPress={() => Linking.openURL(`tel:${contact.data.phone}`)}
-          />
-          <AppButton
-            label="Escribir correo"
-            icon="mail-outline"
-            variant="secondary"
-            accessibilityHint={`Escribe a ${contact.data.email}`}
-            onPress={() => Linking.openURL(`mailto:${contact.data.email}`)}
-          />
+          {phone ? (
+            <AppButton
+              label="Llamar"
+              icon="call"
+              accessibilityHint={`Llama al ${phone}`}
+              onPress={() => Linking.openURL(`tel:${phone}`).catch(() => {})}
+            />
+          ) : null}
+          {email ? (
+            <AppButton
+              label="Escribir correo"
+              icon="mail-outline"
+              variant="secondary"
+              accessibilityHint={`Escribe a ${email}`}
+              onPress={() => Linking.openURL(`mailto:${email}`).catch(() => {})}
+            />
+          ) : null}
         </Card>
       ) : null}
     </Screen>

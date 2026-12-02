@@ -70,9 +70,17 @@ export default function CalendarScreen() {
       ) : (
         <>
           <Text accessibilityRole="header" className="font-sans-bold text-heading text-on-surface">
-            {calendar.data.colonia.name}
+            {calendar.data?.colonia?.name ?? colonia.name}
           </Text>
-          <WeekCalendar days={calendar.data.days} today={isoToday()} />
+          {calendar.data?.days?.length ? (
+            <WeekCalendar days={calendar.data.days} today={isoToday()} />
+          ) : (
+            <EmptyState
+              icon="event-busy"
+              title="Sin días de recolección"
+              message="Esta colonia todavía no tiene días de recolección programados."
+            />
+          )}
           <Text className="font-sans text-caption text-on-surface-variant">
             Las horas son aproximadas y pueden variar según el tráfico.
           </Text>

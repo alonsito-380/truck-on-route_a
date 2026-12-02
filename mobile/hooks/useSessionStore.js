@@ -32,7 +32,8 @@ export const useSessionStore = create((set) => ({
   signedOutReason: null,
 
   async hydrate() {
-    const token = await getAccessToken();
+    // If the secure storage fails, start signed out instead of keeping the splash screen up.
+    const token = await getAccessToken().catch(() => null);
     if (!token) return set({ user: null, status: 'signedOut' });
     try {
       const user = await api.get('/me');
@@ -46,7 +47,7 @@ export const useSessionStore = create((set) => ({
         applyUserPreferences(saved);
         return set({ user: saved, status: 'signedIn' });
       }
-      await clearSession();
+      await clearSession().catch(() => {});
       return set({ user: null, status: 'signedOut' });
     }
   },
@@ -79,7 +80,7 @@ export const useSessionStore = create((set) => ({
   },
 
   setUser(user) {
-    saveUser(user);
+    saveUser(user).catch(() => {});
     set({ user });
   },
 

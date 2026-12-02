@@ -3,6 +3,9 @@ import { PrivacyGate } from '../../components/PrivacyGate';
 import { TabBar } from '../../components/ui/TabBar';
 import { useDriverOfflineSync } from '../../hooks/useDriverOffline';
 
+// If this section fails, show "Algo salió mal · Reintentar" instead of the red screen.
+export { ErrorBoundary } from '../../components/ErrorScreen';
+
 /** Driver tabs (plan.md, Navegación): Hoy · Mi horario · Ajustes. Keeps the offline bundle fresh. */
 export default function DriverLayout() {
   useDriverOfflineSync();

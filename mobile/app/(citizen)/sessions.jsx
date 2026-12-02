@@ -24,7 +24,7 @@ export default function SessionsScreen() {
   function confirmClose(session) {
     Alert.alert(
       'Cerrar sesión',
-      `Se cerrará la sesión en ${session.deviceLabel}. Tendrá que volver a iniciar sesión ahí.`,
+      `Se cerrará la sesión en ${session.deviceLabel || 'ese dispositivo'}. Tendrá que volver a iniciar sesión ahí.`,
       [
         { text: 'Cancelar', style: 'cancel' },
         { text: 'Cerrar sesión', style: 'destructive', onPress: () => close.mutate(session.id) },
@@ -45,6 +45,8 @@ export default function SessionsScreen() {
           actionLabel="Reintentar"
           onAction={() => sessions.refetch()}
         />
+      ) : !sessions.data?.length ? (
+        <EmptyState icon="devices" title="No hay sesiones abiertas" />
       ) : (
         sessions.data.map((session) => (
           <Card key={session.id} className="gap-3">
@@ -55,7 +57,7 @@ export default function SessionsScreen() {
               />
               <View className="flex-1">
                 <Text className="font-sans-bold text-body text-on-surface">
-                  {session.deviceLabel}
+                  {session.deviceLabel || 'Dispositivo'}
                 </Text>
                 <Text className="font-sans text-caption text-on-surface-variant">
                   {`Último uso: ${formatDateTime(session.lastUsedAt)}`}

@@ -10,7 +10,8 @@ const EVENING_HOUR = 20;
 
 /** '06:00' → '6:00', as in "Mañana inicias a las 6:00". */
 export function shortTime(time) {
-  const [hours, minutes] = time.split(':');
+  const [hours, minutes] = String(time ?? '').split(':');
+  if (!hours || minutes === undefined) return '--:--';
   return `${Number(hours)}:${minutes}`;
 }
 

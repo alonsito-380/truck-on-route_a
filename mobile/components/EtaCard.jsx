@@ -8,7 +8,7 @@ import { StatusBadge } from './ui/StatusBadge';
 
 /** Main sentence for the colonia: exact texts from the spec (FR-017, FR-019, FR-024, FR-025). */
 function coloniaMessage(eta, coloniaName) {
-  switch (eta.status) {
+  switch (eta?.status) {
     case 'approaching':
       return { title: formatEta(eta.etaSeconds), caption: `para llegar a ${coloniaName}` };
     case 'inside':
@@ -17,7 +17,9 @@ function coloniaMessage(eta, coloniaName) {
       return { title: formatPassed(eta.passedAt), caption: null };
     case 'scheduled':
       return {
-        title: `Hoy pasa aproximadamente a las ${eta.approxTime}`,
+        title: eta.approxTime
+          ? `Hoy pasa aproximadamente a las ${eta.approxTime}`
+          : 'Hoy pasa el camión',
         caption: 'El camión todavía no sale',
       };
     default:
@@ -42,7 +44,8 @@ function Message({ icon, text }) {
 }
 
 function Tracking({ live, coloniaName, now }) {
-  const { truck, eta } = live;
+  const truck = live.truck ?? {};
+  const eta = live.eta ?? {};
   const main = coloniaMessage(eta.colonia, coloniaName);
   const home = homeMessage(eta.home);
   const announced = useThrottledValue([main.title, home].filter(Boolean).join('. '));
@@ -51,7 +54,7 @@ function Tracking({ live, coloniaName, now }) {
   return (
     <View className="gap-3">
       <StatusBadge
-        status={truck.displayStatus}
+        status={truck.displayStatus ?? 'no_signal'}
         detail={truck.displayStatus === 'no_signal' && lastSignal ? lastSignal : undefined}
       />
       <View accessible accessibilityLabel={announced} accessibilityLiveRegion="polite">
@@ -70,7 +73,7 @@ function Tracking({ live, coloniaName, now }) {
         </View>
       ) : null}
       <Text className="font-sans text-caption text-on-surface-variant">
-        {`Camión ${truck.economicNumber}${lastSignal ? ` · última señal ${lastSignal}` : ''}`}
+        {`Camión ${truck.economicNumber ?? ''}${lastSignal ? ` · última señal ${lastSignal}` : ''}`}
       </Text>
     </View>
   );

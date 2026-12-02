@@ -3,8 +3,8 @@ import { Image, Text, View } from 'react-native';
 import { API_URL } from '../services/api';
 import { getAccessToken } from '../services/authStorage';
 
-function initials(fullName = '') {
-  return fullName
+function initials(fullName) {
+  return String(fullName ?? '')
     .split(' ')
     .filter(Boolean)
     .slice(0, 2)
@@ -23,7 +23,9 @@ export function ProfilePhoto({ user, size = 96, version = 0 }) {
 
   useEffect(() => {
     let active = true;
-    getAccessToken().then((value) => active && setToken(value));
+    getAccessToken()
+      .then((value) => active && setToken(value))
+      .catch(() => {});
     return () => {
       active = false;
     };

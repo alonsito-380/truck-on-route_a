@@ -1,6 +1,9 @@
 import { Tabs } from 'expo-router';
 import { TabBar } from '../../../components/ui/TabBar';
 
+// If this section fails, show "Algo salió mal · Reintentar" instead of the red screen.
+export { ErrorBoundary } from '../../../components/ErrorScreen';
+
 /** Citizen tabs (plan.md, Navegación): Mapa · Calendario · Ayuda · Mi cuenta. */
 export default function CitizenTabsLayout() {
   return (

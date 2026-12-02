@@ -18,6 +18,7 @@ import { formatDateTime, formatLongDate } from '../../services/etaFormat';
 import { shortTime } from '../../services/reminders';
 
 function boundsOf(path) {
+  if (!path?.coordinates?.length) return null;
   const lngs = path.coordinates.map(([lng]) => lng);
   const lats = path.coordinates.map(([, lat]) => lat);
   return [
@@ -27,6 +28,7 @@ function boundsOf(path) {
 }
 
 function TruckRow({ truck }) {
+  if (!truck) return null;
   return (
     <View className="flex-row items-center gap-3">
       <Icon name="local-shipping" className="text-primary" />
@@ -78,7 +80,9 @@ export default function DriverTodayScreen() {
 
   const status = bundle?.status;
   const today = bundle?.today;
-  const path = today?.serviceToday ? today.route.path : null;
+  const path = today?.serviceToday ? (today.route?.path ?? null) : null;
+  const routeName = today?.route?.name ?? 'Tu ruta';
+  const routeColonias = today?.route?.colonias ?? [];
   const bounds = useMemo(() => (path?.coordinates?.length ? boundsOf(path) : null), [path]);
   const onAssignment = status?.status === 'active';
   const backup = useDriverLocationBackup(onAssignment && !offline);
@@ -126,10 +130,10 @@ export default function DriverTodayScreen() {
           <Text className="font-sans-bold text-heading text-on-surface">
             Hoy no hay recolección en tu ruta
           </Text>
-          <Text className="font-sans text-body text-on-surface-variant">{today.route.name}</Text>
+          <Text className="font-sans text-body text-on-surface-variant">{routeName}</Text>
           <TruckRow truck={today.truck} />
           <Text className="font-sans text-body text-on-surface">
-            {today.next
+            {today.next?.date
               ? `Tu próximo turno es el ${formatLongDate(today.next.date)} a las ${shortTime(today.next.startTime)}.`
               : 'Tu ruta no tiene días programados.'}
           </Text>
@@ -137,14 +141,16 @@ export default function DriverTodayScreen() {
       ) : (
         <>
           <Card className="gap-3">
-            <Text className="font-sans-bold text-heading text-on-surface">{today.route.name}</Text>
+            <Text className="font-sans-bold text-heading text-on-surface">{routeName}</Text>
             <TruckRow truck={today.truck} />
-            <View className="flex-row items-center gap-3">
-              <Icon name="schedule" className="text-primary" />
-              <Text className="font-sans text-body text-on-surface">
-                {`Horario: ${shortTime(today.shift.startTime)} a ${shortTime(today.shift.endTime)}`}
-              </Text>
-            </View>
+            {today.shift ? (
+              <View className="flex-row items-center gap-3">
+                <Icon name="schedule" className="text-primary" />
+                <Text className="font-sans text-body text-on-surface">
+                  {`Horario: ${shortTime(today.shift.startTime)} a ${shortTime(today.shift.endTime)}`}
+                </Text>
+              </View>
+            ) : null}
             {status.assignment?.assignedAt ? (
               <Text className="font-sans text-caption text-on-surface-variant">
                 {`Asignada el ${formatDateTime(status.assignment.assignedAt)}`}
@@ -159,7 +165,7 @@ export default function DriverTodayScreen() {
               route={path}
               truck={liveTruck}
               bounds={bounds}
-              accessibilityLabel={`Mapa del recorrido de la ${today.route.name}`}
+              accessibilityLabel={`Mapa del recorrido de la ${routeName}`}
             />
           </View>
 
@@ -170,7 +176,12 @@ export default function DriverTodayScreen() {
             >
               Colonias en orden
             </Text>
-            {today.route.colonias.map((colonia) => (
+            {routeColonias.length === 0 ? (
+              <Text className="font-sans text-body text-on-surface-variant">
+                Tu ruta todavía no tiene colonias.
+              </Text>
+            ) : null}
+            {routeColonias.map((colonia) => (
               <View
                 key={colonia.id}
                 className="min-h-touch flex-row items-center gap-3 border-b border-outline py-2"

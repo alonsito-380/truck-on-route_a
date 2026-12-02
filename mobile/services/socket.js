@@ -12,7 +12,9 @@ export function createSocket() {
     transports: ['websocket'],
     autoConnect: false,
     auth: (callback) => {
-      getAccessToken().then((token) => callback({ token }));
+      getAccessToken()
+        .catch(() => null)
+        .then((token) => callback({ token }));
     },
   });
 

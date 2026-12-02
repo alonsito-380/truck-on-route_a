@@ -23,7 +23,9 @@
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#F4F6F4",
-          "dark": { "backgroundColor": "#101411" }
+          "dark": {
+            "backgroundColor": "#101411"
+          }
         }
       ],
       [
@@ -34,7 +36,8 @@
       ],
       "expo-secure-store",
       "expo-sqlite",
-      "expo-font"
+      "expo-font",
+      "expo-status-bar"
     ],
     "experiments": {
       "reactCompiler": true

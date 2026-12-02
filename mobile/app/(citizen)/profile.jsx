@@ -38,14 +38,20 @@ export default function ProfileScreen() {
   const update = (field) => (value) => setForm((current) => ({ ...current, [field]: value }));
 
   async function pickPhoto() {
-    const picked = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
-    });
-    if (picked.canceled) return;
-    const asset = picked.assets[0];
+    let picked;
+    try {
+      picked = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+    } catch {
+      setMessage('No pudimos abrir tus fotos. Intenta de nuevo.');
+      return;
+    }
+    const asset = picked?.canceled ? null : picked?.assets?.[0];
+    if (!asset?.uri) return;
     const body = new FormData();
     body.append('photo', {
       uri: asset.uri,

@@ -8,9 +8,10 @@ import { Icon } from './ui/Icon';
  * and the "Hoy" label, not with color alone; free days say "Sin recolección".
  */
 export function WeekCalendar({ days, today }) {
+  const list = Array.isArray(days) ? days : [];
   return (
     <View className="gap-2">
-      {days.map((day) => {
+      {list.map((day) => {
         const isToday = day.weekday === today;
         const name = weekdayName(day.weekday);
         const detail = day.approxTime

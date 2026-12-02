@@ -4,7 +4,8 @@ import { MapWebView } from './MapWebView';
 import { Icon } from './ui/Icon';
 
 function boundsOf(zone) {
-  const ring = zone.coordinates[0];
+  const ring = zone?.coordinates?.[0];
+  if (!ring?.length) return null;
   const lngs = ring.map(([lng]) => lng);
   const lats = ring.map(([, lat]) => lat);
   return [
@@ -20,15 +21,15 @@ function boundsOf(zone) {
 export function TruckMap({ live, zone, home, config, offline, controlsTop = 16 }) {
   const [recenterCount, setRecenterCount] = useState(0);
   const tracking = live?.state === 'tracking';
-  const position = tracking ? live.truck.position : null;
-  const truckStatus = tracking ? live.truck.displayStatus : null;
+  const position = tracking ? (live.truck?.position ?? null) : null;
+  const truckStatus = tracking ? (live.truck?.displayStatus ?? null) : null;
 
   const zones = useMemo(() => (zone ? [zone] : null), [zone]);
   // A new bounds array on every recenter tells the map to fit the colonia again.
-  const fit = useMemo(
-    () => (zone ? { bounds: boundsOf(zone), request: recenterCount } : null),
-    [zone, recenterCount],
-  );
+  const fit = useMemo(() => {
+    const bounds = boundsOf(zone);
+    return bounds ? { bounds, request: recenterCount } : null;
+  }, [zone, recenterCount]);
   const truck = useMemo(
     () =>
       position
@@ -42,7 +43,10 @@ export function TruckMap({ live, zone, home, config, offline, controlsTop = 16 }
     [position, truckStatus],
   );
   const homePoint = useMemo(
-    () => (home ? { lng: home.coordinates[0], lat: home.coordinates[1] } : null),
+    () =>
+      home?.coordinates?.length === 2
+        ? { lng: home.coordinates[0], lat: home.coordinates[1] }
+        : null,
     [home],
   );
 
@@ -52,7 +56,7 @@ export function TruckMap({ live, zone, home, config, offline, controlsTop = 16 }
         config={config}
         offline={offline}
         zones={zones}
-        route={tracking ? live.route.path : null}
+        route={tracking ? (live.route?.path ?? null) : null}
         truck={truck}
         home={homePoint}
         bounds={fit?.bounds}

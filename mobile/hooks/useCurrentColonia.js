@@ -38,13 +38,15 @@ export function useCurrentColonia(homeColonia) {
 
   useEffect(() => {
     let cancelled = false;
-    Location.getForegroundPermissionsAsync().then(({ status }) => {
-      if (cancelled) return;
-      setPermission(status);
-      // Until the citizen decides, the map already shows the colonia of the home.
-      if (status === 'granted') locate();
-      else fallBackToHome();
-    });
+    Location.getForegroundPermissionsAsync()
+      .catch(() => ({ status: 'denied' }))
+      .then(({ status }) => {
+        if (cancelled) return;
+        setPermission(status);
+        // Until the citizen decides, the map already shows the colonia of the home.
+        if (status === 'granted') locate();
+        else fallBackToHome();
+      });
     return () => {
       cancelled = true;
     };
@@ -52,7 +54,9 @@ export function useCurrentColonia(homeColonia) {
 
   /** Called from the explanation screen, after the citizen chose to allow it. */
   const requestPermission = useCallback(async () => {
-    const { status } = await Location.requestForegroundPermissionsAsync();
+    const { status } = await Location.requestForegroundPermissionsAsync().catch(() => ({
+      status: 'denied',
+    }));
     setPermission(status);
     if (status === 'granted') await locate();
     else fallBackToHome();
