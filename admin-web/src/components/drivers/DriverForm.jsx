@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FormError, FormField } from '../FormField';
 import { Button } from '../ui/Button';
+import { passwordError } from '../../utils/passwordRule';
 
 /** Create a driver (with email and password) or edit their name and phone. */
 export function DriverForm({ driver, onSubmit, onCancel, saving, error }) {
@@ -12,11 +13,16 @@ export function DriverForm({ driver, onSubmit, onCancel, saving, error }) {
     password: '',
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [weakPassword, setWeakPassword] = useState(null);
   const fields = error?.fields ?? {};
   const update = (field) => (event) => setForm((f) => ({ ...f, [field]: event.target.value }));
 
   function submit(event) {
     event.preventDefault();
+    // Same rule as the API and the app, so the mistake shows before sending.
+    const weak = editing ? null : passwordError(form.password);
+    setWeakPassword(weak);
+    if (weak) return;
     const body = { fullName: form.fullName.trim() };
     if (form.phone.trim()) body.phone = form.phone.trim();
     if (!editing) Object.assign(body, { email: form.email.trim(), password: form.password });
@@ -63,7 +69,7 @@ export function DriverForm({ driver, onSubmit, onCancel, saving, error }) {
                 hint="Al menos 8 caracteres, con una letra y un número. Entrégala al chofer."
                 value={form.password}
                 onChange={update('password')}
-                error={fields.password}
+                error={weakPassword ?? fields.password}
                 autoComplete="new-password"
                 required
               />

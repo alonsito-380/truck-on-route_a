@@ -1,16 +1,22 @@
 import { useState } from 'react';
 import { FormError, FormField } from '../FormField';
 import { Button } from '../ui/Button';
+import { passwordError } from '../../utils/passwordRule';
 
 /** New administrator: name, phone, email and an initial password the admin hands over. */
 export function AdminForm({ onSubmit, onCancel, saving, error }) {
   const [form, setForm] = useState({ fullName: '', phone: '', email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
+  const [weakPassword, setWeakPassword] = useState(null);
   const fields = error?.fields ?? {};
   const update = (field) => (event) => setForm((f) => ({ ...f, [field]: event.target.value }));
 
   function submit(event) {
     event.preventDefault();
+    // Same rule as the API and the app, so the mistake shows before sending.
+    const weak = passwordError(form.password);
+    setWeakPassword(weak);
+    if (weak) return;
     const body = {
       role: 'admin',
       fullName: form.fullName.trim(),
@@ -59,7 +65,7 @@ export function AdminForm({ onSubmit, onCancel, saving, error }) {
             hint="Al menos 8 caracteres, con una letra y un número."
             value={form.password}
             onChange={update('password')}
-            error={fields.password}
+            error={weakPassword ?? fields.password}
             autoComplete="new-password"
             required
           />

@@ -4,6 +4,7 @@ import logoMark from '../assets/logo-mark.svg';
 import { FormError, FormField } from '../components/FormField';
 import { Button } from '../components/ui/Button';
 import { api } from '../services/api';
+import { passwordError } from '../utils/passwordRule';
 
 /** Same flow as the app: email, then the 6-digit code and the new password (FR-004). */
 export default function ForgotPasswordPage() {
@@ -11,6 +12,7 @@ export default function ForgotPasswordPage() {
   const [form, setForm] = useState({ email: '', code: '', newPassword: '' });
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [weakPassword, setWeakPassword] = useState(null);
   const fields = error?.fields ?? {};
   const update = (field) => (event) => setForm((f) => ({ ...f, [field]: event.target.value }));
 
@@ -45,7 +47,12 @@ export default function ForgotPasswordPage() {
   function onSubmit(event) {
     event.preventDefault();
     if (step === 'email') sendCode();
-    if (step === 'code') resetPassword();
+    if (step === 'code') {
+      // Same rule as the API and the app, so the mistake shows before sending.
+      const weak = passwordError(form.newPassword);
+      setWeakPassword(weak);
+      if (!weak) resetPassword();
+    }
   }
 
   return (
@@ -102,7 +109,7 @@ export default function ForgotPasswordPage() {
                 hint="Al menos 8 caracteres, con una letra y un número."
                 value={form.newPassword}
                 onChange={update('newPassword')}
-                error={fields.newPassword}
+                error={weakPassword ?? fields.newPassword}
                 required
               />
             </>

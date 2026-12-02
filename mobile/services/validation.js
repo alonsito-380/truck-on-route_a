@@ -1,14 +1,10 @@
 // Client-side checks with the same rules and Spanish messages as the API schemas.
+import { passwordError } from './passwordRule';
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Password rule of the API: at least 8 characters, a letter and a number. */
-export function passwordError(password) {
-  if (password.length < 8) return 'La contraseña debe tener al menos 8 caracteres';
-  if (!/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(password) || !/\d/.test(password)) {
-    return 'La contraseña debe tener al menos una letra y un número';
-  }
-  return null;
-}
+// The password rule is shared with the API and the panel (see passwordRule.js).
+export { passwordError };
 
 /** Name, phone and email, as in the sign-up and in Mi perfil. */
 export function validateProfile({ fullName, phone, email }) {

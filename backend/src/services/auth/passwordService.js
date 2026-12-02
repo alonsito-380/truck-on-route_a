@@ -1,13 +1,20 @@
 import bcrypt from 'bcrypt';
 import { z } from 'zod';
 import { BCRYPT_ROUNDS } from '../../config/constants.js';
+import {
+  PASSWORD_DIGIT,
+  PASSWORD_LETTER,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MESSAGES,
+  PASSWORD_MIN_LENGTH,
+} from './passwordRule.js';
 
 export const passwordSchema = z
-  .string({ error: 'Escribe una contraseña' })
-  .min(8, 'La contraseña debe tener al menos 8 caracteres')
-  .max(72, 'La contraseña no puede tener más de 72 caracteres')
-  .regex(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/, 'La contraseña debe tener al menos una letra')
-  .regex(/\d/, 'La contraseña debe tener al menos un número');
+  .string({ error: PASSWORD_MESSAGES.required })
+  .min(PASSWORD_MIN_LENGTH, PASSWORD_MESSAGES.min)
+  .max(PASSWORD_MAX_LENGTH, PASSWORD_MESSAGES.max)
+  .regex(PASSWORD_LETTER, PASSWORD_MESSAGES.letter)
+  .regex(PASSWORD_DIGIT, PASSWORD_MESSAGES.digit);
 
 export function isValidPassword(password) {
   return passwordSchema.safeParse(password).success;

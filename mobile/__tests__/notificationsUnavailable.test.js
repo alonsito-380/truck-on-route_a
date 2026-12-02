@@ -13,6 +13,8 @@ import { syncReminders } from '../services/reminders';
 jest.mock('expo-notifications', () => {
   throw new Error("Cannot find native module 'ExpoTopicSubscriptionModule'");
 });
+// Even if every native module looked present, a throwing package must not break the app.
+jest.mock('../services/nativeModules', () => ({ hasNativeModule: () => true }));
 jest.mock('../services/api', () => ({ api: { post: jest.fn(async () => null) } }));
 
 const mockHandlers = {};

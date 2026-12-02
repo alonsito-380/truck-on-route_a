@@ -4,6 +4,8 @@ import { useArrivalNotifications } from '../hooks/useArrivalNotifications';
 import { api } from '../services/api';
 import { showLocal, tryRegisterPushToken } from '../services/notifications';
 
+// A development build: every native module of expo-notifications is present.
+jest.mock('../services/nativeModules', () => ({ hasNativeModule: () => true }));
 jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),
   setNotificationChannelAsync: jest.fn(async () => {}),

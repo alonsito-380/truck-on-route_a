@@ -1,6 +1,8 @@
 import * as Notifications from 'expo-notifications';
 import { buildReminders, shortTime, syncReminders } from '../services/reminders';
 
+// A development build: every native module of expo-notifications is present.
+jest.mock('../services/nativeModules', () => ({ hasNativeModule: () => true }));
 jest.mock('expo-notifications', () => ({
   cancelAllScheduledNotificationsAsync: jest.fn(async () => {}),
   setNotificationChannelAsync: jest.fn(async () => {}),

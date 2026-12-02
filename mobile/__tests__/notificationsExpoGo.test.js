@@ -18,6 +18,11 @@ jest.mock('expo-constants', () => ({
 jest.mock('expo-notifications', () => {
   throw new Error("Cannot find native module 'ExpoTopicSubscriptionModule'");
 });
+// What Expo Go on Android has: the local-notification modules, but no push or topic modules.
+jest.mock('../services/nativeModules', () => ({
+  hasNativeModule: (name) =>
+    !['ExpoTopicSubscriptionModule', 'ExpoPushTokenManager'].includes(name),
+}));
 const mockLocal = {
   setNotificationHandler: jest.fn(),
   getPermissionsAsync: jest.fn(async () => ({ granted: true })),
