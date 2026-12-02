@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { TerraDrawGoogleMapsAdapter } from 'terra-draw-google-maps-adapter';
 import { MapTypeToggle } from './MapTypeToggle';
+import { positioned } from './mapStyles';
 import { loadGoogleMaps, ringToPath, toLatLngBounds } from './googleMaps';
 
 const token = (name) =>
@@ -229,7 +230,7 @@ export function GoogleMapView({
   }, [ready, trucks]);
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={`${positioned(className)} min-h-[320px] ${className}`}>
       <div
         id={elementId}
         ref={container}

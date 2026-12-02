@@ -12,7 +12,7 @@ import { onGoogleMapsFailure } from './googleMaps';
  * onMapReady, whatever the provider.
  */
 export function MapView(props) {
-  const { data: config } = usePublicConfig();
+  const { data: config, isError } = usePublicConfig();
   const scheme = useColorScheme();
   const [googleFailed, setGoogleFailed] = useState(false);
   const wantsGoogle = config?.mapProvider === 'google' && Boolean(config.googleMapsApiKey);
@@ -22,10 +22,11 @@ export function MapView(props) {
     return onGoogleMapsFailure(() => setGoogleFailed(true));
   }, [wantsGoogle]);
 
-  if (!config) {
+  // Without /config/public (API down) MapLibre still draws with its fallback style and view.
+  if (!config && !isError) {
     return (
       <div
-        className={`animate-pulse bg-surface-variant ${props.className ?? 'h-full w-full'}`}
+        className={`animate-pulse bg-surface-variant min-h-[320px] ${props.className ?? 'h-full w-full'}`}
         role="status"
         aria-label="Cargando mapa"
       />

@@ -50,3 +50,21 @@ export function setSatelliteVisible(map, visible) {
     map.setLayoutProperty(SATELLITE_LAYER, 'visibility', visible ? 'visible' : 'none');
   }
 }
+
+/** 'relative' unless the caller already positions the map (e.g. absolute inset-0). */
+export const positioned = (className) =>
+  /(^|\s)(absolute|fixed)(\s|$)/.test(className) ? '' : 'relative';
+
+// Used when /config/public is missing a value (or cannot be reached): OpenFreeMap liberty over
+// Huauchinango at zoom 14, the same defaults as backend/.env.example.
+export const FALLBACK_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
+export const FALLBACK_DARK_STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
+export const FALLBACK_VIEW = { center: { lat: 20.1767, lng: -98.0525 }, zoom: 14 };
+
+// 1×1 transparent pixel for sprite images a style names but does not ship ("wood-pattern" in
+// liberty), so MapLibre draws nothing there instead of warning on every tile.
+const BLANK_IMAGE = { width: 1, height: 1, data: new Uint8Array(4) };
+
+export function addMissingImage(map, id) {
+  if (id && !map.hasImage(id)) map.addImage(id, BLANK_IMAGE);
+}

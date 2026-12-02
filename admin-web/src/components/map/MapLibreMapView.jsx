@@ -10,16 +10,34 @@ import {
   LABEL_FONT,
   addSatelliteLayer,
   applySpanishLabels,
+  positioned,
+  FALLBACK_DARK_STYLE_URL,
+  FALLBACK_STYLE_URL,
+  FALLBACK_VIEW,
+  addMissingImage,
   setSatelliteVisible,
 } from './mapStyles';
 
 maplibregl.setWorkerUrl(workerUrl);
 
+// Stable empty default, so the data effects do not re-run on every render.
+const NONE = [];
+
+/** Sets a GeoJSON source's data only if the current style has it (a style reload drops it). */
+const setSourceData = (map, id, data) => map?.getSource(id)?.setData(data);
+
+const FILL = { position: 'absolute', inset: 0 };
+
 const EMPTY = { type: 'FeatureCollection', features: [] };
 
-/** Reads a design token (CSS variable) so map colors follow the theme without duplicating hex. */
-const token = (name) =>
+/**
+ * Reads a design token (CSS variable) so map colors follow the theme without duplicating hex.
+ * Tailwind 4 only emits @theme variables that some class uses (--color-accent is not, in the
+ * light theme), and MapLibre rejects "" as a color, so a missing token falls back to primary.
+ */
+const readVar = (name) =>
   getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
+const token = (name) => readVar(name) || readVar('primary') || '#0b6e35';
 
 const zonesToGeoJson = (zones) => ({
   type: 'FeatureCollection',
@@ -110,33 +128,42 @@ function addLayers(map) {
  * MapLibre/OpenFreeMap map for the panel (used when there is no Google Maps key) with zones, routes and trucks colored by status (with an
  * OpenStreetMap attribution). It opens on the municipality view from /config/public, cannot
  * leave its maxBounds, and has a Calles/Satélite switch. Editors receive the map instance
- * through onMapReady.
+ * through onMapReady. The map follows its container's size (ResizeObserver) and always keeps a
+ * minimum height, so a parent with only min-height never leaves it at 0px.
  */
 export function MapLibreMapView({
-  zones = [],
-  routes = [],
-  trucks = [],
+  zones = NONE,
+  routes = NONE,
+  trucks = NONE,
   onMapReady,
   className = 'h-full w-full',
 }) {
   const container = useRef(null);
   const mapRef = useRef(null);
+  const styleUrlRef = useRef(null);
+  const onMapReadyRef = useRef(onMapReady);
   const [styleLoaded, setStyleLoaded] = useState(false);
   const [satellite, setSatellite] = useState(false);
   const satelliteRef = useRef(false);
-  const { data: config } = usePublicConfig();
+  const { data: config, isError } = usePublicConfig();
   const scheme = useColorScheme();
-  const styleUrl = scheme === 'dark' ? config?.mapStyleDarkUrl : config?.mapStyleUrl;
-  const view = config?.mapView;
-  const satelliteSource = config?.mapSatellite;
+  const ready = Boolean(config) || isError;
+  const styleUrl =
+    scheme === 'dark'
+      ? config?.mapStyleDarkUrl || FALLBACK_DARK_STYLE_URL
+      : config?.mapStyleUrl || FALLBACK_STYLE_URL;
+  const view = config?.mapView ?? FALLBACK_VIEW;
+  const satelliteSource = config?.mapSatellite?.tilesUrl ? config.mapSatellite : null;
+  const satelliteSourceRef = useRef(satelliteSource);
 
   useEffect(() => {
-    if (!styleUrl || !view) return undefined;
-    if (mapRef.current) {
-      setStyleLoaded(false);
-      mapRef.current.setStyle(styleUrl);
-      return undefined;
-    }
+    onMapReadyRef.current = onMapReady;
+    satelliteSourceRef.current = satelliteSource;
+  });
+
+  // Creates the map once, when the config has arrived (or failed: then the fallbacks are used).
+  useEffect(() => {
+    if (!ready || mapRef.current) return undefined;
     const map = new maplibregl.Map({
       container: container.current,
       style: styleUrl,
@@ -145,50 +172,74 @@ export function MapLibreMapView({
       maxBounds: view.maxBounds,
       attributionControl: { compact: false, customAttribution: '© OpenStreetMap contributors' },
     });
+    styleUrlRef.current = styleUrl;
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    // MapLibre 6 resolves missing sprites through this callback ('styleimagemissing' listeners
+    // can no longer supply the image); the event stays as a fallback for older builds.
+    if (typeof map.setMissingStyleImageResolver === 'function') {
+      map.setMissingStyleImageResolver((id) => addMissingImage(map, id));
+    }
+    map.on('styleimagemissing', (event) => addMissingImage(map, event.id));
     map.on('style.load', () => {
       applySpanishLabels(map);
-      if (satelliteSource) addSatelliteLayer(map, satelliteSource, satelliteRef.current);
+      if (satelliteSourceRef.current) {
+        addSatelliteLayer(map, satelliteSourceRef.current, satelliteRef.current);
+        setSatelliteVisible(map, satelliteRef.current);
+      }
       addLayers(map);
       setStyleLoaded(true);
     });
     map.once('load', () =>
-      onMapReady?.({
+      onMapReadyRef.current?.({
         provider: 'maplibre',
         createAdapter: () => new TerraDrawMapLibreGLAdapter({ map }),
         fitBounds: (box) => map.fitBounds(box, { padding: 48, duration: 0, maxZoom: 16 }),
       }),
     );
+    const observer = new ResizeObserver(() => map.resize());
+    observer.observe(container.current);
     mapRef.current = map;
-    return undefined;
-  }, [styleUrl, view, satelliteSource, onMapReady]);
+    return () => {
+      observer.disconnect();
+      map.remove();
+      mapRef.current = null;
+      styleUrlRef.current = null;
+      setStyleLoaded(false);
+    };
+    // The map is built once; style changes go through the effect below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+
+  // Theme change: a full style reload (diff: false), so 'style.load' fires again and the
+  // satellite, zone, route and truck layers are added back to the new style.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || styleUrlRef.current === styleUrl) return;
+    styleUrlRef.current = styleUrl;
+    setStyleLoaded(false);
+    map.setStyle(styleUrl, { diff: false });
+  }, [styleUrl]);
 
   useEffect(() => {
     satelliteRef.current = satellite;
     if (styleLoaded) setSatelliteVisible(mapRef.current, satellite);
   }, [styleLoaded, satellite]);
 
-  useEffect(
-    () => () => {
-      mapRef.current?.remove();
-      mapRef.current = null;
-    },
-    [],
-  );
-
   useEffect(() => {
-    if (styleLoaded) mapRef.current.getSource('zones').setData(zonesToGeoJson(zones));
+    if (styleLoaded) setSourceData(mapRef.current, 'zones', zonesToGeoJson(zones));
   }, [styleLoaded, zones]);
   useEffect(() => {
-    if (styleLoaded) mapRef.current.getSource('routes').setData(routesToGeoJson(routes));
+    if (styleLoaded) setSourceData(mapRef.current, 'routes', routesToGeoJson(routes));
   }, [styleLoaded, routes]);
   useEffect(() => {
-    if (styleLoaded) mapRef.current.getSource('trucks').setData(trucksToGeoJson(trucks));
+    if (styleLoaded) setSourceData(mapRef.current, 'trucks', trucksToGeoJson(trucks));
   }, [styleLoaded, trucks]);
 
   return (
-    <div className={`relative ${className}`}>
-      <div ref={container} className="absolute inset-0" role="region" aria-label="Mapa" />
+    <div className={`${positioned(className)} min-h-[320px] ${className}`}>
+      {/* Inline position: maplibre-gl.css gives .maplibregl-map position: relative, which beat
+          the absolute inset-0 classes and left the container (and the map) at 0px tall. */}
+      <div ref={container} style={FILL} role="region" aria-label="Mapa" />
       {satelliteSource ? <MapTypeToggle satellite={satellite} onChange={setSatellite} /> : null}
     </div>
   );

@@ -148,7 +148,7 @@ export default function MonitorPage() {
 
       <div className="flex min-h-[560px] flex-1 flex-col gap-4 xl:flex-row">
         <div className="relative min-h-[480px] flex-1 overflow-hidden rounded-card bg-surface shadow-[var(--shadow-card)]">
-          <MapView trucks={trucks} routes={paths} />
+          <MapView trucks={trucks} routes={paths} className="absolute inset-0" />
         </div>
         <aside
           aria-labelledby="monitor-list-title"
