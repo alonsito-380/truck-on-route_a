@@ -79,6 +79,7 @@ No hace falta crear tablas: el backend aplica las migraciones cada vez que arran
 | `MAP_PROVIDER` | `google` |
 | `GOOGLE_MAPS_API_KEY` | **Déjala vacía hasta tener la llave** ([docs/google-maps.md](./google-maps.md)); mientras esté vacía se usa el mapa libre. |
 | `GOOGLE_MAPS_MAP_ID` | Vacía hasta crear el Map ID (se usa `DEMO_MAP_ID`). |
+| `NOMINATIM_URL`, `NOMINATIM_USER_AGENT`, `OSRM_URL` | Opcionales: sin definirlas se usan los servidores públicos de OpenStreetMap ([cierre-decisiones.md](./cierre-decisiones.md) §31–33). |
 | `PRIVACY_RESPONSIBLE_NAME` | **Vacía hasta que la llenes**: nombre del responsable del aviso de privacidad. |
 | `PRIVACY_RESPONSIBLE_ADDRESS` | **Vacía hasta que la llenes**: domicilio del responsable. |
 | `PRIVACY_CONTACT_EMAIL` | **Vacía hasta que la llenes**: correo para derechos ARCO. |

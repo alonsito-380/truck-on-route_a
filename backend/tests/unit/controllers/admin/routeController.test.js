@@ -5,9 +5,13 @@ vi.mock('../../../../src/services/routes/routeService.js', () => ({
   createOrUpdate: vi.fn(async () => ({ route: { id: 9 }, warnings: [] })),
   deactivate: vi.fn(),
 }));
+vi.mock('../../../../src/services/routes/pathGenerator.js', () => ({
+  generatePath: vi.fn(async () => ({ path: null, source: 'osrm', warnings: [] })),
+}));
 
 const routeModel = await import('../../../../src/models/routeModel.js');
 const routeService = await import('../../../../src/services/routes/routeService.js');
+const { generatePath } = await import('../../../../src/services/routes/pathGenerator.js');
 const controller = await import('../../../../src/controllers/admin/routeController.js');
 
 function mockRes() {
@@ -22,6 +26,13 @@ const admin = { id: 1, role: 'admin' };
 
 describe('admin routeController', () => {
   beforeEach(() => vi.clearAllMocks());
+
+  it('generatePath previews the path through the colonias in order', async () => {
+    const res = mockRes();
+    await controller.generatePath({ valid: { body: { coloniaIds: [3, 1] } } }, res);
+    expect(generatePath).toHaveBeenCalledWith([3, 1]);
+    expect(res.json).toHaveBeenCalledWith({ path: null, source: 'osrm', warnings: [] });
+  });
 
   it('list pages the routes', async () => {
     routeModel.list.mockResolvedValue([{ id: 1 }, { id: 2 }, { id: 3 }]);

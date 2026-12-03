@@ -53,6 +53,7 @@ drivers.put(
 
 const colonias = Router();
 colonias.get('/', validate({ query: s.coloniaListQuery }), coloniaController.list);
+colonias.get('/lookup', validate({ query: s.coloniaLookupQuery }), coloniaController.lookup);
 colonias.post('/', validate({ body: s.coloniaCreateBody }), coloniaController.create);
 colonias.patch(
   '/:id',
@@ -64,6 +65,7 @@ colonias.delete('/:id', byId, coloniaController.deactivate);
 const routes = Router();
 routes.get('/', validate({ query: s.pageQuery }), routeController.list);
 routes.post('/', validate({ body: s.routeCreateBody }), routeController.create);
+routes.post('/generatePath', validate({ body: s.routePathBody }), routeController.generatePath);
 routes.get('/:id', byId, routeController.getById);
 routes.patch(
   '/:id',

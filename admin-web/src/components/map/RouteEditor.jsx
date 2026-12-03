@@ -9,9 +9,19 @@ const LABELS = {
   emptyHint: 'Usa "Dibujar recorrido" para trazar el camino del camión.',
 };
 
-/** Path of a route over the zones of its colonias. Emits a GeoJSON LineString. */
-export function RouteEditor({ value, onChange, zones = [] }) {
+/**
+ * Path of a route over the zones of its colonias. Emits a GeoJSON LineString. Drawing by hand
+ * is the advanced option (showTools); usually the path is generated along the streets.
+ */
+export function RouteEditor({ value, onChange, zones = [], showTools }) {
   return (
-    <DrawEditor kind="linestring" value={value} onChange={onChange} zones={zones} labels={LABELS} />
+    <DrawEditor
+      kind="linestring"
+      value={value}
+      onChange={onChange}
+      zones={zones}
+      labels={LABELS}
+      showTools={showTools}
+    />
   );
 }

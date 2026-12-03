@@ -10,10 +10,10 @@ Expo Go (si hay un segundo celular, uno para el ciudadano y otro para el chofer)
 1. Crea tu cuenta de administrador: `cd backend && npm run create-admin` (pide nombre, correo y
    contraseña; la contraseña no se muestra).
 2. En el panel (`http://localhost:5173`), con esa cuenta, da de alta en este orden:
-   1. **Colonias**: dibuja la zona de cada colonia sobre el mapa de Huauchinango (el botón
-      "Satélite" ayuda a ubicar las calles).
-   2. **Rutas**: dibuja el recorrido, elige y ordena las colonias por las que pasa y pon los días
-      y el horario.
+   1. **Colonias**: solo escribe el nombre (ej. "5 de Octubre") y pulsa **Buscar en el mapa**
+      (ver [Crear colonias y rutas](#crear-colonias-y-rutas) abajo).
+   2. **Rutas**: elige las colonias en el orden en que pasa el camión; el recorrido por las calles
+      se genera solo. Pon los días y el horario.
    3. **Camiones**: número económico, placas y el identificador del GPS. Copia la **llave del
       GPS** que aparece una sola vez y configúrala en el dispositivo o en Traccar Client
       ([conectar-gps.md](./conectar-gps.md)).
@@ -23,6 +23,47 @@ Expo Go (si hay un segundo celular, uno para el ciudadano y otro para el chofer)
 3. En el celular del ciudadano: crea una cuenta desde la app (**Crear cuenta**) y, en Mi cuenta →
    Mi perfil, fija un domicilio dentro de una colonia con ruta.
 4. En el celular del chofer: entra con la cuenta que creaste en el panel.
+
+## Crear colonias y rutas
+
+Ya no se dibuja nada a mano (el dibujo queda como opción **Avanzado**).
+
+**Colonia por nombre**
+
+1. **Colonias → Nueva colonia**, escribe el nombre y pulsa **Buscar en el mapa** (o Enter).
+2. El panel pregunta a OpenStreetMap por "‹nombre›, Huauchinango, Puebla, México", solo dentro del
+   área de Huauchinango:
+   - Si OpenStreetMap tiene el **contorno** de la colonia, ese contorno es la zona.
+   - Si solo tiene un **punto**, la zona es un círculo de 300 m; mueve el control **Radio de la
+     zona** (100–1000 m) para ajustarlo.
+   - Si hay **varios lugares** con ese nombre, aparece la lista para elegir el correcto. Los que
+     son solo una calle se marcan "Es una calle": no se usan si no los eliges tú.
+   - Si **no encuentra nada**, da un clic en el mapa en el centro de la colonia (también con el
+     botón **Marcar el centro en el mapa**) y ajusta el radio.
+3. Revisa la zona en el mapa y pulsa **Guardar colonia**.
+
+La búsqueda se guarda en la base: la misma colonia no se vuelve a preguntar a OpenStreetMap.
+Muchas colonias de Huauchinango no están en OpenStreetMap como área (por ejemplo, "5 de Octubre"
+solo aparece como calle); para ellas usa el clic en el mapa.
+
+**Ruta automática**
+
+1. **Rutas → Nueva ruta**, escribe el nombre.
+2. Agrega las colonias y ordénalas **arrastrándolas** (o con las flechas Subir/Bajar).
+3. Con cada cambio, el panel genera el recorrido por las calles (OSRM, perfil de auto) pasando
+   por el centro de cada colonia en ese orden, y lo muestra en el mapa con su longitud.
+4. Si no te convence, pulsa **Volver a generar**. Si OSRM no responde, el panel une los centros en
+   línea recta y lo avisa; si el recorrido no entra a alguna colonia, también lo avisa.
+5. Marca los días y el horario y pulsa **Guardar ruta**.
+
+El GPS real del camión se sigue viendo en vivo y el tiempo de llegada y los avisos usan estas
+zonas y recorridos igual que antes: al guardar, el sistema mide dónde entra y sale el camión de
+cada colonia sobre el recorrido generado.
+
+**Colonias guardadas sin área**: al arrancar en Railway (y con `npm run colonias:repair` en
+local), las zonas que quedaron sin área o como una línea delgada se reemplazan por el contorno de
+OpenStreetMap del área con ese nombre o, si no hay, por un círculo de 300 m en su propio centro.
+Así se corrigió "5 de octubre". Después guarda de nuevo las rutas que la usen.
 
 ## Antes de empezar (30 minutos antes)
 

@@ -20,6 +20,7 @@
     "simulate": "node scripts/simulate-gps.js",
     "demo:reset": "node scripts/demo-reset.js",
     "admin:create": "node scripts/create-admin.js",
+    "colonias:repair": "node scripts/repair-colonias.js",
     "create-admin": "node scripts/create-admin.js"
   },
   "dependencies": {

@@ -106,6 +106,16 @@ export const coloniaCreateBody = z.object({
   zone: polygonSchema,
 });
 
+export const coloniaLookupQuery = z.object({
+  name: name('el nombre de la colonia', 120),
+  radiusM: z.coerce
+    .number()
+    .int()
+    .min(100, 'El radio mínimo es 100 m')
+    .max(1000, 'El radio máximo es 1000 m')
+    .default(300),
+});
+
 export const coloniaUpdateBody = z
   .object({ name: name('el nombre de la colonia', 120).optional(), zone: polygonSchema.optional() })
   .refine((body) => Object.keys(body).length > 0, 'No hay cambios que guardar');
@@ -140,6 +150,14 @@ export const routeCreateBody = z.object({
   path: lineStringSchema,
   colonias: routeColonias,
   schedules: routeSchedules,
+});
+
+export const routePathBody = z.object({
+  coloniaIds: z
+    .array(id)
+    .min(1, 'Elige al menos una colonia')
+    .max(50, 'Máximo 50 colonias por ruta')
+    .refine((ids) => new Set(ids).size === ids.length, 'Una colonia aparece dos veces'),
 });
 
 export const routeUpdateBody = routeCreateBody

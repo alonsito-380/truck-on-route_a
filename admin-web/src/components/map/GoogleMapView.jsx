@@ -128,6 +128,12 @@ export function GoogleMapView({
           createAdapter: () =>
             new TerraDrawGoogleMapsAdapter({ lib: maps, map, coordinatePrecision: 9 }),
           fitBounds: (box) => map.fitBounds(toLatLngBounds(box), 48),
+          onClick: (handler) => {
+            const listener = map.addListener('click', (event) =>
+              handler([event.latLng.lng(), event.latLng.lat()]),
+            );
+            return () => listener.remove();
+          },
         });
       });
     });

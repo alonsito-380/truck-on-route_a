@@ -8,8 +8,11 @@ const LABELS = {
   emptyHint: 'Usa "Dibujar zona" para marcar el límite de la colonia.',
 };
 
-/** Polygon of a colonia; the other colonias are shown as reference. Emits a GeoJSON Polygon. */
-export function ZoneEditor({ value, onChange, otherZones = [] }) {
+/**
+ * Polygon of a colonia; the other colonias are shown as reference. Emits a GeoJSON Polygon.
+ * Drawing by hand is the advanced option (showTools); usually the zone comes from a search.
+ */
+export function ZoneEditor({ value, onChange, otherZones = [], showTools, onMapClick }) {
   return (
     <DrawEditor
       kind="polygon"
@@ -17,6 +20,8 @@ export function ZoneEditor({ value, onChange, otherZones = [] }) {
       onChange={onChange}
       zones={otherZones}
       labels={LABELS}
+      showTools={showTools}
+      onMapClick={onMapClick}
     />
   );
 }

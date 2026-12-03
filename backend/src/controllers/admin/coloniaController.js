@@ -2,7 +2,8 @@ import { withTransaction } from '../../config/db.js';
 import { AppError } from '../../middlewares/errorHandler.js';
 import * as coloniaModel from '../../models/coloniaModel.js';
 import { record } from '../../services/audit/auditService.js';
-import { polygonCentroid } from '../../utils/geo.js';
+import { lookupColonia } from '../../services/geo/nominatim.js';
+import { isDegenerateZone, polygonCentroid } from '../../utils/geo.js';
 import { isDuplicateKey } from '../../utils/sql.js';
 
 const duplicateName = () =>
@@ -11,6 +12,11 @@ const duplicateName = () =>
   });
 
 async function assertValidZone(zone) {
+  if (isDegenerateZone(zone)) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'La zona es demasiado pequeña', {
+      zone: 'La zona no tiene área: búscala por nombre o dibújala de nuevo',
+    });
+  }
   if (!(await coloniaModel.isValidZone(zone))) {
     throw new AppError(400, 'VALIDATION_ERROR', 'La zona no es válida', {
       zone: 'La zona no puede cruzarse consigo misma',
@@ -26,6 +32,15 @@ async function findOrFail(id) {
 
 export async function list(req, res) {
   return res.json(await coloniaModel.listAdmin(req.valid.query));
+}
+
+/**
+ * Zones OpenStreetMap suggests for a colonia name: its outline, or a circle of radiusM around
+ * its point. Several results let the admin choose; none lets them click the center on the map.
+ */
+export async function lookup(req, res) {
+  const { name, radiusM } = req.valid.query;
+  return res.json({ results: await lookupColonia(name, radiusM) });
 }
 
 export async function create(req, res) {

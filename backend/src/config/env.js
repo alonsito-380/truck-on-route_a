@@ -96,6 +96,13 @@ const schema = z
     GOOGLE_MAPS_API_KEY: optional(z.string().max(200)),
     // Map ID from Google Cloud (needed for the truck markers); DEMO_MAP_ID works for testing.
     GOOGLE_MAPS_MAP_ID: optional(z.string().max(100)),
+    // Free OpenStreetMap services (docs/cierre-decisiones.md): Nominatim finds a colonia by name,
+    // OSRM draws a route along the streets. Nominatim requires a User-Agent that names the app.
+    NOMINATIM_URL: required(z.url().default('https://nominatim.openstreetmap.org')),
+    NOMINATIM_USER_AGENT: required(
+      z.string().min(5).default('RecoleccionHuauchinango/1.0 (panel de administracion)'),
+    ),
+    OSRM_URL: required(z.url().default('https://router.project-osrm.org')),
     // Data controller shown in the privacy notice (LFPDPPP); empty until the owner fills them.
     PRIVACY_RESPONSIBLE_NAME: optional(z.string().max(200)),
     PRIVACY_RESPONSIBLE_ADDRESS: optional(z.string().max(300)),

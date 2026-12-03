@@ -11,9 +11,11 @@ vi.mock('../../../../src/models/coloniaModel.js', () => ({
   listActiveRoutes: vi.fn(async () => []),
 }));
 vi.mock('../../../../src/services/audit/auditService.js', () => ({ record: vi.fn() }));
+vi.mock('../../../../src/services/geo/nominatim.js', () => ({ lookupColonia: vi.fn() }));
 
 const coloniaModel = await import('../../../../src/models/coloniaModel.js');
 const { record } = await import('../../../../src/services/audit/auditService.js');
+const { lookupColonia } = await import('../../../../src/services/geo/nominatim.js');
 const controller = await import('../../../../src/controllers/admin/coloniaController.js');
 
 function mockRes() {
@@ -70,6 +72,32 @@ describe('admin coloniaController', () => {
       controller.create({ valid: { body: { name: 'X', zone } }, user: admin }, mockRes()),
     ).rejects.toMatchObject({ status: 400, fields: { zone: expect.any(String) } });
     expect(coloniaModel.insert).not.toHaveBeenCalled();
+  });
+
+  it('create answers 400 for a zone without area', async () => {
+    const flat = {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [0, 0],
+          [1, 0],
+          [2, 0],
+          [0, 0],
+        ],
+      ],
+    };
+    await expect(
+      controller.create({ valid: { body: { name: 'X', zone: flat } }, user: admin }, mockRes()),
+    ).rejects.toMatchObject({ status: 400, fields: { zone: expect.any(String) } });
+    expect(coloniaModel.insert).not.toHaveBeenCalled();
+  });
+
+  it('lookup returns the zones OpenStreetMap suggests for the name', async () => {
+    lookupColonia.mockResolvedValueOnce([{ id: 'way/1', kind: 'polygon', zone }]);
+    const res = mockRes();
+    await controller.lookup({ valid: { query: { name: '5 de Octubre', radiusM: 300 } } }, res);
+    expect(lookupColonia).toHaveBeenCalledWith('5 de Octubre', 300);
+    expect(res.json).toHaveBeenCalledWith({ results: [{ id: 'way/1', kind: 'polygon', zone }] });
   });
 
   it('create answers 409 for a used name', async () => {

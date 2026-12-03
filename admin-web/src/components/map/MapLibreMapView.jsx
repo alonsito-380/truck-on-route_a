@@ -194,6 +194,12 @@ export function MapLibreMapView({
         provider: 'maplibre',
         createAdapter: () => new TerraDrawMapLibreGLAdapter({ map }),
         fitBounds: (box) => map.fitBounds(box, { padding: 48, duration: 0, maxZoom: 16 }),
+        // Clicks on the map as [lng, lat]; returns a function that stops listening.
+        onClick: (handler) => {
+          const listener = (event) => handler([event.lngLat.lng, event.lngLat.lat]);
+          map.on('click', listener);
+          return () => map.off('click', listener);
+        },
       }),
     );
     const observer = new ResizeObserver(() => map.resize());

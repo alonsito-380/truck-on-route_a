@@ -1,16 +1,12 @@
-import { useState } from 'react';
-import {
-  MdAdd,
-  MdArrowDownward,
-  MdArrowUpward,
-  MdClose,
-  MdSave,
-  MdWarningAmber,
-} from 'react-icons/md';
+import { useMutation } from '@tanstack/react-query';
+import { useRef, useState } from 'react';
+import { MdSave, MdWarningAmber } from 'react-icons/md';
+import { api } from '../../services/api';
 import { WEEKDAYS } from '../../utils/format';
 import { FormError, FormField } from '../FormField';
-import { RouteEditor } from '../map/RouteEditor';
 import { Button } from '../ui/Button';
+import { ColoniaOrderList } from './ColoniaOrderList';
+import { RoutePathPreview } from './RoutePathPreview';
 
 const initialDays = (schedules = []) =>
   WEEKDAYS.map((_, index) => {
@@ -23,37 +19,48 @@ const initialDays = (schedules = []) =>
     };
   });
 
-function move(list, index, delta) {
-  const next = [...list];
-  const [item] = next.splice(index, 1);
-  next.splice(index + delta, 0, item);
-  return next;
-}
-
 /**
- * Name, path, colonias in the order the truck visits them (with Subir/Bajar) and the days with
- * their start and end time. Shows the API's 422 message and the order warnings.
+ * Name, colonias in the order the truck visits them (drag or Subir/Bajar), the path and the
+ * days with their start and end time. Every change of the colonias generates the path along
+ * the streets (POST /admin/routes/generatePath, OSRM) and shows it before saving; drawing it
+ * by hand is the advanced option. Shows the API's 422 message and the order warnings.
  */
 export function RouteForm({ route, colonias, onSubmit, saving, error, warnings = [] }) {
   const [name, setName] = useState(route?.name ?? '');
   const [path, setPath] = useState(route?.path ?? null);
   const [selectedIds, setSelectedIds] = useState(route?.colonias.map((c) => c.id) ?? []);
   const [days, setDays] = useState(initialDays(route?.schedules));
-  const [toAdd, setToAdd] = useState('');
+  const [advanced, setAdvanced] = useState(false);
+  const latestRequest = useRef(0);
   const fields = error?.fields ?? {};
 
+  const generation = useMutation({
+    mutationFn: ({ coloniaIds }) => api.post('/admin/routes/generatePath', { coloniaIds }),
+    // Only the answer for the latest order is used; older ones are dropped.
+    onSuccess: (result, { request }) => {
+      if (request === latestRequest.current) setPath(result.path);
+    },
+  });
+
+  function regenerate(ids) {
+    latestRequest.current += 1;
+    if (ids.length === 0) {
+      generation.reset();
+      setPath(null);
+      return;
+    }
+    generation.mutate({ coloniaIds: ids, request: latestRequest.current });
+  }
+
+  function changeColonias(ids) {
+    setSelectedIds(ids);
+    regenerate(ids);
+  }
+
   const byId = new Map(colonias.map((c) => [c.id, c]));
-  const available = colonias.filter((c) => !selectedIds.includes(c.id));
   const zones = selectedIds.map((id) => byId.get(id)).filter(Boolean);
   const updateDay = (weekday, change) =>
     setDays((list) => list.map((d) => (d.weekday === weekday ? { ...d, ...change } : d)));
-
-  function addColonia() {
-    const id = Number(toAdd);
-    if (!id) return;
-    setSelectedIds((ids) => [...ids, id]);
-    setToAdd('');
-  }
 
   function submit(event) {
     event.preventDefault();
@@ -79,76 +86,25 @@ export function RouteForm({ route, colonias, onSubmit, saving, error, warnings =
         required
       />
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1.5 font-bold">Colonias, en el orden en que pasa el camión</legend>
-        {selectedIds.length === 0 ? (
-          <p className="text-on-surface-variant">Agrega al menos una colonia.</p>
-        ) : null}
-        <ol className="flex flex-col gap-1">
-          {selectedIds.map((id, index) => {
-            const colonia = byId.get(id);
-            return (
-              <li
-                key={id}
-                className="flex items-center gap-2 rounded-control bg-surface-variant px-3 py-1"
-              >
-                <span className="w-6 font-bold">{index + 1}.</span>
-                <span className="flex-1">{colonia?.name ?? `Colonia ${id}`}</span>
-                <Button
-                  variant="ghost"
-                  icon={MdArrowUpward}
-                  aria-label={`Subir ${colonia?.name}`}
-                  disabled={index === 0}
-                  onClick={() => setSelectedIds((ids) => move(ids, index, -1))}
-                />
-                <Button
-                  variant="ghost"
-                  icon={MdArrowDownward}
-                  aria-label={`Bajar ${colonia?.name}`}
-                  disabled={index === selectedIds.length - 1}
-                  onClick={() => setSelectedIds((ids) => move(ids, index, 1))}
-                />
-                <Button
-                  variant="ghost"
-                  icon={MdClose}
-                  aria-label={`Quitar ${colonia?.name}`}
-                  onClick={() => setSelectedIds((ids) => ids.filter((x) => x !== id))}
-                />
-              </li>
-            );
-          })}
-        </ol>
-        <div className="flex items-end gap-2">
-          <div className="flex-1">
-            <FormField
-              id="route-add-colonia"
-              label="Agregar colonia"
-              as="select"
-              value={toAdd}
-              onChange={(event) => setToAdd(event.target.value)}
-            >
-              <option value="">Elige una colonia</option>
-              {available.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </FormField>
-          </div>
-          <Button variant="secondary" icon={MdAdd} onClick={addColonia} disabled={!toAdd}>
-            Agregar
-          </Button>
-        </div>
-        {fields.colonias ? <p className="text-sm text-danger">{fields.colonias}</p> : null}
-      </fieldset>
+      <ColoniaOrderList
+        ids={selectedIds}
+        colonias={colonias}
+        onChange={changeColonias}
+        error={fields.colonias}
+      />
 
-      <div className="flex flex-col gap-1.5">
-        <span className="font-bold">Recorrido</span>
-        <RouteEditor value={path} onChange={setPath} zones={zones} />
-        {fields.path || fields['path.coordinates'] ? (
-          <p className="text-sm text-danger">{fields.path ?? fields['path.coordinates']}</p>
-        ) : null}
-      </div>
+      <RoutePathPreview
+        path={path}
+        onChange={setPath}
+        zones={zones}
+        byId={byId}
+        generation={generation}
+        onRegenerate={() => regenerate(selectedIds)}
+        canGenerate={selectedIds.length > 0}
+        advanced={advanced}
+        onToggleAdvanced={() => setAdvanced((value) => !value)}
+        error={fields.path ?? fields['path.coordinates']}
+      />
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1.5 font-bold">Días de recolección</legend>
@@ -215,7 +171,7 @@ export function RouteForm({ route, colonias, onSubmit, saving, error, warnings =
           type="submit"
           icon={MdSave}
           loading={saving}
-          disabled={!path || selectedIds.length === 0}
+          disabled={!path || selectedIds.length === 0 || generation.isPending}
         >
           Guardar ruta
         </Button>

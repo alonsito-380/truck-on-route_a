@@ -1,105 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { MdAdd, MdDelete, MdSave, MdTravelExplore } from 'react-icons/md';
-import { ConfirmDialog } from '../components/ConfirmDialog';
-import { FormError, FormField } from '../components/FormField';
-import { ZoneEditor } from '../components/map/ZoneEditor';
+import { useQuery } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
+import { MdAdd, MdTravelExplore } from 'react-icons/md';
+import { ColoniaForm } from '../components/colonias/ColoniaForm';
+import { FormField } from '../components/FormField';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { api } from '../services/api';
 
 const COLONIAS_KEY = ['admin', 'colonias'];
-
-function ColoniaForm({ colonia, otherZones, onSaved, onDeleted }) {
-  const [name, setName] = useState(colonia?.name ?? '');
-  const [zone, setZone] = useState(colonia?.zone ?? null);
-  const [confirming, setConfirming] = useState(false);
-  const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ['admin'] });
-
-  const save = useMutation({
-    mutationFn: (body) =>
-      colonia
-        ? api.patch(`/admin/colonias/${colonia.id}`, body)
-        : api.post('/admin/colonias', body),
-    onSuccess: (saved) => {
-      refresh();
-      onSaved(saved);
-    },
-  });
-  const remove = useMutation({
-    mutationFn: () => api.delete(`/admin/colonias/${colonia.id}`),
-    onSuccess: () => {
-      refresh();
-      setConfirming(false);
-      onDeleted();
-    },
-  });
-
-  const fields = save.error?.fields ?? {};
-
-  function submit(event) {
-    event.preventDefault();
-    if (!zone) return;
-    save.mutate({ name: name.trim(), zone });
-  }
-
-  return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4 rounded-card bg-surface p-6">
-      <h2 className="text-xl font-bold">{colonia ? `Editar ${colonia.name}` : 'Nueva colonia'}</h2>
-      <FormField
-        id="colonia-name"
-        label="Nombre"
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        error={fields.name}
-        maxLength={120}
-        required
-      />
-      <div className="flex flex-col gap-1.5">
-        <span className="font-bold">Zona</span>
-        <ZoneEditor value={zone} onChange={setZone} otherZones={otherZones} />
-        {fields.zone ? <p className="text-sm text-danger">{fields.zone}</p> : null}
-      </div>
-      {colonia && colonia.routeCount > 0 ? (
-        <p className="text-sm text-on-surface-variant">
-          Esta colonia está en {colonia.routeCount} ruta(s). Si cambias la zona, guarda de nuevo
-          esas rutas para recalcular dónde entra y sale el camión.
-        </p>
-      ) : null}
-      {save.error && !save.error.fields ? <FormError error={save.error} /> : null}
-      {save.isSuccess ? (
-        <p role="status" className="text-primary">
-          Colonia guardada.
-        </p>
-      ) : null}
-      <div className="flex justify-between gap-3">
-        {colonia ? (
-          <Button variant="ghost" icon={MdDelete} onClick={() => setConfirming(true)}>
-            Dar de baja
-          </Button>
-        ) : (
-          <span />
-        )}
-        <Button type="submit" icon={MdSave} loading={save.isPending} disabled={!zone}>
-          Guardar colonia
-        </Button>
-      </div>
-
-      <ConfirmDialog
-        open={confirming}
-        title="Dar de baja la colonia"
-        message={`${colonia?.name} dejará de aparecer en la app y en el panel.`}
-        confirmLabel="Dar de baja"
-        danger
-        loading={remove.isPending}
-        error={remove.error}
-        onConfirm={() => remove.mutate()}
-        onCancel={() => setConfirming(false)}
-      />
-    </form>
-  );
-}
 
 export default function ColoniasPage() {
   const [search, setSearch] = useState('');
@@ -113,7 +21,10 @@ export default function ColoniasPage() {
   const term = search.trim().toLowerCase();
   const visible = term ? all.filter((c) => c.name.toLowerCase().includes(term)) : all;
   const current = all.find((c) => c.id === selected) ?? null;
-  const otherZones = all.filter((c) => c.id !== selected);
+  const otherZones = useMemo(
+    () => (colonias.data ?? []).filter((c) => c.id !== selected),
+    [colonias.data, selected],
+  );
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="colonias-title">
@@ -182,7 +93,7 @@ export default function ColoniasPage() {
             <EmptyState
               icon={MdTravelExplore}
               title="Elige una colonia"
-              message="Selecciona una de la lista para ver y editar su zona, o crea una nueva."
+              message="Selecciona una de la lista para ver y editar su zona, o crea una nueva escribiendo solo su nombre."
               actionLabel="Nueva colonia"
               onAction={() => setSelected('new')}
             />

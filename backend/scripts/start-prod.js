@@ -4,3 +4,8 @@ import { migrate } from './migrate.js';
 
 await migrate();
 await import('../src/server.js');
+
+// Colonias saved without area (e.g. "5 de octubre") get a real zone; it runs in the background
+// and only touches broken zones, so a slow OpenStreetMap never delays the start.
+const { repairDegenerateZones } = await import('../src/services/colonias/zoneRepair.js');
+repairDegenerateZones().catch((error) => console.error(`Reparación de zonas: ${error.message}`));

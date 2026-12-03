@@ -116,3 +116,34 @@ Cada una indica la opción elegida y por qué es la más segura o razonable.
     se comprobó que Vite compila todos los módulos nuevos, que el backend responde
     (`/healthz`, `/config/public`, `/privacyNotice`) y las pruebas automáticas. La revisión
     visual queda en la lista del responsable.
+
+## Colonias por nombre y rutas automáticas (OpenStreetMap)
+
+31. **Nominatim para encontrar colonias por nombre** (`backend/src/services/geo/nominatim.js`),
+    servicio gratuito de la Fundación OpenStreetMap. Se respeta su
+    [política de uso](https://operations.osmfoundation.org/policies/nominatim/): un `User-Agent`
+    propio (`NOMINATIM_USER_AGENT`), como máximo **1 petición por segundo** en todo el servidor
+    (cola interna de 1.1 s), resultados limitados a la caja de Huauchinango (`viewbox` +
+    `bounded=1`) y **cada respuesta guardada** en la tabla `geocode_cache` (migración 006) para no
+    repetir búsquedas. No permite uso masivo ni autocompletar letra por letra: por eso la búsqueda
+    se hace solo al pulsar "Buscar en el mapa". Si falla, el panel deja marcar el centro con un clic.
+32. **Contorno o círculo**: si OpenStreetMap tiene el polígono se usa (el más grande, sin huecos,
+    simplificado a ~5 m); si solo hay un punto, un círculo de 300 m (ajustable 100–1000 m).
+    Los resultados que son áreas (`place`, `boundary`, `landuse`) van primero y las calles al
+    final, marcadas; el panel nunca elige una calle solo.
+33. **OSRM para la ruta** (`backend/src/services/geo/osrm.js`): servidor público de demostración
+    `router.project-osrm.org`, perfil `driving`, pasando por el centro de cada colonia en el orden
+    elegido. Es gratuito pero **sin garantía de servicio** y con límite de uso razonable (≈1
+    petición por segundo, sin uso intensivo); el panel solo lo llama al cambiar las colonias o al
+    pulsar "Volver a generar". Si no responde en 10 s, se unen los centros en línea recta y se
+    avisa. Para producción con más carga se puede apuntar `OSRM_URL` a un OSRM propio.
+34. **Zonas sin área**: una zona con menos de 500 m² o tan delgada que no puede contener una calle
+    (compacidad 4π·área/perímetro² < 0.08) se rechaza al guardar. Las que ya existían (la colonia
+    "5 de octubre" había quedado como una línea de ~900 m) se reparan solas al arrancar el
+    servidor (`start-prod.js`) o con `npm run colonias:repair`: contorno de OpenStreetMap de un
+    área con ese nombre, o un círculo de 300 m en su propio centro. En OpenStreetMap "5 de Octubre"
+    solo existe como calle, así que quedó como círculo en el centro donde se había dibujado.
+35. **El dibujo a mano queda como opción avanzada** (zona y recorrido), para los casos que
+    OpenStreetMap no resuelve. El ETA, los avisos y el GPS en vivo no cambiaron: siguen usando el
+    recorrido guardado y la entrada/salida de cada colonia medida sobre él.
+

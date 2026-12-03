@@ -1,5 +1,6 @@
 import { AppError } from '../../middlewares/errorHandler.js';
 import * as routeModel from '../../models/routeModel.js';
+import { generatePath as buildPath } from '../../services/routes/pathGenerator.js';
 import * as routeService from '../../services/routes/routeService.js';
 import { isDuplicateKey } from '../../utils/sql.js';
 import { paginate } from './paginate.js';
@@ -41,4 +42,9 @@ export async function update(req, res) {
 export async function deactivate(req, res) {
   await routeService.deactivate(req.valid.params.id, req.user.id);
   return res.status(204).end();
+}
+
+/** Preview of a path along the streets through the chosen colonias; nothing is saved. */
+export async function generatePath(req, res) {
+  return res.json(await buildPath(req.valid.body.coloniaIds));
 }
