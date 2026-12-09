@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { RouteRunCard } from '../components/driver/RouteRunCard';
 import { ReportProblemModal } from '../components/driver/ReportProblemModal';
 import { api } from '../services/api';
@@ -14,7 +14,8 @@ describe('RouteRunCard', () => {
     expect(screen.getByText('Aún no inicias la ruta de hoy')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Iniciar ruta' }));
     expect(api.post).toHaveBeenCalledWith('/driver/me/route/start');
-    expect(onChanged).toHaveBeenCalled();
+    // onChanged runs after the request resolves: wait for it instead of assuming the timing.
+    await waitFor(() => expect(onChanged).toHaveBeenCalled());
   });
 
   it('offers "Terminar ruta" once started and nothing after finishing', async () => {
@@ -54,6 +55,6 @@ describe('ReportProblemModal', () => {
       kind: 'road_closed',
       comment: 'Obras en Hidalgo',
     });
-    expect(onSent).toHaveBeenCalled();
+    await waitFor(() => expect(onSent).toHaveBeenCalled());
   });
 });

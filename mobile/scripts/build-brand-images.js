@@ -203,10 +203,11 @@ async function cutLogo() {
 
   // White → transparent, top to bottom; tinted with the theme's background where it is used.
   const FADE = svg(
-    '0 0 8 256',
-    '<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="8" height="256" fill="url(#f)"/>',
+    '0 0 64 256',
+    '<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="64" height="256" fill="url(#f)"/>',
   );
-  await sharp(FADE).resize(8, 256).png().toFile(mobile('fade.png'));
+  // 64 px wide: a very narrow image stretched to the screen can blur its side edges.
+  await sharp(FADE).resize(64, 256).png().toFile(mobile('fade.png'));
 
   const fs = require('node:fs');
   fs.writeFileSync(admin('public', 'favicon.svg'), roundedIcon);

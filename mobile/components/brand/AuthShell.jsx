@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Animated,
-  Dimensions,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -15,7 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBranding } from '../../hooks/useBranding';
-import { BrandLogo, Fade, FullScreenPhoto, Tagline } from './Brand';
+import { BrandLogo, Fade, FullScreenPhoto, Tagline, useFullScreenHeight } from './Brand';
 
 // Login and sign-up look the same in light and dark mode: fixed colors, not theme tokens.
 export const GLASS = {
@@ -60,27 +59,24 @@ function useEntrance() {
  * Login and sign-up in "glassmorphism": the photo of the city covers the whole screen, edge to
  * edge (also behind the status and navigation bars), white logo and slogan over the sky, and a
  * frosted glass card in the lower half with a dark green tint so white text passes AA.
- * `compact` (sign-up): smaller logo and no slogan, so the longer form fits in ~800 dp.
+ * `compact` (sign-up): logo at 80 % and no slogan, so the longer form fits in ~800 dp.
  */
 export function AuthShell({ title, subtitle, children, compact = false }) {
   const branding = useBranding();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const screen = Dimensions.get('screen');
+  const fullHeight = useFullScreenHeight();
   const background = useRef(null);
   const entrance = useEntrance();
-  // About 17 % of the screen in the login, 60 % of that in the sign-up.
+  // About 17 % of the screen in the login, 80 % of that in the sign-up.
   const loginLogo = Math.max(104, Math.min(150, Math.round(height * 0.17)));
-  const logoWidth = compact ? Math.round(loginLogo * 0.6) : loginLogo;
+  const logoWidth = compact ? Math.round(loginLogo * 0.8) : loginLogo;
   const tint = canBlur ? GLASS.tintWithBlur : GLASS.tintWithoutBlur;
 
   return (
     <View className="flex-1 bg-[#0B2E1A]">
       <StatusBar style="light" translucent backgroundColor="transparent" />
-      <BlurTargetView
-        ref={background}
-        style={[styles.full, { width: screen.width, height: screen.height }]}
-      >
+      <BlurTargetView ref={background} style={[styles.full, { height: fullHeight }]}>
         <FullScreenPhoto url={branding.cityBackgroundUrl}>
           {/* Black 30 % → 0 at the top for the white logo; #0B2E1A 85 % at the bottom. */}
           <Fade color="#000000" opacity={0.3} className="absolute inset-x-0 top-0 h-[40%]" />
@@ -107,7 +103,8 @@ export function AuthShell({ title, subtitle, children, compact = false }) {
           contentContainerClassName={`justify-between px-4 ${compact ? 'gap-3' : 'gap-4'}`}
           keyboardShouldPersistTaps="handled"
         >
-          <View className="items-center gap-1">
+          {/* Sign-up: the logo is centered between the status bar and the card. */}
+          <View className={`items-center gap-1 ${compact ? 'flex-1 justify-center' : ''}`}>
             <BrandLogo width={logoWidth} variant="white" />
             {compact ? null : (
               <Tagline text={branding.appTagline} variant="white" className="text-body" />
@@ -197,7 +194,7 @@ export function GlassMessage({ tone = 'danger', children, onClose }) {
 }
 
 export const styles = StyleSheet.create({
-  full: { position: 'absolute', top: 0, left: 0 },
+  full: { position: 'absolute', top: 0, left: 0, right: 0, margin: 0, padding: 0 },
   shadow: {
     textShadowColor: 'rgba(0,0,0,0.55)',
     textShadowRadius: 6,

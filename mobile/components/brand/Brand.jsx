@@ -1,5 +1,5 @@
 import { useColorScheme } from 'nativewind';
-import { Dimensions, Image, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useThemeColors } from '../../hooks/useThemePreference';
 
 const LOGO = require('../../assets/images/logo.png');
@@ -36,16 +36,27 @@ export function BrandLogo({ width = 220, variant = 'auto' }) {
 }
 
 /**
- * Photo covering the whole physical screen, edge to edge: it uses the screen size (not the
- * window), so it also goes under the status and navigation bars and leaves no strips.
+ * Height that also covers the status and navigation bars (edge to edge). The width is never
+ * measured: the screen width some Android phones report differs from the window's by a few
+ * pixels and left a gray strip, so the photo is anchored to both sides instead.
+ */
+export function useFullScreenHeight() {
+  const window = useWindowDimensions();
+  return Math.max(Dimensions.get('screen').height, window.height);
+}
+
+/**
+ * Photo covering the whole screen edge to edge: left 0, right 0, width 100 %, cover, no margin
+ * or padding in its container.
  */
 export function FullScreenPhoto({ url, children }) {
-  const { width, height } = Dimensions.get('screen');
+  const height = useFullScreenHeight();
   return (
-    <View pointerEvents="none" style={[styles.full, { width, height }]}>
+    <View testID="city-photo" pointerEvents="none" style={[styles.full, { height }]}>
       <Image
         source={url ? { uri: url } : CITY_PHOTO}
         defaultSource={CITY_PHOTO}
+        testID="city-photo-image"
         resizeMode="cover"
         style={styles.cover}
         accessibilityIgnoresInvertColors
@@ -58,8 +69,17 @@ export function FullScreenPhoto({ url, children }) {
 }
 
 const styles = StyleSheet.create({
-  full: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  cover: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  full: { position: 'absolute', top: 0, left: 0, right: 0, margin: 0, padding: 0 },
+  cover: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    height: '100%',
+    margin: 0,
+  },
   // Real bold italic face: Android clips the synthetic italic of a custom font at the end.
   tagline: {
     fontFamily: 'AtkinsonHyperlegible_700Bold_Italic',
