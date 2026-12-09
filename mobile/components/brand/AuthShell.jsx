@@ -79,12 +79,13 @@ export function AuthShell({ title, subtitle, children, compact = false }) {
       <BlurTargetView ref={background} style={[styles.full, { height: fullHeight }]}>
         <FullScreenPhoto url={branding.cityBackgroundUrl}>
           {/* Black 30 % → 0 at the top for the white logo; #0B2E1A 85 % at the bottom. */}
-          <Fade color="#000000" opacity={0.3} className="absolute inset-x-0 top-0 h-[40%]" />
+          <Fade testID="fade-top" color="#000000" opacity={0.3} extent={0.4} />
           <Fade
+            testID="fade-bottom"
             color={GLASS.deepGreen}
             opacity={GLASS.gradient}
-            flip
-            className="absolute inset-x-0 bottom-0 h-full"
+            extent={1}
+            from="bottom"
           />
         </FullScreenPhoto>
       </BlurTargetView>
@@ -117,6 +118,7 @@ export function AuthShell({ title, subtitle, children, compact = false }) {
           >
             {canBlur ? (
               <BlurView
+                testID="glass-blur"
                 blurTarget={background}
                 blurMethod="dimezisBlurViewSdk31Plus"
                 intensity={40}
@@ -125,6 +127,7 @@ export function AuthShell({ title, subtitle, children, compact = false }) {
               />
             ) : null}
             <View
+              testID="glass-tint"
               style={[StyleSheet.absoluteFill, { backgroundColor: GLASS.deepGreen, opacity: tint }]}
             />
             {/* Green accent: a bright line with a soft glow along the top edge. */}

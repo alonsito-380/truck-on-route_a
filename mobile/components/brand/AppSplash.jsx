@@ -112,8 +112,9 @@ export function AppSplash({ branding = BRANDING_DEFAULTS, ready = false, onDone 
     <View className="flex-1 bg-[#F3F7F3]">
       {/* Edge to edge: the photo also covers the status bar; only the content keeps margins. */}
       <StatusBar style="dark" translucent backgroundColor="transparent" />
-      <FullScreenPhoto url={branding.cityBackgroundUrl} />
-      <Fade color="#F3F7F3" className="absolute inset-x-0 top-0 h-[58%]" />
+      <FullScreenPhoto url={branding.cityBackgroundUrl}>
+        <Fade testID="fade-top" color="#F3F7F3" extent={0.58} />
+      </FullScreenPhoto>
       <LeavesCorner corner="top-left" size={170} className="absolute" />
 
       <View style={{ paddingTop: insets.top }} className="flex-1 items-center px-8">

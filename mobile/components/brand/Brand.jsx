@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useColorScheme } from 'nativewind';
 import { Dimensions, Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useThemeColors } from '../../hooks/useThemePreference';
@@ -11,7 +12,6 @@ const CITY_PHOTO = require('../../assets/images/city-background.jpg');
 const LEAVES_CORNER = require('../../assets/images/leaves-corner.png');
 const LEAVES_SPRIG = require('../../assets/images/leaves-sprig.png');
 const WAVES = require('../../assets/images/waves.png');
-const FADE = require('../../assets/images/fade.png');
 
 // Same image on the splash and the login: the green truck with leaves and "Truck On Route".
 const LOGO_RATIO = 720 / 764;
@@ -105,28 +105,33 @@ export function CityPhoto({ url, className = 'absolute inset-0' }) {
   );
 }
 
+/** '#0B2E1A' + 0.85 → 'rgba(11,46,26,0.85)'. */
+function rgba(hex, alpha) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
 /**
- * Fade from the theme's background (top) to transparent (bottom), so text and the logo stay
- * readable over the photo. `flip` fades from the bottom instead; `color` fixes the tint
- * (screens that look the same in both themes).
+ * Gradient over the photo, from `color` at `opacity` to transparent, so text and the logo stay
+ * readable. It is a LinearGradient with absoluteFill (left/right/top/bottom 0, never a fixed
+ * width): it always covers the whole width, and `extent` (0–1) says how far down (from 'top')
+ * or up (from 'bottom') it reaches. `color` defaults to the theme's background.
  */
-export function Fade({
-  className = 'absolute inset-x-0 top-0 h-1/2',
-  flip = false,
-  color,
-  opacity = 1,
-}) {
+export function Fade({ color, opacity = 1, extent = 0.5, from = 'top', testID }) {
   const colors = useThemeColors();
+  const tint = color ?? colors.background;
+  // Same curve as before: full color, 85 % at a little over half of the extent, then nothing.
+  const stops = [rgba(tint, opacity), rgba(tint, opacity * 0.85), rgba(tint, 0)];
+  const at = [0, extent * 0.55, extent];
+  const fromBottom = from === 'bottom';
   return (
-    <Image
-      source={FADE}
-      resizeMode="stretch"
-      className={className}
-      style={{
-        tintColor: color ?? colors.background,
-        opacity,
-        transform: flip ? [{ scaleY: -1 }] : undefined,
-      }}
+    <LinearGradient
+      testID={testID}
+      pointerEvents="none"
+      colors={fromBottom ? [...stops].reverse() : stops}
+      locations={fromBottom ? at.map((x) => 1 - x).reverse() : at}
+      // absoluteFill, not absoluteFillObject: React Native 0.88 no longer has the latter.
+      style={StyleSheet.absoluteFill}
       importantForAccessibility="no-hide-descendants"
       accessible={false}
     />

@@ -39,7 +39,8 @@ const MARK = `
 const svg = (viewBox, body) =>
   Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${body}</svg>`);
 
-const markOn = (background) => svg('0 0 96 96', `${background}<g transform="translate(0 4)">${MARK}</g>`);
+const markOn = (background) =>
+  svg('0 0 96 96', `${background}<g transform="translate(0 4)">${MARK}</g>`);
 const squareIcon = markOn(`<rect width="96" height="96" fill="${FOREST}"/>`);
 const roundedIcon = markOn(`<rect width="96" height="96" rx="22" fill="${FOREST}"/>`);
 // Android shows the central 66 % of the adaptive foreground.
@@ -173,7 +174,9 @@ async function cutLogo() {
   await sharp(logo).png(small).toFile(mobile('logo.png'));
   await sharp(logoDark).png(small).toFile(mobile('logo-dark.png'));
   await sharp(logoWhite).png(small).toFile(mobile('logo-white.png'));
-  await sharp(logo).png(small).toFile(admin('src', 'assets', 'logo.png'));
+  await sharp(logo)
+    .png(small)
+    .toFile(admin('src', 'assets', 'logo.png'));
   // Native splash: the logo centered with room around it (expo-splash-screen scales it).
   await sharp(logo)
     .resize({ width: 640 })
@@ -195,19 +198,20 @@ async function cutLogo() {
     .png()
     .toFile(mobile('adaptive-icon.png'));
   await sharp(roundedIcon, { density: 600 }).resize(512, 512).png().toFile(mobile('logo-mark.png'));
-  await sharp(roundedIcon, { density: 300 }).resize(64, 64).png().toFile(admin('public', 'favicon.png'));
+  await sharp(roundedIcon, { density: 300 })
+    .resize(64, 64)
+    .png()
+    .toFile(admin('public', 'favicon.png'));
 
-  await sharp(LEAVES_CORNER, { density: 300 }).resize(480, 480).png().toFile(mobile('leaves-corner.png'));
-  await sharp(LEAVES_SPRIG, { density: 300 }).resize(240, 240).png().toFile(mobile('leaves-sprig.png'));
+  await sharp(LEAVES_CORNER, { density: 300 })
+    .resize(480, 480)
+    .png()
+    .toFile(mobile('leaves-corner.png'));
+  await sharp(LEAVES_SPRIG, { density: 300 })
+    .resize(240, 240)
+    .png()
+    .toFile(mobile('leaves-sprig.png'));
   await sharp(WAVES, { density: 300 }).resize(1200, 360).png().toFile(mobile('waves.png'));
-
-  // White → transparent, top to bottom; tinted with the theme's background where it is used.
-  const FADE = svg(
-    '0 0 64 256',
-    '<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="64" height="256" fill="url(#f)"/>',
-  );
-  // 64 px wide: a very narrow image stretched to the screen can blur its side edges.
-  await sharp(FADE).resize(64, 256).png().toFile(mobile('fade.png'));
 
   const fs = require('node:fs');
   fs.writeFileSync(admin('public', 'favicon.svg'), roundedIcon);
