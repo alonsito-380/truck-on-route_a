@@ -4,6 +4,7 @@ import { closePool } from './config/db.js';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { startJobs, stopJobs } from './jobs/index.js';
+import { normalizeNames } from './models/coloniaModel.js';
 import { initSockets } from './sockets/index.js';
 import './features.js';
 
@@ -13,6 +14,10 @@ const io = initSockets(server);
 server.listen(env.PORT, () => {
   logger.info(`API y Socket.IO escuchando en http://localhost:${env.PORT}`);
   startJobs();
+  // One-time fix of colonias saved before names were capitalized ("santa catarina").
+  normalizeNames()
+    .then((changed) => changed && logger.info({ changed }, 'nombres de colonias normalizados'))
+    .catch((error) => logger.warn({ err: error }, 'no se pudieron normalizar los nombres'));
 });
 
 let shuttingDown = false;

@@ -9,6 +9,8 @@ import { MapTypeToggle } from './MapTypeToggle';
 import {
   LABEL_FONT,
   addSatelliteLayer,
+  COOPERATIVE_LOCALE,
+  applyLightContrast,
   applySpanishLabels,
   positioned,
   FALLBACK_DARK_STYLE_URL,
@@ -171,6 +173,9 @@ export function MapLibreMapView({
       zoom: view.zoom,
       maxBounds: view.maxBounds,
       attributionControl: { compact: false, customAttribution: '© OpenStreetMap contributors' },
+      // The wheel scrolls the page; Ctrl + wheel (two fingers on phones) moves the map.
+      cooperativeGestures: true,
+      locale: COOPERATIVE_LOCALE,
     });
     styleUrlRef.current = styleUrl;
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
@@ -182,6 +187,7 @@ export function MapLibreMapView({
     map.on('styleimagemissing', (event) => addMissingImage(map, event.id));
     map.on('style.load', () => {
       applySpanishLabels(map);
+      applyLightContrast(map);
       if (satelliteSourceRef.current) {
         addSatelliteLayer(map, satelliteSourceRef.current, satelliteRef.current);
         setSatelliteVisible(map, satelliteRef.current);

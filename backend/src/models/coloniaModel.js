@@ -1,10 +1,12 @@
 import { execute } from '../config/db.js';
 import { fromDbGeoJson, toGeoJsonText } from '../utils/geo.js';
 import { escapeLike } from '../utils/sql.js';
+import { titleCaseName } from '../utils/text.js';
 
+// Names are saved as "Santa Catarina"; old rows are shown the same way until normalized.
 const toSummary = (row) => ({
   id: Number(row.id),
-  name: row.name,
+  name: titleCaseName(row.name),
   centroid: fromDbGeoJson(row.centroid),
 });
 
@@ -106,7 +108,7 @@ export async function insert(conn, { name, zone, centroid }) {
   const result = await execute(
     `INSERT INTO colonias (name, zone, centroid)
      VALUES (?, ST_GeomFromGeoJSON(?), ST_GeomFromGeoJSON(?))`,
-    [name, toGeoJsonText(zone), toGeoJsonText(centroid)],
+    [titleCaseName(name), toGeoJsonText(zone), toGeoJsonText(centroid)],
     conn,
   );
   return Number(result.insertId);
@@ -121,7 +123,7 @@ export async function update(conn, id, { name, zone, centroid }) {
        centroid = COALESCE(ST_GeomFromGeoJSON(?), centroid)
      WHERE id = ?`,
     [
-      name ?? null,
+      name ? titleCaseName(name) : null,
       zone ? toGeoJsonText(zone) : null,
       centroid ? toGeoJsonText(centroid) : null,
       id,
@@ -159,4 +161,21 @@ export async function findManyWithZone(ids, conn) {
     conn,
   );
   return rows.map((row) => ({ ...toSummary(row), zone: fromDbGeoJson(row.zone) }));
+}
+
+/**
+ * Saves every existing name with a capital letter at the start of each word ("santa catarina"
+ * → "Santa Catarina"). Runs when the server starts; returns how many rows changed.
+ */
+export async function normalizeNames() {
+  const rows = await execute('SELECT id, name FROM colonias');
+  let changed = 0;
+  for (const row of rows) {
+    const name = titleCaseName(row.name);
+    if (name !== row.name) {
+      await execute('UPDATE colonias SET name = ? WHERE id = ?', [name, row.id]);
+      changed += 1;
+    }
+  }
+  return changed;
 }

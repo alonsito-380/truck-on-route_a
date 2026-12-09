@@ -1,5 +1,6 @@
 import { execute } from '../config/db.js';
 import { fromDbGeoJson, toGeoJsonText } from '../utils/geo.js';
+import { titleCaseName } from '../utils/text.js';
 
 const toTime = (value) => (value ? String(value).slice(0, 5) : null);
 
@@ -27,7 +28,7 @@ export async function findWithColonias(routeId) {
     pathLengthM: Number(route.path_length_m),
     colonias: colonias.map((c) => ({
       id: Number(c.id),
-      name: c.name,
+      name: titleCaseName(c.name),
       position: Number(c.position),
       entryProgressM: Number(c.entry_progress_m),
       exitProgressM: Number(c.exit_progress_m),

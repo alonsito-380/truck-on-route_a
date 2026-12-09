@@ -1,5 +1,6 @@
 import { execute } from '../config/db.js';
 import { fromDbGeoJson, toGeoJsonText } from '../utils/geo.js';
+import { titleCaseName } from '../utils/text.js';
 
 /** The citizen's home address with its colonia, or null. */
 export async function findByUser(userId) {
@@ -17,7 +18,9 @@ export async function findByUser(userId) {
   return {
     addressText: row.address_text,
     location: fromDbGeoJson(row.location),
-    colonia: row.colonia_id ? { id: Number(row.colonia_id), name: row.colonia_name } : null,
+    colonia: row.colonia_id
+      ? { id: Number(row.colonia_id), name: titleCaseName(row.colonia_name) }
+      : null,
   };
 }
 

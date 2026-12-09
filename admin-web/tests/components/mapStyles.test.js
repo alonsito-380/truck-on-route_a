@@ -48,3 +48,52 @@ describe('map helpers', () => {
     expect(positioned('absolute inset-0')).toBe('');
   });
 });
+
+describe('map readability and scrolling', () => {
+  const styleWith = (background) => ({
+    layers: [
+      { id: 'background', type: 'background', paint: { 'background-color': background } },
+      { id: 'road_minor_casing', type: 'line', paint: { 'line-color': '#cfcdca' } },
+      { id: 'road_trunk_primary_casing', type: 'line', paint: { 'line-color': '#e9ac77' } },
+      { id: 'road_minor', type: 'line', paint: { 'line-color': '#fff' } },
+      {
+        id: 'highway-name-minor',
+        type: 'symbol',
+        layout: { 'text-field': 'x' },
+        paint: { 'text-color': '#666' },
+      },
+    ],
+  });
+
+  it('darkens street casings and labels on the light map only', async () => {
+    const { applyLightContrast } = await import('../../src/components/map/mapStyles');
+    const light = { getStyle: () => styleWith('#f8f4f0'), setPaintProperty: vi.fn() };
+    expect(applyLightContrast(light)).toBe(3);
+    expect(light.setPaintProperty).toHaveBeenCalledWith(
+      'road_minor_casing',
+      'line-color',
+      '#8e938f',
+    );
+    expect(light.setPaintProperty).toHaveBeenCalledWith(
+      'highway-name-minor',
+      'text-color',
+      '#2f3531',
+    );
+    expect(light.setPaintProperty).not.toHaveBeenCalledWith(
+      'road_minor',
+      'line-color',
+      expect.anything(),
+    );
+
+    const dark = { getStyle: () => styleWith('#0e0e0e'), setPaintProperty: vi.fn() };
+    expect(applyLightContrast(dark)).toBe(0);
+    expect(dark.setPaintProperty).not.toHaveBeenCalled();
+  });
+
+  it('asks for Ctrl + wheel in Spanish', async () => {
+    const { COOPERATIVE_LOCALE } = await import('../../src/components/map/mapStyles');
+    expect(COOPERATIVE_LOCALE['CooperativeGesturesHandler.WindowsHelpText']).toBe(
+      'Usa Ctrl + rueda para acercar el mapa',
+    );
+  });
+});

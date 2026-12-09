@@ -117,7 +117,8 @@ export function GoogleMapView({
         streetViewControl: false,
         fullscreenControl: true,
         clickableIcons: false,
-        gestureHandling: 'greedy',
+        // Like MapLibre's cooperativeGestures: Ctrl + wheel zooms, the wheel scrolls the page.
+        gestureHandling: 'cooperative',
       });
       mapRef.current = map;
       maps.event.addListenerOnce(map, 'idle', () => {
