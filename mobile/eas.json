@@ -13,19 +13,17 @@
     },
     "preview": {
       "distribution": "internal",
-      "channel": "preview",
       "android": {
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.staging.example.mx"
+        "EXPO_PUBLIC_API_URL": "https://truck-on-routea-production.up.railway.app"
       }
     },
     "production": {
-      "channel": "production",
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.example.mx"
+        "EXPO_PUBLIC_API_URL": "https://truck-on-routea-production.up.railway.app"
       }
     }
   },
