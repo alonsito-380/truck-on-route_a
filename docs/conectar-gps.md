@@ -12,9 +12,9 @@ Hay dos formas de mandar posiciones; usa la que permita tu dispositivo:
 | **OsmAnd / Traccar** | App **Traccar Client** (Android/iPhone) y rastreadores que permiten configurar una URL "OsmAnd" | `/api/v1/gps/osmand/<LLAVE>` |
 | **JSON nativo** | Dispositivos o scripts que pueden mandar encabezados HTTP | `POST /api/v1/gps/positions` con `X-Device-Id` y `X-Device-Key` |
 
-Además, **el celular del chofer funciona como respaldo**: si el GPS del camión deja de reportar
-más de 2 minutos, la app del chofer (pantalla **Hoy** abierta, con ruta asignada) manda la
-ubicación del celular. En cuanto el GPS vuelve, se usan otra vez sus posiciones.
+**La ubicación solo viene del GPS del camión.** La app del chofer no manda la ubicación del
+celular ni pide permiso de ubicación: si el GPS del camión deja de reportar, el camión aparece
+como "Sin señal" en la app y en el panel hasta que vuelva.
 
 > Los GPS que solo hablan protocolos binarios (GT06, TK103, Teltonika, etc.) no pueden mandar
 > HTTP directo; necesitan un servidor Traccar intermedio que reenvíe en formato OsmAnd. La app
@@ -140,15 +140,17 @@ WHERE truck_id = (SELECT id FROM trucks WHERE economic_number = 'R-01')
 ORDER BY recorded_at DESC LIMIT 10;
 ```
 
-`source` dice `device` (GPS del camión) o `phone` (respaldo del celular del chofer).
+`source` siempre es `device` (GPS del camión); las filas `phone` antiguas venían del respaldo
+del celular, que ya no existe.
 
-## 5. Respaldo con el celular del chofer
+## 5. La app del chofer
 
-- El chofer entra a la app y deja abierta la pantalla **Hoy** durante el turno. La primera vez
-  la app pide permiso de ubicación.
-- Una tarjeta indica qué pasa: "El GPS del camión está enviando la ubicación" o "El GPS del
-  camión no responde: tu celular envía la ubicación como respaldo".
-- En Expo Go la ubicación solo se manda con la app abierta en primer plano (Expo Go no permite
-  ubicación en segundo plano).
-- La ubicación del chofer solo se usa durante una asignación activa y se borra a los 30 días,
-  como dice el aviso de privacidad.
+- El chofer entra con la cuenta que le creó el administrador y ve **Hoy**: su ruta en el mapa,
+  sus colonias en orden, su camión asignado y el estado del camión (según el GPS del camión).
+- **Iniciar ruta / Terminar ruta** registra la hora de inicio y fin del recorrido del día; el
+  panel lo recibe al momento.
+- **Reportar un problema** (camión descompuesto, calle cerrada u otro, con comentario) llega al
+  panel: aviso en **Inicio** y en la lista de **Camiones**, donde el administrador lo marca como
+  atendido.
+- La app del chofer **no** usa la ubicación del celular; el endpoint de respaldo que existía
+  (`POST /api/v1/driver/me/positions`) se quitó.

@@ -1,21 +1,17 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 import { PrivacyNoticeModal } from '../../../components/PrivacyNoticeModal';
 import { ProfilePhoto } from '../../../components/ProfilePhoto';
 import { Card } from '../../../components/ui/Card';
+import { Icon } from '../../../components/ui/Icon';
 import { ListRow } from '../../../components/ui/ListRow';
 import { Screen } from '../../../components/ui/Screen';
-import { ScreenHeader } from '../../../components/ui/ScreenHeader';
 import { SegmentedControl } from '../../../components/ui/SegmentedControl';
 import { useSessionStore } from '../../../hooks/useSessionStore';
 import { useThemePreference } from '../../../hooks/useThemePreference';
 import { api } from '../../../services/api';
 import { shareMyData } from '../../../services/dataExport';
-import {
-  NOTIFICATIONS_UNAVAILABLE_MESSAGE,
-  notificationsAvailable,
-} from '../../../services/notificationsModule';
 
 const THEMES = [
   { value: 'light', label: 'Claro' },
@@ -28,18 +24,43 @@ function Section({ title, children }) {
     <View className="gap-2">
       <Text
         accessibilityRole="header"
-        className="px-1 font-sans-bold text-label uppercase text-on-surface-variant"
+        className="px-2 font-sans-bold text-caption uppercase text-on-surface-variant"
       >
         {title}
       </Text>
-      <Card className="gap-2 py-2">{children}</Card>
+      <Card className="gap-0 px-4 py-1">{children}</Card>
     </View>
   );
 }
 
+/** Profile card of cuenta.jpeg: photo or initials, name, e-mail and the edit button. */
+function ProfileCard({ user }) {
+  return (
+    <Card className="flex-row items-center gap-4">
+      <ProfilePhoto user={user} size={72} />
+      <View className="flex-1">
+        <Text numberOfLines={2} className="font-sans-bold text-heading text-on-surface">
+          {user?.fullName}
+        </Text>
+        <Text numberOfLines={1} className="font-sans text-caption text-on-surface-variant">
+          {user?.email}
+        </Text>
+      </View>
+      <Pressable
+        onPress={() => router.push('/profile')}
+        accessibilityRole="button"
+        accessibilityLabel="Editar mi perfil"
+        className="h-12 w-12 items-center justify-center rounded-full bg-primary-container active:opacity-80"
+      >
+        <Icon name="edit" className="text-primary" />
+      </Pressable>
+    </Card>
+  );
+}
+
 /**
- * Mi cuenta (plan.md, screen 11): photo and name, then "Cuenta", "Preferencias" and "Sesión"
- * like the settings screen of the old app.
+ * Mi cuenta (cuenta.jpeg): profile card, then Cuenta, Privacidad, Preferencias, Acerca de and
+ * Sesión. No city name is written here: it comes from the configuration (Acerca de).
  */
 export default function AccountScreen() {
   const user = useSessionStore((state) => state.user);
@@ -71,20 +92,22 @@ export default function AccountScreen() {
     savePreference({ theme: value }, () => setTheme(previous));
   }
 
+  const coloniaName = user?.address?.colonia?.name;
   return (
     <Screen scroll>
-      <ScreenHeader title="Mi cuenta" />
-      <View className="items-center gap-2 py-2">
-        <ProfilePhoto user={user} size={96} />
-        <Text className="font-sans-bold text-heading text-on-surface">{user?.fullName}</Text>
-        <Text className="font-sans text-body text-on-surface-variant">{user?.email}</Text>
-      </View>
+      <ProfileCard user={user} />
 
       <Section title="Cuenta">
         <ListRow
           icon="person-outline"
           title="Mi perfil"
           subtitle="Foto, datos y domicilio"
+          onPress={() => router.push('/profile')}
+        />
+        <ListRow
+          icon="place"
+          title="Mi colonia"
+          subtitle={coloniaName ?? 'Agrega tu domicilio para ver tu colonia'}
           onPress={() => router.push('/profile')}
         />
         <ListRow
@@ -127,21 +150,28 @@ export default function AccountScreen() {
       <Section title="Preferencias">
         <ListRow
           icon="notifications-active"
-          title="Avisos de llegada del camión"
-          subtitle={
-            notificationsAvailable()
-              ? 'Cuando esté a unos 10 minutos y cuando entre a tu colonia'
-              : NOTIFICATIONS_UNAVAILABLE_MESSAGE
-          }
-          toggle={{
-            value: noticesOn,
-            onChange: (value) => savePreference({ notificationsEnabled: value }),
-            disabled: !notificationsAvailable(),
-          }}
+          title="Notificaciones"
+          subtitle={noticesOn ? 'Avisos de llegada activados' : 'Avisos de llegada desactivados'}
+          onPress={() => router.push('/notifications')}
         />
-        <View className="pb-2">
+        <View className="gap-2 pb-3">
+          <View className="flex-row items-center gap-4 py-2">
+            <View className="h-12 w-12 items-center justify-center rounded-full bg-primary-container">
+              <Icon name="settings" className="text-on-primary-container" />
+            </View>
+            <Text className="font-sans-bold text-body text-on-surface">Configuración</Text>
+          </View>
           <SegmentedControl label="Tema" options={THEMES} value={theme} onChange={chooseTheme} />
         </View>
+      </Section>
+
+      <Section title="Acerca de">
+        <ListRow
+          icon="info-outline"
+          title="Acerca de Truck On Route"
+          subtitle="Versión y servicio"
+          onPress={() => router.push('/about')}
+        />
       </Section>
 
       <Section title="Sesión">

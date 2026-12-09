@@ -13,6 +13,9 @@ vi.mock('../../../../src/models/gpsDeviceModel.js', () => ({
   updateKey: vi.fn(async () => true),
   update: vi.fn(async () => true),
 }));
+vi.mock('../../../../src/models/driverReportModel.js', () => ({
+  openCountByTruck: vi.fn(async () => new Map([[7, 2]])),
+}));
 vi.mock('../../../../src/services/audit/auditService.js', () => ({ record: vi.fn() }));
 vi.mock('../../../../src/sockets/emitters.js', () => ({
   emitToAdmins: vi.fn(),
@@ -56,7 +59,9 @@ describe('admin truckController', () => {
     await controller.list({ valid: { query: { page: 1, pageSize: 1 } } }, res);
     const body = res.json.mock.calls[0][0];
     expect(body).toMatchObject({ page: 1, pageSize: 1, total: 2 });
-    expect(body.items).toEqual([expect.objectContaining({ id: 7, displayStatus: 'no_signal' })]);
+    expect(body.items).toEqual([
+      expect.objectContaining({ id: 7, displayStatus: 'no_signal', openReports: 2 }),
+    ]);
   });
 
   it('create stores only the hash and returns the key once', async () => {

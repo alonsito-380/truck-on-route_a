@@ -4,41 +4,47 @@
 
 /* Design tokens as "R G B" so Tailwind can apply opacity. Same values as theme/tokens.js. */
 :root {
-  --color-primary: 11 110 53;
+  --color-primary: 27 107 58;
   --color-on-primary: 255 255 255;
-  --color-primary-container: 221 243 228;
-  --color-on-primary-container: 11 61 31;
-  --color-accent: 11 168 74;
-  --color-background: 244 246 244;
+  --color-primary-container: 225 242 229;
+  --color-on-primary-container: 14 59 32;
+  --color-accent: 46 139 78;
+  --color-route: 43 211 95;
+  --color-brand: 20 83 45;
+  --color-on-brand: 255 255 255;
+  --color-background: 243 247 243;
   --color-surface: 255 255 255;
-  --color-surface-variant: 238 241 238;
-  --color-on-surface: 26 28 26;
-  --color-on-surface-variant: 74 82 76;
-  --color-outline: 122 132 124;
-  --color-divider: 221 226 222;
+  --color-surface-variant: 237 244 238;
+  --color-on-surface: 22 33 26;
+  --color-on-surface-variant: 72 85 76;
+  --color-outline: 123 135 126;
+  --color-divider: 224 232 226;
   --color-warning: 122 74 0;
   --color-warning-container: 255 240 214;
   --color-danger: 179 38 30;
   --color-danger-container: 249 222 220;
-  --color-neutral: 95 102 96;
+  --color-neutral: 93 102 95;
 }
 
 .dark:root {
-  --color-primary: 91 214 138;
-  --color-on-primary: 0 57 26;
-  --color-primary-container: 18 81 43;
-  --color-on-primary-container: 200 240 213;
-  --color-accent: 91 214 138;
-  --color-background: 16 20 17;
-  --color-surface: 26 32 28;
-  --color-surface-variant: 36 43 38;
-  --color-on-surface: 230 235 231;
-  --color-on-surface-variant: 180 189 182;
-  --color-outline: 138 148 140;
-  --color-divider: 46 54 48;
+  --color-primary: 124 214 154;
+  --color-on-primary: 6 52 26;
+  --color-primary-container: 29 74 46;
+  --color-on-primary-container: 205 239 214;
+  --color-accent: 124 214 154;
+  --color-route: 75 228 127;
+  --color-brand: 15 61 34;
+  --color-on-brand: 230 245 234;
+  --color-background: 13 21 16;
+  --color-surface: 23 33 26;
+  --color-surface-variant: 33 48 38;
+  --color-on-surface: 228 236 230;
+  --color-on-surface-variant: 177 190 180;
+  --color-outline: 138 151 141;
+  --color-divider: 43 58 48;
   --color-warning: 255 185 92;
   --color-warning-container: 74 48 0;
   --color-danger: 242 184 181;
   --color-danger-container: 140 29 24;
-  --color-neutral: 163 172 165;
+  --color-neutral: 166 176 168;
 }

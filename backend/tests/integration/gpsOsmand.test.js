@@ -1,21 +1,14 @@
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { app } from '../../src/app.js';
-import { execute } from '../../src/config/db.js';
 import { bearer, createSession, createUser } from '../helpers/factories.js';
-import {
-  assignTruck,
-  countPositions,
-  createRouteWithColonias,
-  createTruckWithDevice,
-  findTruckRow,
-} from '../helpers/fleetFactories.js';
+import { countPositions, createTruckWithDevice, findTruckRow } from '../helpers/fleetFactories.js';
 import { resetTestDb, setupTestDb, teardownTestDb } from '../helpers/testDb.js';
 
 const unixSecondsAgo = (s) => Math.floor(Date.now() / 1000) - s;
 const isoSecondsAgo = (s) => new Date(Date.now() - s * 1000).toISOString();
 
-describe('GPS ingest: OsmAnd, duplicates and the driver phone backup', () => {
+describe('GPS ingest: OsmAnd, duplicates and no phone backup', () => {
   beforeAll(setupTestDb);
   beforeEach(resetTestDb);
   afterAll(teardownTestDb);
@@ -95,48 +88,12 @@ describe('GPS ingest: OsmAnd, duplicates and the driver phone backup', () => {
     expect(await countPositions(device.truckId)).toBe(1);
   });
 
-  it('uses the driver phone only while the truck GPS is silent', async () => {
-    const device = await createTruckWithDevice();
-    const { routeId } = await createRouteWithColonias();
+  it('has no endpoint for the driver phone: the location only comes from the truck GPS', async () => {
     const driver = await createUser({ role: 'driver' });
-    await assignTruck({ routeId, truckId: device.truckId, driverId: driver.id });
-    const { accessToken } = await createSession(driver);
-    const sendPhone = (s) =>
-      request(app)
-        .post('/api/v1/driver/me/positions')
-        .set(bearer(accessToken))
-        .send({ lat: 19.0, lng: -98.995, recordedAt: isoSecondsAgo(s) });
-
-    const silent = await sendPhone(10);
-    expect(silent.status).toBe(202);
-    expect(silent.body).toEqual({ accepted: 1, usedDevice: false });
-    const [row] = await execute('SELECT source FROM truck_positions WHERE truck_id = ?', [
-      device.truckId,
-    ]);
-    expect(row.source).toBe('phone');
-
-    await execute('UPDATE gps_devices SET last_seen_at = ? WHERE truck_id = ?', [
-      new Date(),
-      device.truckId,
-    ]);
-    const deviceActive = await sendPhone(5);
-    expect(deviceActive.body).toEqual({ accepted: 0, usedDevice: true });
-    expect(await countPositions(device.truckId)).toBe(1);
-  });
-
-  it('refuses phone positions from a driver without an assignment, and from citizens', async () => {
-    const driver = await createUser({ role: 'driver' });
-    const citizen = await createUser();
-    const body = { lat: 19, lng: -99, recordedAt: isoSecondsAgo(5) };
-    const driverRes = await request(app)
+    const res = await request(app)
       .post('/api/v1/driver/me/positions')
       .set(bearer((await createSession(driver)).accessToken))
-      .send(body);
-    expect(driverRes.status).toBe(409);
-    const citizenRes = await request(app)
-      .post('/api/v1/driver/me/positions')
-      .set(bearer((await createSession(citizen)).accessToken))
-      .send(body);
-    expect(citizenRes.status).toBe(403);
+      .send({ lat: 19, lng: -99, recordedAt: isoSecondsAgo(5) });
+    expect(res.status).toBe(404);
   });
 });

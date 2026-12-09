@@ -5,6 +5,8 @@ import * as truckModel from '../../models/truckModel.js';
 import { addDaysToDate, serviceDate, weekdayOfDate } from '../../utils/time.js';
 import { approxTimeFor } from '../schedule/nextServiceService.js';
 import { getDefaultSpeedKmh } from '../settings/appSettings.js';
+import { displayStatus } from '../trucks/displayStatus.js';
+import { todayRun } from './driverActionsService.js';
 
 // Status, truck and route come only from the current assignment (FR-040/041), never from
 // driver_shifts: the weekly schedule is only shown and used for reminders (FR-042/043).
@@ -49,9 +51,17 @@ function nextServiceDay(schedules, today) {
   return null;
 }
 
+/** Truck of the "Hoy" screen with its status (GPS of the truck only, as on the monitor). */
+const todayTruck = (truck, now) => ({
+  ...publicTruck(truck),
+  displayStatus: displayStatus(truck, { now, hasAssignment: true }),
+  lastReceivedAt: truck.lastReceivedAt ?? null,
+});
+
 async function todayOf(current, now) {
   if (!current) return null;
-  const { route, truck, assignment } = current;
+  const { route, assignment } = current;
+  const truck = todayTruck(current.truck, now);
   const today = serviceDate(now);
   const schedules = await routeModel.findSchedules(route.id);
   const schedule = schedules.find((s) => s.weekday === weekdayOfDate(today));
@@ -59,7 +69,7 @@ async function todayOf(current, now) {
     return {
       serviceToday: false,
       route: { id: route.id, name: route.name },
-      truck: publicTruck(truck),
+      truck,
       next: nextServiceDay(schedules, today),
     };
   }
@@ -79,7 +89,8 @@ async function todayOf(current, now) {
       })),
     },
     shift: { startTime: schedule.startTime, endTime: schedule.endTime },
-    truck: publicTruck(truck),
+    truck,
+    run: await todayRun(assignment.id, now),
   };
 }
 

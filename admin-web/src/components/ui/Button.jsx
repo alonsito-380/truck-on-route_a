@@ -5,11 +5,12 @@ const VARIANTS = {
   ghost: 'bg-transparent text-primary hover:bg-surface-variant',
 };
 
-/** Button with a verb as label. Minimum 44 px tall (desktop). */
+/** Pill button with a verb as label. Minimum 44 px tall (desktop). */
 export function Button({
   children,
   variant = 'primary',
   icon: IconComponent,
+  iconRight: IconRight,
   loading = false,
   disabled = false,
   type = 'button',
@@ -22,13 +23,14 @@ export function Button({
       type={type}
       disabled={inactive}
       aria-busy={loading || undefined}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 font-bold transition motion-reduce:transition-none ${
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-bold transition motion-reduce:transition-none ${
         VARIANTS[variant]
       } ${inactive ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} ${className}`}
       {...props}
     >
       {IconComponent ? <IconComponent aria-hidden className="size-5" /> : null}
       {loading ? 'Cargando…' : children}
+      {IconRight && !loading ? <IconRight aria-hidden className="size-5" /> : null}
     </button>
   );
 }

@@ -5,6 +5,8 @@ import { migrate } from '../../scripts/migrate.js';
 
 // Children first is not required (FOREIGN_KEY_CHECKS is off), but keep every table listed.
 const TABLES = [
+  'driver_reports',
+  'route_runs',
   'audit_logs',
   'app_settings',
   'contact_info',

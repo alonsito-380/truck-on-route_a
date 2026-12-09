@@ -1,4 +1,5 @@
 import { execute } from '../../config/db.js';
+import * as driverReportModel from '../../models/driverReportModel.js';
 import * as truckModel from '../../models/truckModel.js';
 import { displayStatus } from '../../services/trucks/displayStatus.js';
 import { serviceDate, weekday } from '../../utils/time.js';
@@ -16,7 +17,7 @@ export async function summary(_req, res, now = new Date()) {
     const status = displayStatus(truck, { now, hasAssignment: Boolean(truck.route) });
     if (status) byStatus[status] = (byStatus[status] ?? 0) + 1;
   }
-  const [routesToday, activeAssignments, citizens, noticesToday] = await Promise.all([
+  const [routesToday, activeAssignments, citizens, noticesToday, openReports] = await Promise.all([
     count(
       `SELECT COUNT(DISTINCT s.route_id) AS total
        FROM route_schedules s JOIN routes r ON r.id = s.route_id
@@ -28,6 +29,7 @@ export async function summary(_req, res, now = new Date()) {
     count('SELECT COUNT(*) AS total FROM notification_logs WHERE service_date = ?', [
       serviceDate(now),
     ]),
+    driverReportModel.countOpen(),
   ]);
   return res.json({
     trucks: { total: trucks.length, ...byStatus },
@@ -35,5 +37,6 @@ export async function summary(_req, res, now = new Date()) {
     activeAssignments,
     citizens,
     noticesToday,
+    openReports,
   });
 }

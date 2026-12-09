@@ -1,35 +1,56 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, Text, TextInput, View } from 'react-native';
 import { AppButton } from '../../../components/ui/AppButton';
-import { Card } from '../../../components/ui/Card';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Icon } from '../../../components/ui/Icon';
 import { Screen } from '../../../components/ui/Screen';
 import { ScreenHeader } from '../../../components/ui/ScreenHeader';
 import { api } from '../../../services/api';
 
+// Icon of each question by its words; any other question gets the help icon.
+const FAQ_ICONS = [
+  [/ubicaci|actualiza|mapa/i, 'my-location'],
+  [/señal/i, 'signal-cellular-off'],
+  [/domicilio|direcci/i, 'home'],
+  [/no pas|report/i, 'report-problem'],
+  [/hora|d[ií]a|calendario/i, 'schedule'],
+  [/aviso|notifica/i, 'notifications-none'],
+];
+
+const iconFor = (question) =>
+  FAQ_ICONS.find(([pattern]) => pattern.test(question))?.[1] ?? 'help-outline';
+
+const normalize = (text) =>
+  String(text ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '');
+
 function FaqItem({ faq, open, onToggle }) {
   return (
-    <View className="border-b border-outline">
+    <View className="overflow-hidden rounded-card bg-surface shadow-sm shadow-black/10 dark:border dark:border-divider dark:shadow-none">
       <Pressable
         onPress={onToggle}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         accessibilityLabel={faq.question}
-        className="min-h-[56px] flex-row items-center gap-3 py-3 active:opacity-70"
+        className="min-h-[60px] flex-row items-center gap-3 px-4 py-3 active:opacity-70"
       >
+        <View className="h-10 w-10 items-center justify-center rounded-full bg-primary-container">
+          <Icon name={iconFor(faq.question)} size={22} className="text-primary" />
+        </View>
         <Text className="flex-1 font-sans-bold text-body text-on-surface">{faq.question}</Text>
-        <Icon name={open ? 'expand-less' : 'expand-more'} className="text-primary" />
+        <Icon name={open ? 'expand-more' : 'chevron-right'} size={28} className="text-primary" />
       </Pressable>
       {open ? (
-        <Text className="pb-4 font-sans text-body text-on-surface-variant">{faq.answer}</Text>
+        <Text className="px-4 pb-4 font-sans text-body text-on-surface-variant">{faq.answer}</Text>
       ) : null}
     </View>
   );
 }
 
-/** Ayuda (FR-038): FAQs as an accordion and the cleaning service's phone and email. */
+/** Ayuda (ayuda.jpeg, FR-038): search, questions with icon and arrow, and "Contactar soporte". */
 export default function HelpScreen() {
   const faqs = useQuery({ queryKey: ['help', 'faqs'], queryFn: () => api.get('/help/faqs') });
   const contact = useQuery({
@@ -37,13 +58,48 @@ export default function HelpScreen() {
     queryFn: () => api.get('/help/contact'),
   });
   const [openId, setOpenId] = useState(null);
+  const [search, setSearch] = useState('');
   const faqList = Array.isArray(faqs.data) ? faqs.data : [];
+  const needle = normalize(search.trim());
+  const shown = needle
+    ? faqList.filter((faq) => normalize(`${faq.question} ${faq.answer}`).includes(needle))
+    : faqList;
   const phone = contact.data?.phone;
   const email = contact.data?.email;
 
+  function contactSupport() {
+    const call = () => Linking.openURL(`tel:${phone}`).catch(() => {});
+    const write = () => Linking.openURL(`mailto:${email}`).catch(() => {});
+    if (phone && email) {
+      Alert.alert(
+        'Contactar soporte',
+        contact.data.officeHours ? `Horario de atención: ${contact.data.officeHours}` : undefined,
+        [
+          { text: 'Llamar', onPress: call },
+          { text: 'Escribir correo', onPress: write },
+          { text: 'Cancelar', style: 'cancel' },
+        ],
+      );
+    } else if (phone) call();
+    else write();
+  }
+
   return (
     <Screen scroll>
-      <ScreenHeader title="Ayuda" subtitle="Preguntas frecuentes y contacto" />
+      <ScreenHeader icon="headset-mic" title="Ayuda" subtitle="Preguntas frecuentes y contacto" />
+      <View className="min-h-control flex-row items-center rounded-full bg-surface px-4 shadow-md shadow-black/10 dark:border dark:border-divider dark:shadow-none">
+        <Icon name="search" size={26} className="mr-2 text-primary" />
+        <TextInput
+          value={search}
+          onChangeText={setSearch}
+          placeholder="Buscar una pregunta…"
+          placeholderClassName="text-on-surface-variant"
+          accessibilityLabel="Buscar una pregunta"
+          returnKeyType="search"
+          className="min-h-control flex-1 font-sans text-body text-on-surface"
+        />
+      </View>
+
       {faqs.isLoading ? (
         <ActivityIndicator size="large" accessibilityLabel="Cargando la ayuda" />
       ) : faqs.error ? (
@@ -56,9 +112,11 @@ export default function HelpScreen() {
         />
       ) : faqList.length === 0 ? (
         <EmptyState icon="help-outline" title="Aún no hay preguntas frecuentes" />
+      ) : shown.length === 0 ? (
+        <EmptyState icon="search-off" title="No encontramos esa pregunta" />
       ) : (
-        <Card className="py-1">
-          {faqList.map((faq) => (
+        <View className="gap-3">
+          {shown.map((faq) => (
             <FaqItem
               key={faq.id}
               faq={faq}
@@ -66,37 +124,24 @@ export default function HelpScreen() {
               onToggle={() => setOpenId((current) => (current === faq.id ? null : faq.id))}
             />
           ))}
-        </Card>
+        </View>
       )}
 
       {phone || email ? (
-        <Card className="gap-3">
-          <Text accessibilityRole="header" className="font-sans-bold text-heading text-on-surface">
-            Servicio de limpia
-          </Text>
-          {contact.data.officeHours ? (
-            <Text className="font-sans text-body text-on-surface-variant">
-              {`Horario de atención: ${contact.data.officeHours}`}
+        <View className="flex-row items-center gap-4 rounded-card bg-primary-container p-5">
+          <Icon name="headset-mic" size={48} className="text-primary" />
+          <View className="flex-1 gap-3">
+            <Text className="font-sans-bold text-body text-on-primary-container">
+              ¿No encontraste lo que buscabas? Estamos aquí para ayudarte.
             </Text>
-          ) : null}
-          {phone ? (
             <AppButton
-              label="Llamar"
-              icon="call"
-              accessibilityHint={`Llama al ${phone}`}
-              onPress={() => Linking.openURL(`tel:${phone}`).catch(() => {})}
+              label="Contactar soporte"
+              iconRight="arrow-forward"
+              accessibilityHint="Llamar o escribir al servicio de limpia"
+              onPress={contactSupport}
             />
-          ) : null}
-          {email ? (
-            <AppButton
-              label="Escribir correo"
-              icon="mail-outline"
-              variant="secondary"
-              accessibilityHint={`Escribe a ${email}`}
-              onPress={() => Linking.openURL(`mailto:${email}`).catch(() => {})}
-            />
-          ) : null}
-        </Card>
+          </View>
+        </View>
       ) : null}
     </Screen>
   );

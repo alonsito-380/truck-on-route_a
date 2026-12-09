@@ -2,35 +2,37 @@
 @import '@fontsource/atkinson-hyperlegible/400.css';
 @import '@fontsource/atkinson-hyperlegible/700.css';
 
-/* Design tokens from the "Guía de diseño (UI)" in plan.md. Same values as mobile/theme/tokens.js. */
+/* Forest green palette of docs/diseno/nuevo/. Same values as mobile/theme/tokens.js. */
 @theme {
   --font-sans: 'Atkinson Hyperlegible', system-ui, sans-serif;
 
-  --color-primary: #0b6e35;
+  --color-primary: #1b6b3a;
   --color-on-primary: #ffffff;
-  --color-primary-container: #ddf3e4;
-  --color-on-primary-container: #0b3d1f;
-  --color-accent: #0ba84a;
-  --color-background: #f4f6f4;
+  --color-primary-container: #e1f2e5;
+  --color-on-primary-container: #0e3b20;
+  --color-accent: #2e8b4e;
+  --color-background: #f3f7f3;
   --color-surface: #ffffff;
-  --color-surface-variant: #eef1ee;
-  --color-on-surface: #1a1c1a;
-  --color-on-surface-variant: #4a524c;
-  --color-outline: #7a847c;
-  --color-divider: #dde2de;
+  --color-surface-variant: #edf4ee;
+  --color-on-surface: #16211a;
+  --color-on-surface-variant: #48554c;
+  --color-outline: #7b877e;
+  --color-divider: #e0e8e2;
   --color-warning: #7a4a00;
   --color-warning-container: #fff0d6;
   --color-danger: #b3261e;
   --color-danger-container: #f9dedc;
-  --color-neutral: #5f6660;
+  --color-neutral: #5d665f;
 
   /* Brand colors that do not change with the theme (login panel, white map casing). */
-  --color-brand: #0b6e35;
-  --color-brand-deep: #073d1f;
+  --color-brand: #14532d;
+  --color-brand-deep: #0b3a1f;
+  --color-brand-light: #2e8b4e;
+  --color-route: #2bd35f;
   --color-on-brand: #ffffff;
 
-  --radius-card: 20px;
-  --radius-control: 14px;
+  --radius-card: 24px;
+  --radius-control: 16px;
 
   --shadow-card: 0 1px 2px rgb(16 24 18 / 0.06), 0 4px 16px rgb(16 24 18 / 0.06);
   --shadow-raised: 0 8px 28px rgb(16 24 18 / 0.14);
@@ -39,43 +41,43 @@
 /* Dark theme: the system's, unless the user picked one in the panel (html[data-theme]). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-primary: #5bd68a;
-    --color-on-primary: #00391a;
-    --color-primary-container: #12512b;
-    --color-on-primary-container: #c8f0d5;
-    --color-accent: #5bd68a;
-    --color-background: #101411;
-    --color-surface: #1a201c;
-    --color-surface-variant: #242b26;
-    --color-on-surface: #e6ebe7;
-    --color-on-surface-variant: #b4bdb6;
-    --color-outline: #8a948c;
-    --color-divider: #2e3630;
+    --color-primary: #7cd69a;
+    --color-on-primary: #06341a;
+    --color-primary-container: #1d4a2e;
+    --color-on-primary-container: #cdefd6;
+    --color-accent: #7cd69a;
+    --color-background: #0d1510;
+    --color-surface: #17211a;
+    --color-surface-variant: #213026;
+    --color-on-surface: #e4ece6;
+    --color-on-surface-variant: #b1beb4;
+    --color-outline: #8a978d;
+    --color-divider: #2b3a30;
     --color-warning: #ffb95c;
     --color-warning-container: #4a3000;
     --color-danger: #f2b8b5;
     --color-danger-container: #8c1d18;
-    --color-neutral: #a3aca5;
+    --color-neutral: #a6b0a8;
   }
 }
 :root[data-theme='dark'] {
-  --color-primary: #5bd68a;
-  --color-on-primary: #00391a;
-  --color-primary-container: #12512b;
-  --color-on-primary-container: #c8f0d5;
-  --color-accent: #5bd68a;
-  --color-background: #101411;
-  --color-surface: #1a201c;
-  --color-surface-variant: #242b26;
-  --color-on-surface: #e6ebe7;
-  --color-on-surface-variant: #b4bdb6;
-  --color-outline: #8a948c;
-  --color-divider: #2e3630;
+  --color-primary: #7cd69a;
+  --color-on-primary: #06341a;
+  --color-primary-container: #1d4a2e;
+  --color-on-primary-container: #cdefd6;
+  --color-accent: #7cd69a;
+  --color-background: #0d1510;
+  --color-surface: #17211a;
+  --color-surface-variant: #213026;
+  --color-on-surface: #e4ece6;
+  --color-on-surface-variant: #b1beb4;
+  --color-outline: #8a978d;
+  --color-divider: #2b3a30;
   --color-warning: #ffb95c;
   --color-warning-container: #4a3000;
   --color-danger: #f2b8b5;
   --color-danger-container: #8c1d18;
-  --color-neutral: #a3aca5;
+  --color-neutral: #a6b0a8;
 }
 
 @layer base {

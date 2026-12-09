@@ -1,6 +1,6 @@
 # Aviso de privacidad de Truck On Route
 
-Texto vigente (versión 2026-11) tal como lo muestran la app (registro, Mi cuenta →
+Texto vigente (versión 2026-12) tal como lo muestran la app (registro, Mi cuenta →
 Privacidad y Ajustes del chofer) y la página pública `/privacidad` del panel. Lo genera
 `backend/scripts/build-privacy-doc.js` a partir de
 `backend/src/services/settings/privacyNoticeText.js`. Si cambias el texto: cambia ese archivo,
@@ -32,7 +32,7 @@ publicar (en Railway: pestaña Variables del servicio backend):
 
 | Dato | Cuánto tiempo |
 | --- | --- |
-| Posiciones GPS de los camiones (y del celular del chofer usado como respaldo) | 30 días; se borran automáticamente (`POSITION_RETENTION_DAYS`) |
+| Posiciones del GPS de los camiones (la app del chofer no recaba la ubicación de su celular) | 30 días; se borran automáticamente (`POSITION_RETENTION_DAYS`) |
 | Datos de la cuenta | Mientras exista; al eliminarla se borran los datos personales y la foto |
 | Ubicación del celular del ciudadano | No se guarda; solo se usa en el momento de detectar la colonia |
 
@@ -50,13 +50,13 @@ publicar (en Railway: pestaña Variables del servicio backend):
 ## Aviso de privacidad simplificado
 
 ```text
-AVISO DE PRIVACIDAD SIMPLIFICADO — Truck On Route (versión 2026-11)
+AVISO DE PRIVACIDAD SIMPLIFICADO — Truck On Route (versión 2026-12)
 
-[Nombre del responsable: pendiente de configurar], con domicilio en [Domicilio del responsable: pendiente de configurar], es responsable del tratamiento de los datos personales que proporcionas en Truck On Route, el servicio para consultar el camión de recolección de basura en Huauchinango, Puebla.
+[Nombre del responsable: pendiente de configurar], con domicilio en [Domicilio del responsable: pendiente de configurar], es responsable del tratamiento de los datos personales que proporcionas en Truck On Route, el servicio para consultar el camión de recolección de basura en Huauchinango.
 
 Datos que tratamos
 • Ciudadanos: nombre, correo electrónico, teléfono, domicilio y colonia, foto de perfil opcional y preferencias de avisos.
-• Choferes: nombre, correo, teléfono y la ubicación GPS del camión (y, como respaldo, la de su celular) solo durante su turno.
+• Choferes: nombre, correo, teléfono, los reportes de problemas que envían y la ubicación del GPS instalado en el camión durante su turno. No recabamos la ubicación del celular del chofer.
 No tratamos datos personales sensibles.
 
 Finalidades necesarias
@@ -81,14 +81,14 @@ Consulta el aviso de privacidad integral en la app (Mi cuenta → Aviso de priva
 
 ```text
 AVISO DE PRIVACIDAD INTEGRAL — Truck On Route
-Versión 2026-11 · Última actualización: 30 de noviembre de 2026
+Versión 2026-12 · Última actualización: 9 de diciembre de 2026
 
 1. Identidad y domicilio del responsable
-[Nombre del responsable: pendiente de configurar], con domicilio en [Domicilio del responsable: pendiente de configurar] (en adelante, "el Responsable"), es responsable del tratamiento de tus datos personales en la aplicación móvil y el panel web de Truck On Route, el servicio de consulta de la recolección de basura en Huauchinango, Puebla. Contacto para temas de privacidad: [Correo de contacto: pendiente de configurar].
+[Nombre del responsable: pendiente de configurar], con domicilio en [Domicilio del responsable: pendiente de configurar] (en adelante, "el Responsable"), es responsable del tratamiento de tus datos personales en la aplicación móvil y el panel web de Truck On Route, el servicio de consulta de la recolección de basura en Huauchinango. Contacto para temas de privacidad: [Correo de contacto: pendiente de configurar].
 
 2. Datos personales que tratamos
 a) Personas usuarias (ciudadanía): nombre completo, correo electrónico, teléfono, contraseña (guardada solo como huella cifrada con bcrypt; nadie puede leerla), domicilio y su ubicación en el mapa, colonia, foto de perfil (opcional), preferencias de avisos y de tema, dispositivos con sesión abierta y la fecha y versión del aviso de privacidad que aceptaste.
-b) Choferes: nombre completo, correo electrónico, teléfono, contraseña (cifrada), turnos y rutas asignadas, y la ubicación GPS del camión que conducen durante su turno. Como respaldo, cuando el GPS del camión deja de reportar, se usa la ubicación del celular del chofer, solo mientras tiene la pantalla del turno abierta y una ruta asignada.
+b) Choferes: nombre completo, correo electrónico, teléfono, contraseña (cifrada), turnos y rutas asignadas, la hora en que inician y terminan su ruta, los reportes de problemas que envían (tipo y comentario) y la ubicación del GPS instalado en el camión que conducen durante su turno. La ubicación del celular del chofer no se recaba: la app del chofer no pide permiso de ubicación.
 c) Personas administradoras: nombre, correo, teléfono y el registro de las acciones que realizan en el panel (bitácora de auditoría).
 d) Ubicación del celular de la ciudadanía: solo se usa en el momento en que pides detectar tu colonia o tu domicilio; no se guarda ni se sigue tu movimiento.
 No tratamos datos personales sensibles.
@@ -121,7 +121,7 @@ Puedes revocar en cualquier momento el consentimiento que nos diste eliminando t
 Puedes desactivar los avisos de llegada y los recordatorios en Mi cuenta en cualquier momento, cerrar sesiones de otros dispositivos y quitar tu foto de perfil. También puedes pedir por correo que limitemos el uso de tus datos.
 
 8. Conservación
-• Posiciones GPS de los camiones (incluidas las del celular del chofer usadas como respaldo): se borran automáticamente a los 30 días.
+• Posiciones GPS de los camiones (solo del GPS del camión): se borran automáticamente a los 30 días.
 • Datos de tu cuenta: mientras la tengas. Al eliminarla borramos tus datos personales y tu foto; en los registros técnicos queda solo un número interno sin datos que te identifiquen. Las copias de seguridad se eliminan al vencer su plazo.
 
 9. Tecnologías de rastreo

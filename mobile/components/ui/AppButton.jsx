@@ -2,24 +2,32 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Icon } from './Icon';
 
 const VARIANTS = {
-  primary: { box: 'bg-primary', text: 'text-on-primary' },
-  secondary: { box: 'bg-surface-variant border border-outline', text: 'text-primary' },
+  primary: {
+    box: 'bg-primary shadow-md shadow-black/20 dark:shadow-none',
+    text: 'text-on-primary',
+  },
+  outline: { box: 'border-2 border-primary bg-surface', text: 'text-primary' },
+  secondary: { box: 'bg-primary-container', text: 'text-on-primary-container' },
   danger: { box: 'bg-danger', text: 'text-surface' },
   ghost: { box: 'bg-transparent', text: 'text-primary' },
 };
 
-/** Full-width 56 dp button with a verb as label ("Crear cuenta", "Guardar cambios"). */
+/**
+ * Full-width 56 dp pill button with a verb as label ("Iniciar sesión", "Guardar cambios").
+ * While `loading` it keeps its size and shows a spinner inside (no full-screen loader).
+ */
 export function AppButton({
   label,
   onPress,
   variant = 'primary',
   icon,
+  iconRight,
   loading = false,
   disabled = false,
   className = '',
   accessibilityHint,
 }) {
-  const style = VARIANTS[variant];
+  const style = VARIANTS[variant] ?? VARIANTS.primary;
   const inactive = disabled || loading;
   return (
     <Pressable
@@ -29,16 +37,17 @@ export function AppButton({
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy: loading }}
-      className={`min-h-control flex-row items-center justify-center rounded-control px-5 ${style.box} ${
-        inactive ? 'opacity-50' : 'active:opacity-80'
+      className={`min-h-control flex-row items-center justify-center rounded-full px-6 ${style.box} ${
+        disabled && !loading ? 'opacity-50' : 'active:opacity-80'
       } ${className}`}
     >
       {loading ? (
-        <ActivityIndicator className={style.text} />
+        <ActivityIndicator className={style.text} accessibilityLabel="Cargando" />
       ) : (
         <View className="flex-row items-center gap-2">
           {icon ? <Icon name={icon} className={style.text} /> : null}
           <Text className={`font-sans-bold text-label ${style.text}`}>{label}</Text>
+          {iconRight ? <Icon name={iconRight} className={style.text} /> : null}
         </View>
       )}
     </Pressable>

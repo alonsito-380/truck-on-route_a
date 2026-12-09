@@ -11,7 +11,7 @@ import {
   simplifiedNotice,
 } from '../src/services/settings/privacyNoticeText.js';
 
-const UPDATED_AT = '30 de noviembre de 2026';
+const UPDATED_AT = '9 de diciembre de 2026';
 const options = {
   responsible: responsibleFrom({}),
   version: PRIVACY_NOTICE_VERSION,
@@ -54,7 +54,7 @@ publicar (en Railway: pestaña Variables del servicio backend):
 
 | Dato | Cuánto tiempo |
 | --- | --- |
-| Posiciones GPS de los camiones (y del celular del chofer usado como respaldo) | ${POSITION_RETENTION_DAYS} días; se borran automáticamente (\`POSITION_RETENTION_DAYS\`) |
+| Posiciones del GPS de los camiones (la app del chofer no recaba la ubicación de su celular) | ${POSITION_RETENTION_DAYS} días; se borran automáticamente (\`POSITION_RETENTION_DAYS\`) |
 | Datos de la cuenta | Mientras exista; al eliminarla se borran los datos personales y la foto |
 | Ubicación del celular del ciudadano | No se guarda; solo se usa en el momento de detectar la colonia |
 

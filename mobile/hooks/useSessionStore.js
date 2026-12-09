@@ -17,7 +17,8 @@ function deviceLabel() {
 }
 
 function applyUserPreferences(user) {
-  const theme = user?.role === 'citizen' ? user.preferences?.theme : 'system';
+  // Citizens and drivers choose Claro/Oscuro/Sistema; the admin notice follows the system.
+  const theme = user?.role === 'admin' ? 'system' : user?.preferences?.theme;
   useThemePreference.getState().setPreference(theme ?? 'system');
 }
 

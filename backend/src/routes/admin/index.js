@@ -5,6 +5,7 @@ import * as dashboardController from '../../controllers/admin/dashboardControlle
 import * as coloniaController from '../../controllers/admin/coloniaController.js';
 import * as driverController from '../../controllers/admin/driverController.js';
 import * as helpAdminController from '../../controllers/admin/helpAdminController.js';
+import * as reportController from '../../controllers/admin/reportController.js';
 import * as monitorController from '../../controllers/admin/monitorController.js';
 import * as routeController from '../../controllers/admin/routeController.js';
 import * as settingsController from '../../controllers/admin/settingsController.js';
@@ -115,5 +116,7 @@ adminRoutes.use('/users', users);
 adminRoutes.get('/settings', settingsController.get);
 adminRoutes.patch('/settings', validate({ body: s.settingsBody }), settingsController.update);
 adminRoutes.use('/faqs', faqs);
+adminRoutes.get('/reports', validate({ query: s.reportListQuery }), reportController.list);
+adminRoutes.post('/reports/:id/resolve', byId, reportController.resolve);
 adminRoutes.get('/contactInfo', helpAdminController.getContact);
 adminRoutes.put('/contactInfo', validate({ body: s.contactBody }), helpAdminController.putContact);

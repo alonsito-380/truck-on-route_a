@@ -6,7 +6,7 @@ choferes consultan su ruta y su horario; el municipio administra camiones, rutas
 desde un panel web.
 
 **Versión final (cierre, 2026-11-30)**: mapas de Google Maps con respaldo automático al mapa
-libre, GPS real por JSON u OsmAnd/Traccar con el celular del chofer como respaldo, aviso de
+libre, GPS real por JSON u OsmAnd/Traccar (solo el GPS del camión), aviso de
 privacidad conforme a la LFPDPPP (2025) con derechos ARCO en la app, panel rediseñado y listo
 para Railway. Estado y pendientes: [docs/cierre.md](docs/cierre.md).
 

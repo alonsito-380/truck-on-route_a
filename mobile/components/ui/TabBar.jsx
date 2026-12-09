@@ -10,8 +10,11 @@ import { Icon } from './Icon';
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab }) {
   return (
-    <SafeAreaView edges={['bottom']} className="border-t border-divider bg-surface">
-      <View className="flex-row px-2 pt-2" accessibilityRole="tablist">
+    <SafeAreaView
+      edges={['bottom']}
+      className="rounded-t-sheet bg-surface shadow-lg shadow-black/10 dark:border-t dark:border-divider dark:shadow-none"
+    >
+      <View className="flex-row px-2 pb-1 pt-2" accessibilityRole="tablist">
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           if (options.href === null) return null;
@@ -34,27 +37,30 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }) {
               accessibilityRole="tab"
               accessibilityLabel={label}
               accessibilityState={{ selected: focused }}
-              className="min-h-control flex-1 items-center justify-center gap-1 pb-1"
+              className="min-h-control flex-1 items-center justify-center gap-0.5"
             >
+              {/* Active tab: icon inside a light green circle, as in the designs. */}
               <View
-                className={`h-8 w-16 items-center justify-center rounded-full ${
+                className={`h-11 w-11 items-center justify-center rounded-full ${
                   focused ? 'bg-primary-container' : ''
                 }`}
               >
                 <Icon
                   name={options.iconName}
-                  className={focused ? 'text-on-primary-container' : 'text-on-surface-variant'}
+                  size={26}
+                  className={focused ? 'text-primary' : 'text-on-surface-variant'}
                 />
               </View>
               <Text
                 maxFontSizeMultiplier={1.5}
                 numberOfLines={1}
                 className={`font-sans-bold text-caption ${
-                  focused ? 'text-on-surface' : 'text-on-surface-variant'
+                  focused ? 'text-primary' : 'text-on-surface-variant'
                 }`}
               >
                 {label}
               </Text>
+              <View className={`h-1 w-6 rounded-full ${focused ? 'bg-primary' : ''}`} />
             </Pressable>
           );
         })}

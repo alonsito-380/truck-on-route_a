@@ -9,6 +9,8 @@ const DELETE_STATEMENTS = [
   'DELETE FROM notification_logs',
   'DELETE FROM colonia_visits',
   'DELETE FROM driver_shifts',
+  'DELETE FROM driver_reports',
+  'DELETE FROM route_runs',
   'DELETE FROM route_assignments',
   'DELETE FROM truck_positions',
   'DELETE FROM gps_devices',

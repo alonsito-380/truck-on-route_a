@@ -30,7 +30,7 @@ export function googleMapHtml({ apiKey, mapId, view, dark }) {
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
 <style>
   html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; }
-  body { background: ${dark ? '#101411' : '#f4f6f4'}; font-family: sans-serif; }
+  body { background: ${dark ? '#0D1510' : '#F3F7F3'}; font-family: sans-serif; }
   .truck { position: relative; width: 44px; height: 44px; transform: translateY(50%); }
   .truck .disc { position: absolute; inset: 0; border-radius: 50%; border: 3px solid #fff;
     box-sizing: border-box; display: flex; align-items: center; justify-content: center;
@@ -41,6 +41,11 @@ export function googleMapHtml({ apiKey, mapId, view, dark }) {
   .truck .arrow { position: absolute; left: 50%; top: -9px; width: 0; height: 0; margin-left: -6px;
     border-left: 6px solid transparent; border-right: 6px solid transparent;
     border-bottom: 9px solid var(--c); transform-origin: 6px 31px; }
+  .truck .label { position: absolute; left: 52px; top: 50%; transform: translateY(-50%);
+    display: flex; align-items: center; gap: 6px; white-space: nowrap; padding: 6px 12px;
+    border-radius: 999px; background: #fff; color: #16211a; font: 700 14px sans-serif;
+    box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  .truck .label i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
   .home svg { width: 36px; height: 36px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
   @keyframes pulse { 0% { transform: scale(1); opacity: .45; } 100% { transform: scale(2.3); opacity: 0; } }
 </style>
@@ -57,7 +62,7 @@ export function googleMapHtml({ apiKey, mapId, view, dark }) {
   window.gm_authFailure = () => post('error', { code: 'GOOGLE_AUTH', message: 'Llave de Google Maps rechazada' });
 
   const state = {
-    colors: { primary: '#0B6E35', accent: '#0BA84A', warning: '#7A4A00', neutral: '#5F6660', 'on-surface': '#1A1C1A', background: '#F4F6F4' },
+    colors: { primary: '#1B6B3A', accent: '#2E8B4E', route: '#2BD35F', warning: '#7A4A00', neutral: '#5F6660', 'on-surface': '#1A1C1A', background: '#F4F6F4' },
     reduceMotion: false, route: null, zones: null, truck: null, home: null, pinDrag: false, base: 'streets',
   };
   let map = null;
@@ -87,14 +92,14 @@ export function googleMapHtml({ apiKey, mapId, view, dark }) {
     if (!state.route) return;
     const path = toPath(state.route.coordinates);
     routeShapes = [
-      new google.maps.Polyline({ map, path, clickable: false, strokeColor: '#ffffff', strokeOpacity: 0.9, strokeWeight: 10 }),
-      new google.maps.Polyline({ map, path, clickable: false, strokeColor: state.colors.accent, strokeOpacity: 1, strokeWeight: 6 }),
+      new google.maps.Polyline({ map, path, clickable: false, strokeColor: state.colors.route || state.colors.accent, strokeOpacity: 0.3, strokeWeight: 16 }),
+      new google.maps.Polyline({ map, path, clickable: false, strokeColor: state.colors.route || state.colors.accent, strokeOpacity: 1, strokeWeight: 6 }),
     ];
   }
   function truckContent(truck) {
     const el = document.createElement('div');
     el.className = 'truck';
-    el.innerHTML = '<span class="pulse"></span><span class="arrow"></span><span class="disc"><svg viewBox="0 0 24 24"><path d="' + TRUCK_PATH + '"/></svg></span>';
+    el.innerHTML = '<span class="pulse"></span><span class="arrow"></span><span class="disc"><svg viewBox="0 0 24 24"><path d="' + TRUCK_PATH + '"/></svg></span><span class="label"><i></i><b></b></span>';
     return el;
   }
   function styleTruck(el, truck) {
@@ -103,6 +108,9 @@ export function googleMapHtml({ apiKey, mapId, view, dark }) {
     const arrow = el.querySelector('.arrow');
     arrow.style.display = truck.heading == null ? 'none' : 'block';
     arrow.style.transform = 'rotate(' + (truck.heading || 0) + 'deg)';
+    // Label next to the truck ("Camión en ruta"): text, never color alone.
+    el.querySelector('.label b').textContent =
+      ({ on_route: 'Camión en ruta', no_signal: 'Sin señal', out_of_service: 'Fuera de servicio' })[truck.status] || 'Camión';
   }
   function moveTruck(to) {
     cancelAnimationFrame(frame);

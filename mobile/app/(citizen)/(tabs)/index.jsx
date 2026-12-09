@@ -1,15 +1,16 @@
 import { useNetInfo } from '@react-native-community/netinfo';
 import { useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ColoniaSearch } from '../../../components/ColoniaSearch';
 import { EtaCard } from '../../../components/EtaCard';
 import { LocationPermissionNotice } from '../../../components/LocationPermissionNotice';
+import { ProfilePhoto } from '../../../components/ProfilePhoto';
 import { TruckMap } from '../../../components/TruckMap';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Icon } from '../../../components/ui/Icon';
 import { OfflineBanner } from '../../../components/ui/OfflineBanner';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SafeAreaView } from '../../../components/ui/interop';
 import { useColoniaLive } from '../../../hooks/useColoniaLive';
 import { useCurrentColonia } from '../../../hooks/useCurrentColonia';
@@ -17,9 +18,28 @@ import { useSessionStore } from '../../../hooks/useSessionStore';
 import { useNow } from '../../../hooks/useTimers';
 import { getPublicConfig } from '../../../services/config';
 
+/** Round floating button over the map (mi ubicación, capas, campanita). */
+function MapButton({ icon, label, hint, onPress, active = false }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      accessibilityState={{ selected: active }}
+      className={`h-14 w-14 items-center justify-center rounded-full shadow-md shadow-black/20 active:opacity-80 dark:border dark:border-divider dark:shadow-none ${
+        active ? 'bg-primary' : 'bg-surface'
+      }`}
+    >
+      <Icon name={icon} size={28} className={active ? 'text-on-primary' : 'text-primary'} />
+    </Pressable>
+  );
+}
+
 /**
- * Mapa (plan.md, "Pantalla Mapa"): the map fills the screen; the greeting, colonia and search
- * float on top in a card, and the arrival time sits in a bottom sheet.
+ * Mapa (mapa.jpeg): the map fills the screen; the greeting with the bell and the search float
+ * on top, "mi ubicación" and "capas" on the right, and the arrival time in a card at the bottom.
+ * Nothing floats over the colonia's name (it used to sit under the map's controls).
  */
 export default function MapScreen() {
   const user = useSessionStore((state) => state.user);
@@ -31,8 +51,8 @@ export default function MapScreen() {
   const netInfo = useNetInfo();
   const now = useNow();
   const [noticeClosed, setNoticeClosed] = useState(false);
-  const [headerHeight, setHeaderHeight] = useState(0);
-  const insets = useSafeAreaInsets();
+  const [recenter, setRecenter] = useState(0);
+  const [base, setBase] = useState('streets');
 
   const offline = netInfo.isConnected === false;
   const firstName = user?.fullName?.split(' ')[0] ?? '';
@@ -42,6 +62,13 @@ export default function MapScreen() {
     homeColoniaId != null && homeColoniaId === colonia?.id ? address.location : null;
   const showNotice =
     !noticeClosed && (location.permission === 'undetermined' || location.permission === 'denied');
+  const canUseSatellite = Boolean(config.data?.mapSatellite) && !offline;
+
+  function goToMyLocation() {
+    if (location.permission === 'granted') location.recenterOnMe?.();
+    else if (location.permission === 'undetermined') location.requestPermission?.();
+    setRecenter((count) => count + 1);
+  }
 
   return (
     <View className="flex-1 bg-background">
@@ -53,65 +80,92 @@ export default function MapScreen() {
             home={homeInColonia}
             config={config.data}
             offline={offline}
-            controlsTop={insets.top + 8 + headerHeight + 12}
+            recenterRequest={recenter}
+            base={canUseSatellite ? base : 'streets'}
           />
         </View>
       ) : null}
 
-      <SafeAreaView edges={['top']} pointerEvents="box-none" className="z-10">
-        <View
-          onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}
-          className="mx-3 mt-2 gap-3 rounded-card bg-surface p-4 shadow-lg dark:shadow-none"
-        >
-          <View className="flex-row items-center justify-between gap-3">
+      <SafeAreaView edges={['top']} pointerEvents="box-none" className="z-10 gap-3 px-3 pt-2">
+        <View className="flex-row items-center gap-3">
+          <View className="flex-1 flex-row items-center gap-3 rounded-card bg-surface/95 p-3 shadow-lg shadow-black/15 dark:border dark:border-divider dark:shadow-none">
+            <ProfilePhoto user={user} size={48} />
             <View className="flex-1">
-              <Text className="font-sans text-caption text-on-surface-variant">Truck On Route</Text>
               <Text
                 accessibilityRole="header"
+                numberOfLines={1}
                 className="font-sans-bold text-heading text-on-surface"
               >
-                {`¡Hola, ${firstName}!`}
+                {`¡Hola, ${firstName}! 👋`}
+              </Text>
+              <Text numberOfLines={1} className="font-sans text-caption text-on-surface-variant">
+                Que tengas un gran día
               </Text>
             </View>
-            {colonia ? (
-              <Pressable
-                onPress={location.permission === 'granted' ? location.recenterOnMe : undefined}
-                accessibilityRole={location.permission === 'granted' ? 'button' : 'text'}
-                accessibilityLabel={`Colonia ${colonia.name}`}
-                accessibilityHint={
-                  location.permission === 'granted' ? 'Volver a la colonia donde estás' : undefined
-                }
-                className="min-h-touch max-w-[55%] flex-row items-center gap-1 rounded-full bg-primary-container px-3"
-              >
-                <Icon name="place" size={20} className="text-on-primary-container" />
-                <Text
-                  numberOfLines={1}
-                  className="shrink font-sans-bold text-caption text-on-primary-container"
-                >
-                  {colonia.name}
-                </Text>
-              </Pressable>
-            ) : null}
           </View>
-          <ColoniaSearch onSelect={location.selectColonia} />
-          {offline ? (
-            <OfflineBanner message="Sin conexión: mostrando la última información recibida" />
-          ) : null}
-          {showNotice ? (
-            <LocationPermissionNotice
-              permission={location.permission}
-              onAllow={location.requestPermission}
-              onSkip={() => {
-                location.declinePermission();
-                setNoticeClosed(true);
-              }}
-            />
-          ) : null}
+          <MapButton
+            icon="notifications-none"
+            label="Notificaciones"
+            hint="Avisos de llegada del camión"
+            onPress={() => router.push('/notifications')}
+          />
         </View>
+
+        <ColoniaSearch onSelect={location.selectColonia} />
+
+        {colonia ? (
+          <View pointerEvents="box-none" className="flex-row">
+            <View
+              accessible
+              accessibilityLabel={`Colonia ${colonia.name}`}
+              className="max-w-[80%] flex-row items-center gap-1 rounded-full bg-surface/95 px-3 py-2 shadow-md shadow-black/10 dark:shadow-none"
+            >
+              <Icon name="place" size={20} className="text-primary" />
+              <Text
+                numberOfLines={1}
+                className="shrink font-sans-bold text-caption text-on-surface"
+              >
+                {colonia.name}
+              </Text>
+            </View>
+          </View>
+        ) : null}
+
+        {offline ? (
+          <OfflineBanner message="Sin conexión: mostrando la última información recibida" />
+        ) : null}
+        {showNotice ? (
+          <LocationPermissionNotice
+            permission={location.permission}
+            onAllow={location.requestPermission}
+            onSkip={() => {
+              location.declinePermission?.();
+              setNoticeClosed(true);
+            }}
+          />
+        ) : null}
       </SafeAreaView>
 
       {colonia ? (
-        <View pointerEvents="box-none" className="absolute bottom-0 left-0 right-0">
+        <View pointerEvents="box-none" className="absolute bottom-0 left-0 right-0 gap-3">
+          <View pointerEvents="box-none" className="items-end gap-3 px-4">
+            <MapButton
+              icon="my-location"
+              label="Mi ubicación"
+              hint="Centra el mapa en tu colonia"
+              onPress={goToMyLocation}
+            />
+            {canUseSatellite ? (
+              <MapButton
+                icon="layers"
+                label={base === 'satellite' ? 'Ver mapa de calles' : 'Ver vista satélite'}
+                active={base === 'satellite'}
+                onPress={() =>
+                  setBase((value) => (value === 'satellite' ? 'streets' : 'satellite'))
+                }
+              />
+            ) : null}
+          </View>
           <EtaCard
             live={live}
             coloniaName={colonia.name}

@@ -31,6 +31,7 @@ const PAIRS = [
   ['primary', 'surface-variant', 4.5],
   ['outline', 'surface', 3],
   ['accent', 'surface', 3],
+  ['on-brand', 'brand', 4.5],
 ];
 
 describe.each([

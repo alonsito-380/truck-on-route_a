@@ -1,13 +1,16 @@
 import { useState } from 'react';
-import { Alert, Text } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import { PrivacyNoticeModal } from '../../components/PrivacyNoticeModal';
+import { ProfilePhoto } from '../../components/ProfilePhoto';
 import { AppButton } from '../../components/ui/AppButton';
 import { Card } from '../../components/ui/Card';
 import { ListRow } from '../../components/ui/ListRow';
 import { Screen } from '../../components/ui/Screen';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
+import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { useDriverOffline } from '../../hooks/useDriverOffline';
 import { useSessionStore } from '../../hooks/useSessionStore';
+import { useThemePreference } from '../../hooks/useThemePreference';
 import { api } from '../../services/api';
 import { shareMyData } from '../../services/dataExport';
 import {
@@ -18,7 +21,16 @@ import {
 import * as offlineStore from '../../services/offlineStore';
 import { syncReminders } from '../../services/reminders';
 
-/** Ajustes: reminders on/off (FR-045) and sign-out, which also forgets the saved data. */
+const THEMES = [
+  { value: 'light', label: 'Claro' },
+  { value: 'dark', label: 'Oscuro' },
+  { value: 'system', label: 'Sistema' },
+];
+
+/**
+ * Ajustes del chofer: profile (the account is created by the admin), theme, shift reminders
+ * (FR-045) and sign-out, which also forgets the saved data.
+ */
 export default function DriverSettingsScreen() {
   const user = useSessionStore((state) => state.user);
   const setUser = useSessionStore((state) => state.setUser);
@@ -28,6 +40,19 @@ export default function DriverSettingsScreen() {
   const [leaving, setLeaving] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const enabled = user?.preferences?.remindersEnabled !== false;
+  const theme = useThemePreference((state) => state.preference);
+  const setTheme = useThemePreference((state) => state.setPreference);
+
+  async function chooseTheme(value) {
+    const previous = theme;
+    setTheme(value);
+    try {
+      setUser(await api.patch('/me/preferences', { theme: value }));
+    } catch (error) {
+      setTheme(previous);
+      Alert.alert('No se guardó el cambio', error.message);
+    }
+  }
 
   async function toggleReminders(value) {
     setSaving(true);
@@ -56,10 +81,22 @@ export default function DriverSettingsScreen() {
 
   return (
     <Screen scroll>
-      <ScreenHeader title="Ajustes" />
-      <Card className="gap-1">
-        <Text className="font-sans-bold text-heading text-on-surface">{user?.fullName}</Text>
-        <Text className="font-sans text-body text-on-surface-variant">{user?.email}</Text>
+      <ScreenHeader icon="settings" title="Ajustes" subtitle="Perfil, tema y sesión" />
+      <Card className="flex-row items-center gap-4">
+        <ProfilePhoto user={user} size={64} />
+        <View className="flex-1">
+          <Text className="font-sans-bold text-heading text-on-surface">{user?.fullName}</Text>
+          <Text className="font-sans text-caption text-on-surface-variant">{user?.email}</Text>
+          {user?.phone ? (
+            <Text className="font-sans text-caption text-on-surface-variant">{user.phone}</Text>
+          ) : null}
+          <Text className="pt-1 font-sans text-caption text-on-surface-variant">
+            Tus datos los actualiza el administrador.
+          </Text>
+        </View>
+      </Card>
+      <Card>
+        <SegmentedControl label="Tema" options={THEMES} value={theme} onChange={chooseTheme} />
       </Card>
       <Card>
         <ListRow
@@ -81,7 +118,7 @@ export default function DriverSettingsScreen() {
         <ListRow
           icon="privacy-tip"
           title="Aviso de privacidad"
-          subtitle="Incluye cómo usamos la ubicación durante tu turno"
+          subtitle="Solo se usa el GPS del camión, no tu celular"
           onPress={() => setPrivacyOpen(true)}
         />
         <ListRow
@@ -97,7 +134,7 @@ export default function DriverSettingsScreen() {
       <AppButton
         label="Cerrar sesión"
         icon="logout"
-        variant="secondary"
+        variant="outline"
         loading={leaving}
         onPress={leave}
       />

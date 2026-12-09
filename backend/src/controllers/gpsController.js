@@ -1,14 +1,8 @@
 import { authenticateDevice } from '../middlewares/deviceAuth.js';
 import { AppError } from '../middlewares/errorHandler.js';
-import * as assignmentModel from '../models/assignmentModel.js';
-import * as gpsDeviceModel from '../models/gpsDeviceModel.js';
-import * as truckModel from '../models/truckModel.js';
 import { positionSchema } from '../routes/schemas/gpsSchemas.js';
 import { ingestPositions } from '../services/gps/ingestService.js';
 import { parseOsmand } from '../services/gps/osmand.js';
-
-// The driver's phone only reports while the truck's own GPS is silent for this long.
-export const PHONE_BACKUP_AFTER_MS = 2 * 60 * 1000;
 
 function validationError(issues) {
   const fields = {};
@@ -47,39 +41,4 @@ export async function receiveOsmand(req, res) {
   if (!parsed.success) throw validationError(parsed.error.issues);
   await ingestPositions({ truck, deviceId: device.id, positions: [parsed.data] });
   res.status(200).type('text/plain').send('OK');
-}
-
-/**
- * POST /api/v1/driver/me/positions: backup from the driver's phone while on an assignment.
- * Saved only when the truck's GPS device has been silent for PHONE_BACKUP_AFTER_MS (or the
- * truck has none); otherwise the device's positions win and the phone's are not stored.
- */
-export async function receiveDriverPosition(req, res) {
-  const assignment = await assignmentModel.findActiveByDriver(req.user.id);
-  if (!assignment) {
-    throw new AppError(409, 'NO_ASSIGNMENT', 'No tienes una ruta asignada en este momento');
-  }
-  const [truck, device] = await Promise.all([
-    truckModel.findById(assignment.truckId),
-    gpsDeviceModel.findByTruck(assignment.truckId),
-  ]);
-  if (!truck || truck.status === 'retired') {
-    throw new AppError(409, 'NO_ASSIGNMENT', 'No tienes una ruta asignada en este momento');
-  }
-  const lastSeen = device?.lastSeenAt ? new Date(device.lastSeenAt).getTime() : 0;
-  const deviceActive = device?.isEnabled && Date.now() - lastSeen < PHONE_BACKUP_AFTER_MS;
-  if (deviceActive) return res.status(202).json({ accepted: 0, usedDevice: true });
-
-  const result = await ingestPositions({
-    truck: {
-      id: truck.id,
-      economicNumber: truck.economicNumber,
-      status: truck.status,
-      lastRecordedAt: truck.lastRecordedAt ?? null,
-      lastReceivedAt: truck.lastReceivedAt ?? null,
-    },
-    positions: req.valid.body,
-    source: 'phone',
-  });
-  return res.status(202).json({ accepted: result.accepted, usedDevice: false });
 }

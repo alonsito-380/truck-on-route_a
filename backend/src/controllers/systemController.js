@@ -50,6 +50,9 @@ export function publicConfig(_req, res) {
     ...mapProvider(),
     privacyNoticeVersion: PRIVACY_NOTICE_VERSION,
     minAppVersion: MIN_APP_VERSION,
+    cityName: env.CITY_NAME,
+    appTagline: env.APP_TAGLINE,
+    cityBackgroundUrl: env.CITY_BACKGROUND_URL ?? null,
   });
 }
 

@@ -100,11 +100,14 @@ function MapPage({
   className = 'flex-1',
   accessibilityLabel = 'Mapa',
   controlsTop = 12,
+  base: controlledBase,
 }) {
   const webview = useRef(null);
   const ready = useRef(false);
   const pending = useRef(new Map());
-  const [base, setBase] = useState('streets');
+  // `base` given by the screen (its own "capas" button) or this page's pill toggle.
+  const [ownBase, setBase] = useState('streets');
+  const base = controlledBase ?? ownBase;
   const colors = useThemeColors();
   const reduceMotion = useReducedMotion();
   const isDark = useColorScheme().colorScheme === 'dark';
@@ -177,7 +180,7 @@ function MapPage({
         accessibilityLabel={accessibilityLabel}
         className="flex-1"
       />
-      {satellite && !offline ? (
+      {satellite && !offline && controlledBase === undefined ? (
         <BaseLayerToggle base={base} onChange={setBase} top={controlsTop} />
       ) : null}
     </View>

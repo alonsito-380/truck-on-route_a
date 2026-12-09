@@ -27,8 +27,9 @@ cierre, el 2026-11-30. Cada punto indica qué se revisó, el resultado y lo que 
 - Socket.IO: el handshake exige JWT válido y sesión abierta (`sockets/index.js`); solo los
   administradores entran a `admin:monitor`; `colonia:subscribe` solo acepta ciudadanos; el chofer
   recibe las posiciones de su propio camión en su sala privada `user:{id}`.
-- GPS: cada dispositivo solo puede escribir posiciones de **su** camión; el respaldo del celular
-  solo escribe en el camión de la asignación activa del chofer.
+- GPS: cada dispositivo solo puede escribir posiciones de **su** camión. La app del chofer no
+  manda ubicación (no existe respaldo con el celular); sus reportes solo se guardan con su
+  asignación activa y tienen límite de 10 por minuto.
 - **Nuevo**: `GET /me/export` devuelve solo los datos del usuario de la sesión.
 
 ## A02 — Criptografía

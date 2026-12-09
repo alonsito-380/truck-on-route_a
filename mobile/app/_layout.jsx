@@ -8,10 +8,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { AppSplash } from '../components/brand/AppSplash';
+import { useCachedBranding } from '../hooks/useBranding';
 import { useSessionRevoked } from '../hooks/useSessionRevoked';
 import { SocketProvider } from '../hooks/useSocket';
 import { useSessionStore } from '../hooks/useSessionStore';
+import { getCachedBranding, loadStartupConfig } from '../services/branding';
 
 // If this section fails, show "Algo salió mal · Reintentar" instead of the red screen.
 export { ErrorBoundary } from '../components/ErrorScreen';
@@ -29,24 +32,47 @@ function SessionWatcher() {
   return null;
 }
 
+/** Session and /config/public, read once when the app opens (never after a login). */
+function useStartup() {
+  const hydrate = useSessionStore((state) => state.hydrate);
+  const setCachedBranding = useCachedBranding((state) => state.setBranding);
+  const [configLoaded, setConfigLoaded] = useState(false);
+
+  useEffect(() => {
+    hydrate();
+    getCachedBranding().then((branding) => branding && setCachedBranding(branding));
+    loadStartupConfig()
+      .then((config) => {
+        if (config) queryClient.setQueryData(['config', 'public'], config);
+      })
+      .finally(() => setConfigLoaded(true));
+  }, [hydrate, setCachedBranding]);
+
+  return configLoaded;
+}
+
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold });
   const status = useSessionStore((state) => state.status);
   const role = useSessionStore((state) => state.user?.role);
-  const hydrate = useSessionStore((state) => state.hydrate);
+  const cachedBranding = useCachedBranding((state) => state.branding);
+  const configLoaded = useStartup();
 
+  // The native splash (logo only) stays until the font is loaded; then the photo splash
+  // (splash.jpeg) shows while the saved session and the configuration load. No fixed waits.
   useEffect(() => {
-    hydrate();
-  }, [hydrate]);
+    if (fontsLoaded) SplashScreen.hideAsync().catch(() => {});
+  }, [fontsLoaded]);
 
-  const ready = fontsLoaded && status !== 'loading';
-
-  useEffect(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => {});
-  }, [ready]);
-
-  // The splash screen stays up until the font and the saved session are loaded.
-  if (!ready) return null;
+  if (!fontsLoaded) return null;
+  if (status === 'loading' || !configLoaded) {
+    return (
+      <>
+        <StatusBar style="dark" />
+        <AppSplash branding={cachedBranding ?? undefined} />
+      </>
+    );
+  }
 
   const signedIn = status === 'signedIn';
   return (

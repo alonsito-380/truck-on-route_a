@@ -18,6 +18,14 @@
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
       }
       .truck svg { width: 22px; height: 22px; fill: #fff; }
+      .truck { position: relative; }
+      .truck .label {
+        position: absolute; left: 46px; top: 50%; transform: translateY(-50%);
+        display: flex; align-items: center; gap: 6px; white-space: nowrap;
+        padding: 6px 12px; border-radius: 999px; background: #fff; color: #16211a;
+        font: 700 14px sans-serif; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+      }
+      .truck .label i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
       .home svg { width: 34px; height: 34px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)); }
     </style>
   </head>
@@ -57,7 +65,7 @@
         offline: false,
         base: "streets",
         satellite: null,
-        colors: { primary: '#0B6E35', accent: '#0BA84A', warning: '#7A4A00', neutral: '#5F6660', 'on-surface': '#1A1C1A', background: '#F4F6F4' },
+        colors: { primary: '#1B6B3A', accent: '#2E8B4E', route: '#2BD35F', warning: '#7A4A00', neutral: '#5F6660', 'on-surface': '#1A1C1A', background: '#F4F6F4' },
         reduceMotion: false,
         route: null,
         zones: null,
@@ -127,10 +135,16 @@
         }
         if (!map.getSource('route')) {
           map.addSource('route', { type: 'geojson', data: emptyCollection });
+          // Bright green line with a soft glow, as in mapa.jpeg.
+          map.addLayer({
+            id: 'route-glow', type: 'line', source: 'route',
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: { 'line-width': 16, 'line-blur': 8, 'line-opacity': 0.45 },
+          });
           map.addLayer({
             id: 'route-line', type: 'line', source: 'route',
             layout: { 'line-cap': 'round', 'line-join': 'round' },
-            paint: { 'line-width': 5 },
+            paint: { 'line-width': 6 },
           });
         }
         paintOverlays();
@@ -142,7 +156,8 @@
         if (!map.getLayer('route-line')) return;
         map.setPaintProperty('zones-fill', 'fill-color', state.colors.primary);
         map.setPaintProperty('zones-line', 'line-color', state.colors.primary);
-        map.setPaintProperty('route-line', 'line-color', state.colors.accent);
+        map.setPaintProperty('route-glow', 'line-color', state.colors.route ?? state.colors.accent);
+        map.setPaintProperty('route-line', 'line-color', state.colors.route ?? state.colors.accent);
       }
 
       map.on('style.load', () => {
@@ -154,6 +169,11 @@
       const statusColor = (status) =>
         ({ on_route: state.colors.primary, no_signal: state.colors.warning })[status] ??
         state.colors.neutral;
+
+      // Label next to the truck ("Camión en ruta"): text, never color alone.
+      const statusText = (status) =>
+        ({ on_route: 'Camión en ruta', no_signal: 'Sin señal', out_of_service: 'Fuera de servicio' })[status] ??
+        'Camión';
 
       let truckMarker = null;
       let truckAnimation = null;
@@ -182,12 +202,15 @@
         if (!truckMarker) {
           const element = document.createElement('div');
           element.className = 'truck';
-          element.innerHTML = TRUCK_SVG;
+          element.innerHTML = TRUCK_SVG + '<span class="label"><i></i><b></b></span>';
           truckMarker = new maplibregl.Marker({ element }).setLngLat(position).addTo(map);
         } else {
           moveTruck(position);
         }
-        truckMarker.getElement().style.background = statusColor(truck.status);
+        const element = truckMarker.getElement();
+        element.style.background = statusColor(truck.status);
+        element.querySelector('.label i').style.background = statusColor(truck.status);
+        element.querySelector('.label b').textContent = statusText(truck.status);
       }
 
       let homeMarker = null;

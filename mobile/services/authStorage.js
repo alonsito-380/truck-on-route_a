@@ -52,3 +52,24 @@ export async function getSessionId() {
     return null;
   }
 }
+
+// "Recordar mi cuenta" on the login: only the e-mail is kept (never the password), and it
+// survives signing out.
+const REMEMBERED_EMAIL_KEY = 'rememberedEmail';
+
+export async function getRememberedEmail() {
+  try {
+    return (await SecureStore.getItemAsync(REMEMBERED_EMAIL_KEY)) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setRememberedEmail(email) {
+  try {
+    if (email) await SecureStore.setItemAsync(REMEMBERED_EMAIL_KEY, email);
+    else await SecureStore.deleteItemAsync(REMEMBERED_EMAIL_KEY);
+  } catch {
+    // Only a convenience: the login works the same without it.
+  }
+}

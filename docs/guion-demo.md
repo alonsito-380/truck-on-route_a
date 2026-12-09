@@ -103,7 +103,7 @@ ensaya y presenta en un horario en el que no confunda a nadie.
 | 8 | En el panel, **Rutas** → la ruta → quitar la asignación; luego asignarla de nuevo | En menos de 10 s el ciudadano ve "Sin camión asignado" y después vuelve a ver el camión | "Los cambios del panel se ven al instante." |
 | 9 | En el celular del chofer, ver **Hoy** y **Mi horario**; activar el modo avión y reabrir la app | "Activo", el camión, las colonias en orden y el mapa; sin conexión aparece "Sin conexión: mostrando datos guardados" | "El chofer no depende de tener datos." |
 | 10 | `npm run simulate -- --allow-real-data --truck <número económico> --bad-key` | La terminal muestra respuestas 401 y no se guarda nada | "Solo los GPS registrados pueden reportar posiciones." |
-| 11 | Apagar el GPS del camión con la pantalla **Hoy** del chofer abierta | A los 2 min la tarjeta dice "tu celular envía la ubicación como respaldo" y el camión sigue moviéndose | "Si falla el GPS, el celular del chofer lo respalda." |
+| 11 | En **Hoy** del chofer: **Iniciar ruta** y luego **Reportar un problema** → "Calle cerrada" con un comentario | En el panel, **Inicio** y **Camiones** muestran el aviso al momento; "Marcar como atendido" lo quita | "El chofer avisa en un toque; la ubicación solo viene del GPS del camión." |
 | 12 | En la app del ciudadano: Mi cuenta → Privacidad | Aviso simplificado/integral, Descargar mis datos, Eliminar mi cuenta | "Cumplimos la Ley de Protección de Datos: el ciudadano controla sus datos." |
 
 El endpoint acepta hasta 30 posiciones por minuto por dispositivo; con el simulador usa
@@ -130,8 +130,8 @@ sin un celular se verificaron con las pruebas automáticas contra MySQL 8.4 loca
 | # | Resultado | Cómo |
 |---|---|---|
 | 15 | ✅ API: `mapProvider` es `maplibre` sin llave y `google` con llave; panel y app vuelven solos al mapa libre si Google rechaza la llave | `privacyAndMap.test.js`; backend local con `GET /config/public` |
-| 16 | ✅ OsmAnd GET (llave en la ruta), POST formulario y JSON de Traccar Client 9; `401` sin llave; `400` con coordenadas inválidas; sin duplicados | `gpsOsmandAndPhone.test.js`, `osmand.test.js` |
-| 17 | ✅ API: el celular del chofer solo guarda con el GPS callado > 2 min (`source = 'phone'`); `409` sin asignación; `403` para ciudadanos | `gpsOsmandAndPhone.test.js`, `driverLocationBackup.test.js` |
+| 16 | ✅ OsmAnd GET (llave en la ruta), POST formulario y JSON de Traccar Client 9; `401` sin llave; `400` con coordenadas inválidas; sin duplicados | `gpsOsmand.test.js`, `osmand.test.js` |
+| 17 | ✅ API: no hay endpoint de ubicación del celular (`404`); Iniciar/Terminar ruta una vez al día; reportes del chofer al panel y "atendido" | `gpsOsmand.test.js`, `driver.test.js`, `driverToday.test.jsx`, `DriverReports.test.jsx` |
 | 18 | ✅ API: `PUT /me/privacy` guarda versión y fecha y rechaza versiones viejas | `dataExport.test.js` |
 | 19 | ✅ API: `GET /me/export` sin contraseñas ni tokens | `dataExport.test.js` |
 | 20 | ✅ API: `GET /admin/dashboard` y búsqueda de camiones; solo administradores | `adminDashboard.test.js` |

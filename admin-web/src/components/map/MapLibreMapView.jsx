@@ -37,7 +37,7 @@ const EMPTY = { type: 'FeatureCollection', features: [] };
  */
 const readVar = (name) =>
   getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
-const token = (name) => readVar(name) || readVar('primary') || '#0b6e35';
+const token = (name) => readVar(name) || readVar('primary') || '#1b6b3a';
 
 const zonesToGeoJson = (zones) => ({
   type: 'FeatureCollection',

@@ -4,6 +4,9 @@
 // set the text shows a visible "pendiente" marker instead of inventing a controller.
 // docs/aviso-de-privacidad.md has the same text for legal review.
 
+// City of the service; the API passes CITY_NAME from the environment.
+const DEFAULT_CITY = 'Huauchinango';
+
 const PENDING = (what) => `[${what}: pendiente de configurar]`;
 
 export function responsibleFrom(env) {
@@ -17,14 +20,14 @@ export function responsibleFrom(env) {
   };
 }
 
-export function simplifiedNotice({ responsible, version, retentionDays }) {
+export function simplifiedNotice({ responsible, version, retentionDays, cityName = DEFAULT_CITY }) {
   return `AVISO DE PRIVACIDAD SIMPLIFICADO — Truck On Route (versión ${version})
 
-${responsible.name}, con domicilio en ${responsible.address}, es responsable del tratamiento de los datos personales que proporcionas en Truck On Route, el servicio para consultar el camión de recolección de basura en Huauchinango, Puebla.
+${responsible.name}, con domicilio en ${responsible.address}, es responsable del tratamiento de los datos personales que proporcionas en Truck On Route, el servicio para consultar el camión de recolección de basura en ${cityName}.
 
 Datos que tratamos
 • Ciudadanos: nombre, correo electrónico, teléfono, domicilio y colonia, foto de perfil opcional y preferencias de avisos.
-• Choferes: nombre, correo, teléfono y la ubicación GPS del camión (y, como respaldo, la de su celular) solo durante su turno.
+• Choferes: nombre, correo, teléfono, los reportes de problemas que envían y la ubicación del GPS instalado en el camión durante su turno. No recabamos la ubicación del celular del chofer.
 No tratamos datos personales sensibles.
 
 Finalidades necesarias
@@ -45,16 +48,22 @@ Puedes ejercer tus derechos de acceso, rectificación, cancelación y oposición
 Consulta el aviso de privacidad integral en la app (Mi cuenta → Aviso de privacidad) o en la página /privacidad del panel.`;
 }
 
-export function integralNotice({ responsible, version, retentionDays, updatedAt }) {
+export function integralNotice({
+  responsible,
+  version,
+  retentionDays,
+  updatedAt,
+  cityName = DEFAULT_CITY,
+}) {
   return `AVISO DE PRIVACIDAD INTEGRAL — Truck On Route
 Versión ${version} · Última actualización: ${updatedAt}
 
 1. Identidad y domicilio del responsable
-${responsible.name}, con domicilio en ${responsible.address} (en adelante, "el Responsable"), es responsable del tratamiento de tus datos personales en la aplicación móvil y el panel web de Truck On Route, el servicio de consulta de la recolección de basura en Huauchinango, Puebla. Contacto para temas de privacidad: ${responsible.email}.
+${responsible.name}, con domicilio en ${responsible.address} (en adelante, "el Responsable"), es responsable del tratamiento de tus datos personales en la aplicación móvil y el panel web de Truck On Route, el servicio de consulta de la recolección de basura en ${cityName}. Contacto para temas de privacidad: ${responsible.email}.
 
 2. Datos personales que tratamos
 a) Personas usuarias (ciudadanía): nombre completo, correo electrónico, teléfono, contraseña (guardada solo como huella cifrada con bcrypt; nadie puede leerla), domicilio y su ubicación en el mapa, colonia, foto de perfil (opcional), preferencias de avisos y de tema, dispositivos con sesión abierta y la fecha y versión del aviso de privacidad que aceptaste.
-b) Choferes: nombre completo, correo electrónico, teléfono, contraseña (cifrada), turnos y rutas asignadas, y la ubicación GPS del camión que conducen durante su turno. Como respaldo, cuando el GPS del camión deja de reportar, se usa la ubicación del celular del chofer, solo mientras tiene la pantalla del turno abierta y una ruta asignada.
+b) Choferes: nombre completo, correo electrónico, teléfono, contraseña (cifrada), turnos y rutas asignadas, la hora en que inician y terminan su ruta, los reportes de problemas que envían (tipo y comentario) y la ubicación del GPS instalado en el camión que conducen durante su turno. La ubicación del celular del chofer no se recaba: la app del chofer no pide permiso de ubicación.
 c) Personas administradoras: nombre, correo, teléfono y el registro de las acciones que realizan en el panel (bitácora de auditoría).
 d) Ubicación del celular de la ciudadanía: solo se usa en el momento en que pides detectar tu colonia o tu domicilio; no se guarda ni se sigue tu movimiento.
 No tratamos datos personales sensibles.
@@ -87,7 +96,7 @@ Puedes revocar en cualquier momento el consentimiento que nos diste eliminando t
 Puedes desactivar los avisos de llegada y los recordatorios en Mi cuenta en cualquier momento, cerrar sesiones de otros dispositivos y quitar tu foto de perfil. También puedes pedir por correo que limitemos el uso de tus datos.
 
 8. Conservación
-• Posiciones GPS de los camiones (incluidas las del celular del chofer usadas como respaldo): se borran automáticamente a los ${retentionDays} días.
+• Posiciones GPS de los camiones (solo del GPS del camión): se borran automáticamente a los ${retentionDays} días.
 • Datos de tu cuenta: mientras la tengas. Al eliminarla borramos tus datos personales y tu foto; en los registros técnicos queda solo un número interno sin datos que te identifiquen. Las copias de seguridad se eliminan al vencer su plazo.
 
 9. Tecnologías de rastreo

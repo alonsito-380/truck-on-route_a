@@ -1,5 +1,6 @@
 import { withTransaction } from '../../config/db.js';
 import { AppError } from '../../middlewares/errorHandler.js';
+import * as driverReportModel from '../../models/driverReportModel.js';
 import * as gpsDeviceModel from '../../models/gpsDeviceModel.js';
 import * as truckModel from '../../models/truckModel.js';
 import { record } from '../../services/audit/auditService.js';
@@ -36,8 +37,13 @@ async function findOrFail(id) {
 export async function list(req, res) {
   const { q, displayStatus: status } = req.valid.query;
   const needle = q?.toLowerCase();
-  const trucks = (await truckModel.list())
-    .map(withStatus)
+  const [all, openReports] = await Promise.all([
+    truckModel.list(),
+    driverReportModel.openCountByTruck(),
+  ]);
+  // Problems reported by the drivers and not attended yet (shown as a notice in the list).
+  const trucks = all
+    .map((truck) => ({ ...withStatus(truck), openReports: openReports.get(truck.id) ?? 0 }))
     .filter((t) => !status || t.displayStatus === status)
     .filter(
       (t) =>

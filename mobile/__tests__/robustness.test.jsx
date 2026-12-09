@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { ErrorBoundary, ErrorScreen } from '../components/ErrorScreen';
 import { EtaCard } from '../components/EtaCard';
-import { WeekCalendar } from '../components/WeekCalendar';
+import { MonthCalendar } from '../components/MonthCalendar';
 import {
   formatAgo,
   formatDateTime,
@@ -79,13 +79,21 @@ describe('text helpers with missing data', () => {
 });
 
 describe('screens with empty data', () => {
-  it('WeekCalendar renders nothing for missing days', async () => {
+  it('MonthCalendar works without collection days', async () => {
     await render(
       <>
-        <WeekCalendar days={undefined} today={1} />
+        <MonthCalendar
+          month={new Date(2026, 9, 1)}
+          collectionDays={new Set()}
+          today={new Date(2026, 9, 10)}
+          selected={new Date(2026, 9, 10)}
+          onSelect={() => {}}
+          onChangeMonth={() => {}}
+        />
         <Text>fin</Text>
       </>,
     );
+    expect(screen.getByText('Octubre 2026')).toBeOnTheScreen();
     expect(screen.getByText('fin')).toBeOnTheScreen();
   });
 

@@ -1,30 +1,16 @@
-import { Image, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { useBranding } from '../hooks/useBranding';
+import { BrandLogo } from './brand/Brand';
 
-const LOGO_MARK = require('../assets/images/logo-mark.png');
-
-/** Simplified mark + name, used on login, register and the admin notice. */
-export function BrandHeader({
-  title = 'Truck On Route',
-  subtitle = 'El camión de la basura de Huauchinango, en tiempo real',
-}) {
+/** Logo + slogan (from /config/public), used on "Olvidé mi contraseña" and the admin notice. */
+export function BrandHeader({ subtitle }) {
+  const { appTagline } = useBranding();
+  const text = subtitle === undefined ? appTagline?.trim() : subtitle;
   return (
-    <View className="items-center gap-2 pb-2 pt-6">
-      <View className="rounded-[36px] bg-primary-container p-3">
-        <Image
-          source={LOGO_MARK}
-          className="h-24 w-24 rounded-[26px]"
-          accessibilityIgnoresInvertColors
-          accessibilityLabel="Logo de Truck On Route"
-        />
-      </View>
-      <Text
-        accessibilityRole="header"
-        className="text-center font-sans-bold text-title text-primary"
-      >
-        {title}
-      </Text>
-      {subtitle ? (
-        <Text className="text-center font-sans text-body text-on-surface-variant">{subtitle}</Text>
+    <View className="items-center gap-1 pb-2 pt-4">
+      <BrandLogo width={150} />
+      {text ? (
+        <Text className="text-center font-sans-bold text-body italic text-primary">{text}</Text>
       ) : null}
     </View>
   );

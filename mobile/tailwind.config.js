@@ -25,7 +25,7 @@ module.exports = {
         sans: [fontFamily.regular],
         'sans-bold': [fontFamily.bold],
       },
-      borderRadius: { card: '20px', control: '14px' },
+      borderRadius: { card: '24px', control: '16px', sheet: '28px' },
       minHeight: { touch: '48px', control: '56px' },
       minWidth: { touch: '48px' },
     },

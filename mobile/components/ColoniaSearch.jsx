@@ -6,7 +6,7 @@ import { api } from '../services/api';
 import { Icon } from './ui/Icon';
 
 /** 56 dp search bar with results (FR-020). Choosing a result calls onSelect and closes the list. */
-export function ColoniaSearch({ onSelect }) {
+export function ColoniaSearch({ onSelect, placeholder = 'Buscar colonia…' }) {
   const [text, setText] = useState('');
   const query = useDebouncedValue(text.trim(), 300);
 
@@ -23,12 +23,12 @@ export function ColoniaSearch({ onSelect }) {
 
   return (
     <View className="relative z-20">
-      <View className="min-h-control flex-row items-center rounded-control border border-outline bg-surface px-3">
-        <Icon name="search" className="mr-2 text-primary" />
+      <View className="min-h-control flex-row items-center rounded-full bg-surface px-4 shadow-md shadow-black/10 dark:border dark:border-divider dark:shadow-none">
+        <Icon name="search" size={26} className="mr-2 text-primary" />
         <TextInput
           value={text}
           onChangeText={setText}
-          placeholder="Buscar colonia…"
+          placeholder={placeholder}
           placeholderClassName="text-on-surface-variant"
           accessibilityLabel="Buscar colonia"
           returnKeyType="search"
@@ -47,7 +47,7 @@ export function ColoniaSearch({ onSelect }) {
       </View>
 
       {query.length > 0 ? (
-        <View className="absolute left-0 right-0 top-[60px] overflow-hidden rounded-control bg-surface shadow-md dark:border dark:border-divider dark:shadow-none">
+        <View className="absolute left-0 right-0 top-[62px] overflow-hidden rounded-card bg-surface shadow-md dark:border dark:border-divider dark:shadow-none">
           {results.isLoading ? (
             <ActivityIndicator accessibilityLabel="Buscando" className="p-4 text-primary" />
           ) : results.error ? (

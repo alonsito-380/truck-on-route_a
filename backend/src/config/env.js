@@ -103,6 +103,15 @@ const schema = z
       z.string().min(5).default('RecoleccionHuauchinango/1.0 (panel de administracion)'),
     ),
     OSRM_URL: required(z.url().default('https://router.project-osrm.org')),
+    // Branding of the city (GET /config/public): name, slogan and background photo of the
+    // splash and login screens. An empty APP_TAGLINE hides the slogan; an empty
+    // CITY_BACKGROUND_URL uses the photo bundled with the app and the panel.
+    CITY_NAME: required(z.string().trim().min(1).max(80).default('Huauchinango')),
+    APP_TAGLINE: z.preprocess(
+      (v) => (v === undefined ? 'Una ciudad más limpia' : String(v).trim()),
+      z.string().max(120),
+    ),
+    CITY_BACKGROUND_URL: optional(z.url()),
     // Data controller shown in the privacy notice (LFPDPPP); empty until the owner fills them.
     PRIVACY_RESPONSIBLE_NAME: optional(z.string().max(200)),
     PRIVACY_RESPONSIBLE_ADDRESS: optional(z.string().max(300)),

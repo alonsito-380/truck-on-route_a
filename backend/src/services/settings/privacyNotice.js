@@ -4,7 +4,7 @@ import * as settingsModel from '../../models/settingsModel.js';
 import { integralNotice, responsibleFrom, simplifiedNotice } from './privacyNoticeText.js';
 
 // Date of the current default notice (PRIVACY_NOTICE_VERSION).
-const UPDATED_AT = '30 de noviembre de 2026';
+const UPDATED_AT = '9 de diciembre de 2026';
 
 /**
  * Current notice: { version, text (simplified), integral, responsible, updatedAt }. The admin
@@ -23,6 +23,7 @@ export async function getPrivacyNotice() {
     version,
     retentionDays: POSITION_RETENTION_DAYS,
     updatedAt: UPDATED_AT,
+    cityName: env.CITY_NAME,
   };
   return {
     version,

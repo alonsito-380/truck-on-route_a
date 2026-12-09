@@ -83,6 +83,9 @@ No hace falta crear tablas: el backend aplica las migraciones cada vez que arran
 | `PRIVACY_RESPONSIBLE_NAME` | **Vacía hasta que la llenes**: nombre del responsable del aviso de privacidad. |
 | `PRIVACY_RESPONSIBLE_ADDRESS` | **Vacía hasta que la llenes**: domicilio del responsable. |
 | `PRIVACY_CONTACT_EMAIL` | **Vacía hasta que la llenes**: correo para derechos ARCO. |
+| `CITY_NAME` | Nombre de la ciudad que muestran la app y el panel. Sin definirla: `Huauchinango`. |
+| `APP_TAGLINE` | Eslogan de la pantalla de carga y del login. Sin definirla: `Una ciudad más limpia`; **definida vacía no se muestra**. |
+| `CITY_BACKGROUND_URL` | URL pública (https) de la foto de fondo del splash y del login (app y panel). Vacía: la foto de la ciudad incluida en el proyecto. |
 | `LOG_LEVEL` | `info` |
 
 `DB_SSL_CA`, `DB_MIGRATOR_*`, `ADMIN_WEB_ORIGIN`,
@@ -184,7 +187,8 @@ computadora como siempre.
   `UPLOADS_DIR`, `MAP_STYLE_URL`, `MAP_STYLE_DARK_URL`, `MAP_CENTER_LAT`, `MAP_CENTER_LNG`,
   `MAP_ZOOM`, `MAP_MAX_BOUNDS_KM`, `LOG_LEVEL`, `PORT`, `MAP_PROVIDER`, `GOOGLE_MAPS_API_KEY`,
   `GOOGLE_MAPS_MAP_ID`, `PRIVACY_RESPONSIBLE_NAME`, `PRIVACY_RESPONSIBLE_ADDRESS`,
-  `PRIVACY_CONTACT_EMAIL` (+ `RAILWAY_RUN_UID=0` si montas un volumen).
+  `PRIVACY_CONTACT_EMAIL`, `CITY_NAME`, `APP_TAGLINE`, `CITY_BACKGROUND_URL` (+
+  `RAILWAY_RUN_UID=0` si montas un volumen).
 - **admin-web:** `VITE_API_URL`, `PORT`.
 
 ## 7. Desplegar con la CLI de Railway (alternativa a la web)

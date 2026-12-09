@@ -9,7 +9,7 @@ export const GPS_MAX_BATCH = 50;
 export const BCRYPT_ROUNDS = 12;
 export const DEFAULT_AVG_SPEED_KMH = 10;
 // New LFPDPPP notice (integral + simplified); users who accepted 2026-10 are asked again.
-export const PRIVACY_NOTICE_VERSION = '2026-11';
+export const PRIVACY_NOTICE_VERSION = '2026-12';
 export const MIN_APP_VERSION = '0.1.0';
 export const PASSWORD_RESET_MINUTES = 60;
 export const PASSWORD_RESET_MAX_ATTEMPTS = 5;

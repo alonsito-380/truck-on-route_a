@@ -8,6 +8,7 @@ import {
   MdSignalCellularConnectedNoInternet0Bar,
 } from 'react-icons/md';
 import { MapView } from '../components/map/MapView';
+import { DriverReports } from '../components/reports/DriverReports';
 import { Badge } from '../components/ui/Badge';
 import { EmptyState } from '../components/ui/EmptyState';
 import { StatCard } from '../components/ui/StatCard';
@@ -102,6 +103,8 @@ export default function MonitorPage() {
           ))}
         </ul>
       </div>
+
+      <DriverReports now={now} />
 
       <ul aria-label="Indicadores del día" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <li>

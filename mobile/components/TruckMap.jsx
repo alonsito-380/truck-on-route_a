@@ -1,7 +1,6 @@
-import { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useMemo } from 'react';
+import { View } from 'react-native';
 import { MapWebView } from './MapWebView';
-import { Icon } from './ui/Icon';
 
 function boundsOf(zone) {
   const ring = zone?.coordinates?.[0];
@@ -16,10 +15,10 @@ function boundsOf(zone) {
 
 /**
  * Map of the selected colonia: its zone, the route and the moving truck only when a truck is
- * assigned (FR-016, FR-017), and the home marker. The "Centrar" button fits the colonia again.
+ * assigned (FR-016, FR-017), and the home marker. The screen draws the floating buttons: a new
+ * `recenterRequest` fits the colonia again and `base` picks streets or satellite.
  */
-export function TruckMap({ live, zone, home, config, offline, controlsTop = 16 }) {
-  const [recenterCount, setRecenterCount] = useState(0);
+export function TruckMap({ live, zone, home, config, offline, recenterRequest = 0, base }) {
   const tracking = live?.state === 'tracking';
   const position = tracking ? (live.truck?.position ?? null) : null;
   const truckStatus = tracking ? (live.truck?.displayStatus ?? null) : null;
@@ -28,8 +27,8 @@ export function TruckMap({ live, zone, home, config, offline, controlsTop = 16 }
   // A new bounds array on every recenter tells the map to fit the colonia again.
   const fit = useMemo(() => {
     const bounds = boundsOf(zone);
-    return bounds ? { bounds, request: recenterCount } : null;
-  }, [zone, recenterCount]);
+    return bounds ? { bounds, request: recenterRequest } : null;
+  }, [zone, recenterRequest]);
   const truck = useMemo(
     () =>
       position
@@ -60,18 +59,9 @@ export function TruckMap({ live, zone, home, config, offline, controlsTop = 16 }
         truck={truck}
         home={homePoint}
         bounds={fit?.bounds}
+        base={base}
         accessibilityLabel="Mapa de tu colonia con el camión de recolección"
-        controlsTop={controlsTop}
       />
-      <Pressable
-        onPress={() => setRecenterCount((count) => count + 1)}
-        accessibilityRole="button"
-        accessibilityLabel="Centrar en mi colonia"
-        style={{ top: controlsTop }}
-        className="absolute right-4 h-12 w-12 items-center justify-center rounded-full bg-surface shadow-md active:bg-surface-variant dark:shadow-none"
-      >
-        <Icon name="center-focus-strong" className="text-primary" />
-      </Pressable>
     </View>
   );
 }

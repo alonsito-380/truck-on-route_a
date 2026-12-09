@@ -48,7 +48,7 @@ Ningún archivo de código supera 300 líneas. La base local `recoleccion` se re
    ([google-maps.md](./google-maps.md)).
 2. **GPS real**: JSON nativo y protocolo OsmAnd/Traccar con llave, sin duplicados, control del
    reloj del dispositivo, límites por dispositivo e IP, posiciones en MySQL y en tiempo real al
-   panel, al ciudadano y al chofer; celular del chofer como respaldo
+   panel, al ciudadano y al chofer (desde el rediseño ya no hay respaldo con el celular del chofer)
    ([conectar-gps.md](./conectar-gps.md)).
 3. **Seguridad** OWASP Top 10 y dependencias ([seguridad.md](./seguridad.md)).
 4. **Protección de datos**: aviso integral y simplificado (LFPDPPP 2025, nota sobre la Ley

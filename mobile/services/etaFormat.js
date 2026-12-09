@@ -37,6 +37,11 @@ export function formatEta(seconds) {
   return minutes === 1 ? 'Aproximadamente 1 minuto' : `Aproximadamente ${minutes} minutos`;
 }
 
+/** Whole minutes for the big number of the map card ("15 min"), at least 1. */
+export function etaMinutes(seconds) {
+  return Number.isFinite(seconds) ? Math.max(1, Math.ceil(seconds / 60)) : 1;
+}
+
 /** FR-025: "El camión ya pasó por tu colonia hoy a las HH:MM". */
 export function formatPassed(passedAt) {
   const base = 'El camión ya pasó por tu colonia hoy';

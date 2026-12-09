@@ -1,24 +1,32 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
-import logoMark from '../assets/logo-mark.svg';
+import { MdArrowForward, MdLock, MdMail } from 'react-icons/md';
+import cityPhoto from '../assets/city-background.jpg';
+import logo from '../assets/logo.png';
 import { Button } from '../components/ui/Button';
+import { useBranding } from '../hooks/useBranding';
 import { useSession } from '../hooks/useSession';
 
-function Field({ id, label, error, ...inputProps }) {
+function Field({ id, label, icon: FieldIcon, error, ...inputProps }) {
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="font-bold">
         {label}
       </label>
-      <input
-        id={id}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className={`min-h-12 rounded-control bg-surface px-3 text-base ${
-          error ? 'border-2 border-danger' : 'border border-outline'
-        }`}
-        {...inputProps}
-      />
+      <div className="relative">
+        <span className="pointer-events-none absolute left-2 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-primary-container text-primary">
+          <FieldIcon aria-hidden className="size-5" />
+        </span>
+        <input
+          id={id}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className={`min-h-13 w-full rounded-full bg-surface-variant/60 pl-14 pr-4 text-base ${
+            error ? 'border-2 border-danger' : 'border border-divider'
+          }`}
+          {...inputProps}
+        />
+      </div>
       {error ? (
         <p id={`${id}-error`} className="text-sm text-danger">
           {error}
@@ -30,6 +38,8 @@ function Field({ id, label, error, ...inputProps }) {
 
 export default function LoginPage() {
   const { status, signIn } = useSession();
+  const branding = useBranding();
+  const tagline = branding.appTagline?.trim();
   const [form, setForm] = useState({ email: '', password: '' });
   const [message, setMessage] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -52,91 +62,79 @@ export default function LoginPage() {
   const update = (field) => (event) => setForm((f) => ({ ...f, [field]: event.target.value }));
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-brand to-brand-deep p-12 text-on-brand lg:flex lg:flex-col lg:justify-between">
-        <div className="flex items-center gap-3">
-          <img src={logoMark} alt="" className="size-12" />
-          <span className="text-xl font-bold">Truck On Route</span>
-        </div>
-        <div className="flex max-w-md flex-col gap-4">
-          <h2 className="text-4xl font-bold leading-tight">
-            El camión de la basura, en tiempo real.
-          </h2>
-          <p className="text-lg text-on-brand/90">
-            Monitorea la flota, organiza rutas y horarios y mantén informada a la ciudadanía de
-            Huauchinango.
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden p-4 sm:p-8">
+      {/* Photo of the city (CITY_BACKGROUND_URL or the one bundled), under a green veil. */}
+      <img
+        src={branding.cityBackgroundUrl ?? cityPhoto}
+        alt=""
+        className="absolute inset-0 size-full object-cover"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-gradient-to-b from-brand-deep/30 via-brand/45 to-brand-deep/85"
+      />
+      <svg
+        aria-hidden
+        viewBox="0 0 400 120"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 w-full"
+      >
+        <path
+          d="M0 40C80 0 160 70 260 40C320 22 360 18 400 30V120H0Z"
+          fill="#b9e6c6"
+          opacity=".8"
+        />
+        <path d="M0 70C90 30 170 100 270 66C330 46 370 52 400 60V120H0Z" fill="#3e9b5a" />
+        <path d="M0 96C100 70 190 118 290 92C340 80 375 84 400 90V120H0Z" fill="#14532d" />
+      </svg>
+
+      <main className="relative flex w-full max-w-md flex-col gap-5 rounded-[32px] bg-surface p-6 shadow-[var(--shadow-raised)] sm:p-8">
+        <header className="flex flex-col items-center gap-1 text-center">
+          <img src={logo} alt="Truck On Route" className="w-40" />
+          {tagline ? <p className="font-bold italic text-primary">{tagline}</p> : null}
+          <h1 className="mt-3 text-3xl font-bold">Iniciar sesión</h1>
+          <p className="text-on-surface-variant">
+            Panel de administración del servicio de limpia de {branding.cityName}.
           </p>
-          <ul className="mt-2 flex flex-col gap-2 text-on-brand/90">
-            <li>✓ Ubicación GPS en vivo de cada camión</li>
-            <li>✓ Rutas y colonias dibujadas sobre el mapa</li>
-            <li>✓ Avisos de llegada para la ciudadanía</li>
-          </ul>
-        </div>
-        <p className="text-sm text-on-brand/85">Servicio de Limpia · Huauchinango, Puebla</p>
-        <svg
-          aria-hidden
-          viewBox="0 0 400 400"
-          className="pointer-events-none absolute -bottom-24 -right-24 size-[420px] opacity-15"
-        >
-          <path
-            d="M20 360c80-20 90-90 170-90s110-50 150-120"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="14"
-            strokeLinecap="round"
-            strokeDasharray="2 30"
+        </header>
+        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+          <Field
+            id="email"
+            label="Correo electrónico"
+            icon={MdMail}
+            type="email"
+            autoComplete="email"
+            required
+            value={form.email}
+            onChange={update('email')}
           />
-          <circle cx="340" cy="120" r="34" fill="currentColor" />
-        </svg>
-      </aside>
-      <main className="flex items-center justify-center p-4 sm:p-8">
-        <div className="flex w-full max-w-md flex-col gap-6">
-          <header className="flex flex-col items-center gap-2 text-center lg:items-start lg:text-left">
-            <img src={logoMark} alt="" className="size-16 lg:hidden" />
-            <h1 className="text-3xl font-bold">Bienvenido</h1>
-            <p className="text-on-surface-variant">Entra al panel de administración.</p>
-          </header>
-          <form
-            onSubmit={onSubmit}
-            noValidate
-            className="flex flex-col gap-4 rounded-card bg-surface p-6 shadow-[var(--shadow-card)]"
-          >
-            <Field
-              id="email"
-              label="Correo electrónico"
-              type="email"
-              autoComplete="email"
-              required
-              value={form.email}
-              onChange={update('email')}
-            />
-            <Field
-              id="password"
-              label="Contraseña"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={form.password}
-              onChange={update('password')}
-            />
-            {message ? (
-              <p role="alert" className="rounded-control bg-danger-container p-3 text-danger">
-                {message}
-              </p>
-            ) : null}
-            <Button type="submit" loading={loading}>
-              Iniciar sesión
-            </Button>
-            <Link to="/recuperar" className="text-center font-bold text-primary underline">
-              ¿Olvidaste tu contraseña?
-            </Link>
-          </form>
-          <p className="text-center text-sm text-on-surface-variant">
-            <Link to="/privacidad" className="font-bold text-primary underline">
-              Aviso de privacidad
-            </Link>
-          </p>
-        </div>
+          <Field
+            id="password"
+            label="Contraseña"
+            icon={MdLock}
+            type="password"
+            autoComplete="current-password"
+            required
+            value={form.password}
+            onChange={update('password')}
+          />
+          {message ? (
+            <p role="alert" className="rounded-control bg-danger-container p-3 text-danger">
+              {message}
+            </p>
+          ) : null}
+          <Button type="submit" loading={loading} iconRight={MdArrowForward}>
+            Iniciar sesión
+          </Button>
+          <Link to="/recuperar" className="text-center font-bold text-primary underline">
+            ¿Olvidaste tu contraseña?
+          </Link>
+        </form>
+        <p className="text-center text-sm text-on-surface-variant">
+          <Link to="/privacidad" className="font-bold text-primary underline">
+            Aviso de privacidad
+          </Link>
+        </p>
       </main>
     </div>
   );

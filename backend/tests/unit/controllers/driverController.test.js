@@ -121,7 +121,13 @@ describe('driverController', () => {
     expect(res.json).toHaveBeenCalledWith({
       serviceToday: false,
       route: { id: 3, name: 'Ruta 3' },
-      truck: { id: 5, economicNumber: 'T-05', plates: 'ABC-123' },
+      truck: {
+        id: 5,
+        economicNumber: 'T-05',
+        plates: 'ABC-123',
+        displayStatus: 'no_signal',
+        lastReceivedAt: null,
+      },
       next: { date: '2026-10-21', startTime: '07:00' },
     });
   });

@@ -1,16 +1,31 @@
-import { ActivityIndicator, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useThrottledValue } from '../hooks/useTimers';
-import { formatAgo, formatEta, formatNextService, formatPassed } from '../services/etaFormat';
+import {
+  etaMinutes,
+  formatAgo,
+  formatEta,
+  formatNextService,
+  formatPassed,
+} from '../services/etaFormat';
 import { AppButton } from './ui/AppButton';
 import { Icon } from './ui/Icon';
 import { StatusBadge } from './ui/StatusBadge';
 
-/** Main sentence for the colonia: exact texts from the spec (FR-017, FR-019, FR-024, FR-025). */
+/**
+ * Main sentence for the colonia: exact texts from the spec (FR-017, FR-019, FR-024, FR-025).
+ * `big` is the large number of mapa.jpeg ("15 min") while the truck is coming.
+ */
 function coloniaMessage(eta, coloniaName) {
   switch (eta?.status) {
     case 'approaching':
-      return { title: formatEta(eta.etaSeconds), caption: `para llegar a ${coloniaName}` };
+      return {
+        title: formatEta(eta.etaSeconds),
+        lead: 'Llegará en aprox.',
+        big: `${etaMinutes(eta.etaSeconds)} min`,
+        caption: `para llegar a ${coloniaName}`,
+      };
     case 'inside':
       return { title: 'El camión está en tu colonia', caption: coloniaName };
     case 'passed':
@@ -34,36 +49,64 @@ function homeMessage(home) {
     : `A tu domicilio: ${formatEta(home.etaSeconds)}`;
 }
 
+/** Green square with the truck, as in mapa.jpeg. */
+function TruckBadge({ icon = 'local-shipping' }) {
+  return (
+    <View className="h-14 w-14 items-center justify-center rounded-2xl bg-primary-container">
+      <Icon name={icon} size={32} className="text-primary" />
+    </View>
+  );
+}
+
 function Message({ icon, text }) {
   return (
-    <View className="flex-row items-start gap-3">
-      <Icon name={icon} className="text-neutral" />
-      <Text className="flex-1 font-sans-bold text-heading text-on-surface">{text}</Text>
+    <View className="flex-row items-center gap-3">
+      <TruckBadge icon={icon} />
+      <Text className="flex-1 font-sans-bold text-body text-on-surface">{text}</Text>
     </View>
   );
 }
 
 function Tracking({ live, coloniaName, now }) {
+  const [open, setOpen] = useState(false);
   const truck = live.truck ?? {};
   const eta = live.eta ?? {};
   const main = coloniaMessage(eta.colonia, coloniaName);
   const home = homeMessage(eta.home);
   const announced = useThrottledValue([main.title, home].filter(Boolean).join('. '));
   const lastSignal = truck.position?.receivedAt ? formatAgo(truck.position.receivedAt, now) : null;
+  const status = truck.displayStatus ?? 'no_signal';
 
   return (
     <View className="gap-3">
-      <StatusBadge
-        status={truck.displayStatus ?? 'no_signal'}
-        detail={truck.displayStatus === 'no_signal' && lastSignal ? lastSignal : undefined}
-      />
-      <View accessible accessibilityLabel={announced} accessibilityLiveRegion="polite">
-        <Text className="font-sans-bold text-display text-on-surface">{main.title}</Text>
-        {main.caption ? (
-          <Text className="font-sans text-body text-on-surface-variant">{main.caption}</Text>
-        ) : null}
-      </View>
-      {home ? <Text className="font-sans-bold text-body text-on-surface">{home}</Text> : null}
+      <Pressable
+        onPress={() => setOpen((value) => !value)}
+        accessibilityRole="button"
+        accessibilityLabel={announced}
+        accessibilityHint={open ? 'Ocultar detalles' : 'Ver detalles del camión'}
+        accessibilityState={{ expanded: open }}
+        accessibilityLiveRegion="polite"
+        className="flex-row items-center gap-3 active:opacity-80"
+      >
+        <TruckBadge />
+        <View className="flex-1">
+          {main.big ? (
+            <>
+              <Text className="font-sans text-body text-on-surface">{main.lead}</Text>
+              <Text className="font-sans-bold text-display text-on-surface">{main.big}</Text>
+            </>
+          ) : (
+            <Text className="font-sans-bold text-heading text-on-surface">{main.title}</Text>
+          )}
+        </View>
+        <Icon name={open ? 'expand-more' : 'chevron-right'} size={30} className="text-on-surface" />
+      </Pressable>
+      {status !== 'on_route' ? (
+        <StatusBadge
+          status={status}
+          detail={status === 'no_signal' && lastSignal ? lastSignal : undefined}
+        />
+      ) : null}
       {live.etaMayBeInaccurate ? (
         <View className="flex-row items-start gap-2 rounded-control bg-warning-container p-3">
           <Icon name="warning-amber" className="text-warning" />
@@ -72,14 +115,25 @@ function Tracking({ live, coloniaName, now }) {
           </Text>
         </View>
       ) : null}
-      <Text className="font-sans text-caption text-on-surface-variant">
-        {`Camión ${truck.economicNumber ?? ''}${lastSignal ? ` · última señal ${lastSignal}` : ''}`}
-      </Text>
+      {open ? (
+        <View className="gap-2 border-t border-divider pt-3">
+          {main.big ? (
+            <Text className="font-sans text-body text-on-surface-variant">{`${main.title} ${main.caption}`}</Text>
+          ) : main.caption ? (
+            <Text className="font-sans text-body text-on-surface-variant">{main.caption}</Text>
+          ) : null}
+          {home ? <Text className="font-sans-bold text-body text-on-surface">{home}</Text> : null}
+          {status === 'on_route' ? <StatusBadge status={status} /> : null}
+          <Text className="font-sans text-caption text-on-surface-variant">
+            {`Camión ${truck.economicNumber ?? ''}${lastSignal ? ` · última señal ${lastSignal}` : ''}`}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
 
-/** Fixed bottom panel of the Mapa screen: status and ETA of the selected colonia. */
+/** Card over the map (mapa.jpeg): when the truck arrives at the selected colonia. */
 export function EtaCard({ live, coloniaName, isLoading, error, onRetry, now = new Date() }) {
   let content;
   if (isLoading) {
@@ -98,8 +152,8 @@ export function EtaCard({ live, coloniaName, isLoading, error, onRetry, now = ne
   } else if (live.state === 'no_truck') {
     content = (
       <View className="gap-3">
-        <StatusBadge status="no_truck" />
         <Message icon="info-outline" text="Aún no hay un camión asignado a tu colonia" />
+        <StatusBadge status="no_truck" />
       </View>
     );
   } else if (live.state === 'no_service_today') {
@@ -110,11 +164,10 @@ export function EtaCard({ live, coloniaName, isLoading, error, onRetry, now = ne
     );
   }
 
-  // Bottom sheet over the map; it slides in (Reanimated respects the system's reduced motion).
+  // Floating card over the map; it slides in (Reanimated respects the system's reduced motion).
   return (
     <Animated.View entering={FadeInDown.duration(320)}>
-      <View className="gap-2 rounded-t-[28px] bg-surface px-5 pb-5 pt-3 shadow-2xl dark:shadow-none">
-        <View className="h-1.5 w-12 self-center rounded-full bg-divider" />
+      <View className="mx-3 mb-3 gap-2 rounded-card bg-surface p-4 shadow-lg shadow-black/15 dark:border dark:border-divider dark:shadow-none">
         <View className="flex-row items-center gap-1.5">
           <Icon name="place" size={18} className="text-primary" />
           <Text className="font-sans-bold text-caption text-on-surface-variant">{coloniaName}</Text>

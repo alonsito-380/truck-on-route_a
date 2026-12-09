@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { MdAdd, MdDelete, MdEdit, MdKey, MdLocalShipping } from 'react-icons/md';
+import { MdAdd, MdDelete, MdEdit, MdKey, MdLocalShipping, MdReportProblem } from 'react-icons/md';
 import { ConfirmDialog, Dialog } from '../components/ConfirmDialog';
 import { DataTable } from '../components/DataTable';
+import { DriverReports } from '../components/reports/DriverReports';
 import { FormField } from '../components/FormField';
 import { DeviceKeyDialog } from '../components/trucks/DeviceKeyDialog';
 import { TruckForm } from '../components/trucks/TruckForm';
@@ -80,6 +81,14 @@ export default function TrucksPage() {
       render: (t) => (
         <div className="flex flex-col items-start gap-1">
           <Badge status={t.displayStatus ?? 'idle'} />
+          {t.openReports > 0 ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-warning-container px-2.5 py-1 text-sm font-bold text-warning">
+              <MdReportProblem aria-hidden className="size-4" />
+              {t.openReports === 1
+                ? '1 problema reportado'
+                : `${t.openReports} problemas reportados`}
+            </span>
+          ) : null}
           {t.status !== 'active' ? (
             <span className="text-sm text-on-surface-variant">{TRUCK_STATUS_LABELS[t.status]}</span>
           ) : null}
@@ -148,6 +157,7 @@ export default function TrucksPage() {
           Registrar camión
         </Button>
       </div>
+      <DriverReports />
       <div className="grid gap-3 md:grid-cols-3">
         <FormField
           id="trucks-q"

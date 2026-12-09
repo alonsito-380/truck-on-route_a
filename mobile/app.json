@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0B6E35",
+        "backgroundColor": "#14532D",
         "foregroundImage": "./assets/images/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false
@@ -20,18 +20,19 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
+          "imageWidth": 220,
           "resizeMode": "contain",
-          "backgroundColor": "#F4F6F4",
+          "backgroundColor": "#F3F7F3",
           "dark": {
-            "backgroundColor": "#101411"
+            "image": "./assets/images/splash-icon.png",
+            "backgroundColor": "#F3F7F3"
           }
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Usamos tu ubicación para detectar tu colonia (no la guardamos) y, si eres chofer, como respaldo del GPS del camión mientras tienes abierta la pantalla de tu turno."
+          "locationWhenInUsePermission": "Usamos tu ubicación solo cuando pides detectar tu colonia o tu domicilio; no la guardamos ni seguimos tu movimiento."
         }
       ],
       "expo-secure-store",

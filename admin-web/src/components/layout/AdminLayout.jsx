@@ -16,6 +16,7 @@ import {
 } from 'react-icons/md';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import logoMark from '../../assets/logo-mark.svg';
+import { useBranding } from '../../hooks/useBranding';
 import { useSession } from '../../hooks/useSession';
 import { ThemeSwitch } from '../ui/ThemeSwitch';
 
@@ -56,13 +57,14 @@ const initials = (name = '') =>
     .join('');
 
 function Brand() {
+  const { cityName } = useBranding();
   return (
     <Link to="/" className="flex items-center gap-3 rounded-control px-2 py-1">
-      <img src={logoMark} alt="" className="size-10" />
+      <img src={logoMark} alt="" className="size-11 rounded-xl ring-2 ring-white/30" />
       <span className="flex flex-col leading-tight">
-        <span className="text-lg font-bold text-on-surface">Truck On Route</span>
-        <span className="text-xs font-bold uppercase tracking-wide text-on-surface-variant">
-          Huauchinango
+        <span className="text-lg font-bold text-on-brand">Truck On Route</span>
+        <span className="text-xs font-bold uppercase tracking-wide text-on-brand/80">
+          {cityName}
         </span>
       </span>
     </Link>
@@ -74,7 +76,7 @@ function Navigation({ onNavigate }) {
     <nav aria-label="Menú principal" className="flex flex-col gap-5">
       {MENU.map(({ group, items }) => (
         <div key={group} className="flex flex-col gap-1">
-          <p className="px-3 text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+          <p className="px-3 text-xs font-bold uppercase tracking-wider text-on-brand/70">
             {group}
           </p>
           <ul className="flex flex-col gap-0.5">
@@ -85,10 +87,10 @@ function Navigation({ onNavigate }) {
                   end={end}
                   onClick={onNavigate}
                   className={({ isActive }) =>
-                    `group flex min-h-11 items-center gap-3 rounded-control px-3 font-bold transition-colors motion-reduce:transition-none ${
+                    `group flex min-h-11 items-center gap-3 rounded-full px-3 font-bold transition-colors motion-reduce:transition-none ${
                       isActive
-                        ? 'bg-primary text-on-primary shadow-[var(--shadow-card)]'
-                        : 'text-on-surface-variant hover:bg-surface-variant hover:text-on-surface'
+                        ? 'bg-white text-brand shadow-[var(--shadow-card)]'
+                        : 'text-on-brand/85 hover:bg-white/10 hover:text-on-brand'
                     }`
                   }
                 >
@@ -110,6 +112,7 @@ function Navigation({ onNavigate }) {
  */
 export function AdminLayout() {
   const { user, signOut } = useSession();
+  const { cityName } = useBranding();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
 
@@ -122,7 +125,8 @@ export function AdminLayout() {
 
   return (
     <div className="flex min-h-screen bg-background">
-      <aside className="sticky top-0 hidden h-screen w-68 shrink-0 flex-col gap-6 overflow-y-auto border-r border-divider bg-surface p-4 lg:flex">
+      {/* Forest green sidebar, as in the app's brand. */}
+      <aside className="sticky top-0 hidden h-screen w-68 shrink-0 flex-col gap-6 overflow-y-auto bg-gradient-to-b from-brand to-brand-deep p-4 lg:flex">
         <Brand />
         <Navigation />
       </aside>
@@ -140,14 +144,14 @@ export function AdminLayout() {
             className="absolute inset-0 bg-black/40"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside className="relative flex h-full w-72 flex-col gap-6 overflow-y-auto bg-surface p-4 shadow-[var(--shadow-raised)]">
+          <aside className="relative flex h-full w-72 flex-col gap-6 overflow-y-auto bg-gradient-to-b from-brand to-brand-deep p-4 shadow-[var(--shadow-raised)]">
             <div className="flex items-center justify-between">
               <Brand />
               <button
                 type="button"
                 aria-label="Cerrar menú"
                 onClick={() => setDrawerOpen(false)}
-                className="flex size-11 items-center justify-center rounded-control hover:bg-surface-variant"
+                className="flex size-11 items-center justify-center rounded-full text-on-brand hover:bg-white/10"
               >
                 <MdClose aria-hidden className="size-6" />
               </button>
@@ -195,7 +199,7 @@ export function AdminLayout() {
         </main>
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-divider px-4 py-3 text-sm text-on-surface-variant lg:px-6">
           <span>
-            © {new Date().getFullYear()} Truck On Route · Servicio de Limpia de Huauchinango
+            © {new Date().getFullYear()} Truck On Route · Servicio de Limpia de {cityName}
           </span>
           <Link to="/privacidad" className="font-bold text-primary underline">
             Aviso de privacidad

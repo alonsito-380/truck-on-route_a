@@ -147,3 +147,16 @@ Cada una indica la opción elegida y por qué es la más segura o razonable.
     OpenStreetMap no resuelve. El ETA, los avisos y el GPS en vivo no cambiaron: siguen usando el
     recorrido guardado y la entrada/salida de cada colonia medida sobre él.
 
+## Rediseño (2026-12-09)
+
+36. **Se quita el respaldo con el celular del chofer (revierte la decisión 7).** La ubicación
+    solo viene del GPS del camión: se eliminó `POST /api/v1/driver/me/positions`, el hook de la
+    app y el permiso de ubicación del chofer. La columna `source` se queda para las filas viejas.
+    El aviso de privacidad pasa a la versión `2026-12` (se vuelve a pedir la aceptación).
+37. **Iniciar/Terminar ruta y reportes del chofer.** Migración 007: `route_runs` (una por
+    asignación y día) y `driver_reports` (camión descompuesto, calle cerrada u otro con
+    comentario). Los reportes llegan al panel por Socket.IO (`report:new`) y se ven en Inicio y en
+    Camiones hasta que un administrador los marca como atendidos.
+38. **Nada fijo de la ciudad.** `CITY_NAME`, `APP_TAGLINE` y `CITY_BACKGROUND_URL` salen del
+    `.env` por `GET /config/public`; la app y el panel traen la foto de la ciudad como respaldo.
+

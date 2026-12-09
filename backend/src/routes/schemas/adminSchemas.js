@@ -240,3 +240,7 @@ export const contactBody = z.object({
   email: z.email('Escribe un correo válido').max(254).toLowerCase(),
   officeHours: optionalText(120),
 });
+
+export const reportListQuery = z.object({
+  status: z.enum(['open', 'all']).default('open'),
+});
