@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { AuthShell, Divider } from '../../components/brand/AuthShell';
+import { AuthShell, Divider, GLASS, GlassMessage, styles } from '../../components/brand/AuthShell';
 import {
   PRIVACY_NOTICE_KEY,
   PrivacyNoticeModal,
@@ -26,9 +26,9 @@ function PrivacyCheckbox({ checked, onToggle }) {
       <Icon
         name={checked ? 'check-box' : 'check-box-outline-blank'}
         size={28}
-        className="text-primary"
+        className="text-white"
       />
-      <Text className="flex-1 font-sans text-body text-on-surface">
+      <Text style={styles.shadow} className="flex-1 font-sans text-body text-white">
         Acepto el aviso de privacidad
       </Text>
     </Pressable>
@@ -84,7 +84,7 @@ export default function RegisterScreen() {
   return (
     <AuthShell title="Crear cuenta" subtitle="Únete a Truck On Route">
       <TextField
-        pill
+        glass
         label="Nombre completo"
         icon="person-outline"
         value={form.fullName}
@@ -94,7 +94,7 @@ export default function RegisterScreen() {
         textContentType="name"
       />
       <TextField
-        pill
+        glass
         label="Teléfono"
         icon="phone"
         value={form.phone}
@@ -106,7 +106,7 @@ export default function RegisterScreen() {
         placeholder="55 1234 5678"
       />
       <TextField
-        pill
+        glass
         label="Correo electrónico"
         icon="mail-outline"
         value={form.email}
@@ -119,7 +119,7 @@ export default function RegisterScreen() {
         placeholder="nombre@correo.com"
       />
       <TextField
-        pill
+        glass
         label="Contraseña"
         icon="lock-outline"
         value={form.password}
@@ -137,27 +137,25 @@ export default function RegisterScreen() {
           accessibilityRole="link"
           className="min-h-[44px] justify-center"
         >
-          <Text className="font-sans-bold text-body text-primary underline">
+          <Text
+            style={styles.shadow}
+            className={`font-sans-bold text-body underline ${GLASS.link}`}
+          >
             Leer el aviso de privacidad
           </Text>
         </Pressable>
+        {/* A hint, not an error: the button stays off until the notice is accepted. */}
         {!accepted ? (
-          <Text className="font-sans text-caption text-on-surface-variant">
+          <Text style={styles.shadow} className="font-sans text-caption text-white">
             Para crear tu cuenta debes aceptar el aviso de privacidad.
           </Text>
         ) : null}
       </View>
-      {message ? (
-        <Text
-          accessibilityRole="alert"
-          className="rounded-control bg-danger-container p-3 font-sans text-body text-danger"
-        >
-          {message}
-        </Text>
-      ) : null}
+      {message ? <GlassMessage>{message}</GlassMessage> : null}
       <AppButton
         label="Crear cuenta"
         iconRight="arrow-forward"
+        variant="forest"
         compact
         onPress={submit}
         loading={loading}
@@ -165,7 +163,7 @@ export default function RegisterScreen() {
       />
       <Divider label="¿Ya tienes cuenta?" />
       <Link href="/login" replace asChild>
-        <AppButton label="Iniciar sesión" icon="login" variant="outline" compact />
+        <AppButton label="Iniciar sesión" icon="login" variant="glass" compact />
       </Link>
       <PrivacyNoticeModal
         visible={showNotice}

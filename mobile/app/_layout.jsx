@@ -72,14 +72,11 @@ export default function RootLayout() {
   if (!fontsLoaded) return null;
   if (!splashDone) {
     return (
-      <>
-        <StatusBar style="auto" />
-        <AppSplash
-          branding={cachedBranding ?? undefined}
-          ready={status !== 'loading' && configLoaded}
-          onDone={finishSplash}
-        />
-      </>
+      <AppSplash
+        branding={cachedBranding ?? undefined}
+        ready={status !== 'loading' && configLoaded}
+        onDone={finishSplash}
+      />
     );
   }
 

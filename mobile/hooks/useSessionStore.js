@@ -32,6 +32,11 @@ export const useSessionStore = create((set) => ({
   // Why the last session ended when the user did not close it (shown on the login screen).
   signedOutReason: null,
 
+  /** The login shows the reason once: after reading it, it is forgotten. */
+  clearSignedOutReason() {
+    set({ signedOutReason: null });
+  },
+
   async hydrate() {
     // If the secure storage fails, start signed out instead of keeping the splash screen up.
     const token = await getAccessToken().catch(() => null);

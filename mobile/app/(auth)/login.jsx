@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { AuthShell, Divider } from '../../components/brand/AuthShell';
+import { AuthShell, Divider, GLASS, GlassMessage, styles } from '../../components/brand/AuthShell';
 import { PrivacyNoticeModal } from '../../components/PrivacyNoticeModal';
 import { AppButton } from '../../components/ui/AppButton';
 import { Icon } from '../../components/ui/Icon';
@@ -29,13 +29,15 @@ function RememberCheckbox({ checked, onToggle }) {
       className="min-h-[44px] flex-row items-center gap-2"
     >
       <View
-        className={`h-6 w-6 items-center justify-center rounded-lg ${
-          checked ? 'bg-primary' : 'border-2 border-outline bg-surface'
+        className={`h-6 w-6 items-center justify-center rounded-lg border-2 ${
+          checked ? 'border-[#1B6B3A] bg-[#1B6B3A]' : 'border-white bg-white/10'
         }`}
       >
-        {checked ? <Icon name="check" size={18} className="text-on-primary" /> : null}
+        {checked ? <Icon name="check" size={18} className="text-white" /> : null}
       </View>
-      <Text className="font-sans text-caption text-on-surface">Recordar mi cuenta</Text>
+      <Text style={styles.shadow} className="font-sans text-caption text-white">
+        Recordar mi cuenta
+      </Text>
     </Pressable>
   );
 }
@@ -43,12 +45,19 @@ function RememberCheckbox({ checked, onToggle }) {
 export default function LoginScreen() {
   const signIn = useSessionStore((state) => state.signIn);
   const signedOutReason = useSessionStore((state) => state.signedOutReason);
+  const clearSignedOutReason = useSessionStore((state) => state.clearSignedOutReason);
+  // The "session closed" notice shows once: it is copied here and forgotten in the store.
+  const [notice, setNotice] = useState(signedOutReason);
   const [form, setForm] = useState({ email: '', password: '' });
   const [remember, setRemember] = useState(false);
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState(null);
   const [loading, setLoading] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+
+  useEffect(() => {
+    if (signedOutReason) clearSignedOutReason?.();
+  }, [signedOutReason, clearSignedOutReason]);
 
   useEffect(() => {
     let active = true;
@@ -64,6 +73,7 @@ export default function LoginScreen() {
 
   const update = (field) => (value) => setForm((current) => ({ ...current, [field]: value }));
 
+  // Errors only appear after trying to send.
   async function submit() {
     const found = validate(form);
     setErrors(found);
@@ -87,16 +97,13 @@ export default function LoginScreen() {
       title="Iniciar sesión"
       subtitle="Accede a tu cuenta para seguir la ruta del camión recolector"
     >
-      {signedOutReason && !message ? (
-        <Text
-          accessibilityRole="alert"
-          className="rounded-control bg-warning-container p-3 font-sans text-body text-warning"
-        >
-          {signedOutReason}
-        </Text>
+      {notice && !message ? (
+        <GlassMessage tone="warning" onClose={() => setNotice(null)}>
+          {notice}
+        </GlassMessage>
       ) : null}
       <TextField
-        pill
+        glass
         label="Correo electrónico"
         icon="mail-outline"
         value={form.email}
@@ -108,7 +115,7 @@ export default function LoginScreen() {
         textContentType="emailAddress"
       />
       <TextField
-        pill
+        glass
         label="Contraseña"
         icon="lock-outline"
         value={form.password}
@@ -123,37 +130,34 @@ export default function LoginScreen() {
         <RememberCheckbox checked={remember} onToggle={() => setRemember((value) => !value)} />
         <Link href="/forgot-password" asChild>
           <Pressable accessibilityRole="link" className="min-h-[44px] justify-center">
-            <Text className="font-sans-bold text-caption text-primary underline">
+            <Text
+              style={styles.shadow}
+              className={`font-sans-bold text-caption underline ${GLASS.link}`}
+            >
               ¿Olvidaste tu contraseña?
             </Text>
           </Pressable>
         </Link>
       </View>
-      {message ? (
-        <Text
-          accessibilityRole="alert"
-          className="rounded-control bg-danger-container p-3 font-sans text-body text-danger"
-        >
-          {message}
-        </Text>
-      ) : null}
+      {message ? <GlassMessage>{message}</GlassMessage> : null}
       <AppButton
         label="Iniciar sesión"
         iconRight="arrow-forward"
+        variant="forest"
         compact
         onPress={submit}
         loading={loading}
       />
       <Divider label="¿No tienes cuenta?" />
       <Link href="/register" replace asChild>
-        <AppButton label="Registrarte" icon="person-add-alt-1" variant="outline" compact />
+        <AppButton label="Registrarte" icon="person-add-alt-1" variant="glass" compact />
       </Link>
       <Pressable
         onPress={() => setPrivacyOpen(true)}
         accessibilityRole="link"
         className="min-h-[44px] items-center justify-center"
       >
-        <Text className="font-sans text-caption text-on-surface-variant underline dark:text-on-surface">
+        <Text style={styles.shadow} className={`font-sans text-caption underline ${GLASS.link}`}>
           Aviso de privacidad
         </Text>
       </Pressable>

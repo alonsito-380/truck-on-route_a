@@ -5,6 +5,8 @@ import { useThemeColors } from '../../hooks/useThemePreference';
 const LOGO = require('../../assets/images/logo.png');
 // Same logo with the letters in light green, for the dark theme (contrast AA on dark photos).
 const LOGO_DARK = require('../../assets/images/logo-dark.png');
+// White letters with the soft shadow of the photo screens (login, sign-up).
+const LOGO_WHITE = require('../../assets/images/logo-white.png');
 const CITY_PHOTO = require('../../assets/images/city-background.jpg');
 const LEAVES_CORNER = require('../../assets/images/leaves-corner.png');
 const LEAVES_SPRIG = require('../../assets/images/leaves-sprig.png');
@@ -14,12 +16,16 @@ const FADE = require('../../assets/images/fade.png');
 // Same image on the splash and the login: the green truck with leaves and "Truck On Route".
 const LOGO_RATIO = 720 / 764;
 
-/** Main logo (truck + leaves + "Truck On Route"), light letters in dark mode. `width` in dp. */
-export function BrandLogo({ width = 220 }) {
+/**
+ * Main logo (truck + leaves + "Truck On Route"). `variant`: 'auto' (light letters in dark
+ * mode), 'color' (always green letters) or 'white' (white letters, for the photo screens).
+ */
+export function BrandLogo({ width = 220, variant = 'auto' }) {
   const dark = useColorScheme().colorScheme === 'dark';
+  const sources = { color: LOGO, white: LOGO_WHITE, auto: dark ? LOGO_DARK : LOGO };
   return (
     <Image
-      source={dark ? LOGO_DARK : LOGO}
+      source={sources[variant] ?? sources.auto}
       style={{ width, height: width / LOGO_RATIO }}
       resizeMode="contain"
       accessibilityRole="image"
@@ -46,16 +52,26 @@ export function CityPhoto({ url, className = 'absolute inset-0' }) {
 
 /**
  * Fade from the theme's background (top) to transparent (bottom), so text and the logo stay
- * readable over the photo. `flip` fades from the bottom instead.
+ * readable over the photo. `flip` fades from the bottom instead; `color` fixes the tint
+ * (screens that look the same in both themes).
  */
-export function Fade({ className = 'absolute inset-x-0 top-0 h-1/2', flip = false }) {
+export function Fade({
+  className = 'absolute inset-x-0 top-0 h-1/2',
+  flip = false,
+  color,
+  opacity = 1,
+}) {
   const colors = useThemeColors();
   return (
     <Image
       source={FADE}
       resizeMode="stretch"
       className={className}
-      style={{ tintColor: colors.background, transform: flip ? [{ scaleY: -1 }] : undefined }}
+      style={{
+        tintColor: color ?? colors.background,
+        opacity,
+        transform: flip ? [{ scaleY: -1 }] : undefined,
+      }}
       importantForAccessibility="no-hide-descendants"
       accessible={false}
     />
@@ -65,7 +81,11 @@ export function Fade({ className = 'absolute inset-x-0 top-0 h-1/2', flip = fals
 const decoration = { importantForAccessibility: 'no-hide-descendants', accessible: false };
 
 /** Leaves in a corner of the screen (decorative). */
-export function LeavesCorner({ corner = 'top-left', size = 150 }) {
+export function LeavesCorner({
+  corner = 'top-left',
+  size = 150,
+  className = 'absolute dark:opacity-70',
+}) {
   const flips = {
     'top-left': [],
     'top-right': [{ scaleX: -1 }],
@@ -77,7 +97,7 @@ export function LeavesCorner({ corner = 'top-left', size = 150 }) {
     <Image
       source={LEAVES_CORNER}
       pointerEvents="none"
-      className="absolute dark:opacity-70"
+      className={className}
       style={{
         width: size,
         height: size,
@@ -119,14 +139,22 @@ const HALO = {
 };
 
 /** The slogan (APP_TAGLINE) under the logo; nothing when it is empty. */
-export function Tagline({ text, className = 'text-body' }) {
+export function Tagline({ text, className = 'text-body', variant = 'auto' }) {
   const dark = useColorScheme().colorScheme === 'dark';
   const value = text?.trim();
   if (!value) return null;
+  // 'white' (photo screens) and 'color' (splash) look the same in both themes.
+  const onPhoto = variant === 'white' || (variant === 'auto' && dark);
+  const colorClass =
+    variant === 'white'
+      ? 'text-white'
+      : variant === 'color'
+        ? 'text-[#14532D]'
+        : 'text-brand dark:text-on-primary-container';
   return (
     <Text
-      style={[{ fontWeight: '700', fontStyle: 'italic' }, dark ? HALO.dark : HALO.light]}
-      className={`text-center text-brand dark:text-on-primary-container ${className}`}
+      style={[{ fontWeight: '700', fontStyle: 'italic' }, onPhoto ? HALO.dark : HALO.light]}
+      className={`text-center ${colorClass} ${className}`}
     >
       {value}
     </Text>

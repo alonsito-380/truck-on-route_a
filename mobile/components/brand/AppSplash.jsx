@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { StatusBar } from 'expo-status-bar';
 import { AccessibilityInfo, Animated, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SPLASH_FINISH_MS, splashProgress } from '../../constants/splash';
 import { BRANDING_DEFAULTS } from '../../services/branding';
 import { BrandLogo, CityPhoto, Fade, LeavesCorner, LeavesSprig, Tagline, Waves } from './Brand';
@@ -60,7 +62,7 @@ function AnimatedLogo() {
   const scale = appear.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] });
   return (
     <Animated.View style={{ opacity: appear, transform: [{ scale }] }}>
-      <BrandLogo width={220} />
+      <BrandLogo width={220} variant="color" />
     </Animated.View>
   );
 }
@@ -92,22 +94,24 @@ function ProgressBar({ percent }) {
 
 /**
  * Loading screen of splash.jpeg: photo of the city, logo, slogan and the progress. Only shown
- * when the app opens (app/_layout.jsx), for at least SPLASH_MIN_MS and until `ready`.
+ * when the app opens (app/_layout.jsx), for at least SPLASH_MIN_MS and until `ready`. It looks
+ * the same in light and dark mode.
  */
 export function AppSplash({ branding = BRANDING_DEFAULTS, ready = false, onDone }) {
   const percent = useSplashProgress(ready, onDone);
+  const insets = useSafeAreaInsets();
   return (
-    <View className="flex-1 bg-background">
-      <CityPhoto
-        url={branding.cityBackgroundUrl}
-        className="absolute inset-x-0 bottom-0 top-[30%]"
-      />
-      <Fade className="absolute inset-x-0 top-[30%] h-[28%]" />
-      <LeavesCorner corner="top-left" size={170} />
+    <View className="flex-1 bg-[#F3F7F3]">
+      {/* Edge to edge: the photo also covers the status bar; only the content keeps margins. */}
+      <StatusBar style="dark" translucent backgroundColor="transparent" />
+      <CityPhoto url={branding.cityBackgroundUrl} className="absolute inset-0" />
+      <Fade color="#F3F7F3" className="absolute inset-x-0 top-0 h-[58%]" />
+      <LeavesCorner corner="top-left" size={170} className="absolute" />
 
-      <View className="flex-1 items-center px-8 pt-[22%]">
+      <View style={{ paddingTop: insets.top }} className="flex-1 items-center px-8">
+        <View className="h-[14%]" />
         <AnimatedLogo />
-        <Tagline text={branding.appTagline} className="mt-3 text-heading" />
+        <Tagline text={branding.appTagline} variant="color" className="mt-3 text-heading" />
       </View>
 
       <View className="mb-32 items-center">

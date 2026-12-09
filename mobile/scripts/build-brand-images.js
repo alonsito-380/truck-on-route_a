@@ -138,34 +138,41 @@ async function cutLogo() {
     rgba[i * 4 + 2] = data[i * 3 + 2];
     rgba[i * 4 + 3] = alpha[i];
   }
-  // Dark theme: the dark green letters ("Truck On Route") turn light green so they read on the
-  // darkened photo (AA); the truck and the leaves keep their colors.
-  const dark = Buffer.from(rgba);
-  const LIGHT = [205, 239, 214];
-  for (let y = 300; y < H; y += 1) {
-    for (let x = 0; x < W; x += 1) {
-      const i = (y * W + x) * 4;
-      if (dark[i + 3] === 0) continue;
-      const lum = 0.2126 * dark[i] + 0.7152 * dark[i + 1] + 0.0722 * dark[i + 2];
-      if (lum > 150) continue;
-      const t = Math.min(1, (150 - lum) / 70);
-      for (let c = 0; c < 3; c += 1) dark[i + c] = Math.round(dark[i + c] * (1 - t) + LIGHT[c] * t);
+  // Dark theme and photo backgrounds: the dark green letters ("Truck On Route") turn light
+  // green (logo-dark) or white (logo-white); the truck and the leaves keep their colors.
+  const recolor = (light) => {
+    const out = Buffer.from(rgba);
+    for (let y = 300; y < H; y += 1) {
+      for (let x = 0; x < W; x += 1) {
+        const i = (y * W + x) * 4;
+        if (out[i + 3] === 0) continue;
+        const lum = 0.2126 * out[i] + 0.7152 * out[i + 1] + 0.0722 * out[i + 2];
+        if (lum > 150) continue;
+        const t = Math.min(1, (150 - lum) / 70);
+        for (let c = 0; c < 3; c += 1) out[i + c] = Math.round(out[i + c] * (1 - t) + light[c] * t);
+      }
     }
-  }
+    return out;
+  };
   const finish = (buffer) =>
     sharp(buffer, { raw: { width: W, height: H, channels: 4 } })
       .trim()
       .resize({ width: 720, kernel: 'lanczos3' })
       .png()
       .toBuffer();
-  return { logo: await finish(rgba), logoDark: await finish(dark) };
+  return {
+    logo: await finish(rgba),
+    logoDark: await finish(recolor([205, 239, 214])),
+    logoWhite: await finish(recolor([255, 255, 255])),
+  };
 }
 
 (async () => {
-  const { logo, logoDark } = await cutLogo();
+  const { logo, logoDark, logoWhite } = await cutLogo();
   const small = { palette: true, quality: 95, compressionLevel: 9 };
   await sharp(logo).png(small).toFile(mobile('logo.png'));
   await sharp(logoDark).png(small).toFile(mobile('logo-dark.png'));
+  await sharp(logoWhite).png(small).toFile(mobile('logo-white.png'));
   await sharp(logo).png(small).toFile(admin('src', 'assets', 'logo.png'));
   // Native splash: the logo centered with room around it (expo-splash-screen scales it).
   await sharp(logo)

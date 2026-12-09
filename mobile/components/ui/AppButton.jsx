@@ -10,6 +10,9 @@ const VARIANTS = {
   secondary: { box: 'bg-primary-container', text: 'text-on-primary-container' },
   danger: { box: 'bg-danger', text: 'text-surface' },
   ghost: { box: 'bg-transparent', text: 'text-primary' },
+  // Glass screens (login, sign-up): fixed colors, the same in both themes.
+  forest: { box: 'bg-[#1B6B3A] shadow-md shadow-black/30', text: 'text-white' },
+  glass: { box: 'border-2 border-white bg-white/10', text: 'text-white' },
 };
 
 /**
