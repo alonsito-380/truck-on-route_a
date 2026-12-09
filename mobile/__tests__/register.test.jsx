@@ -88,12 +88,20 @@ describe('RegisterScreen', () => {
     );
   });
 
-  it('keeps Crear cuenta disabled until the privacy notice is accepted', async () => {
+  it('asks to accept the privacy notice only after trying to send without it', async () => {
     await fill();
-    const button = screen.getByRole('button', { name: 'Crear cuenta' });
-    expect(button).toBeDisabled();
-    await fireEvent.press(button);
+    expect(screen.queryByText(/Acepta el aviso de privacidad/)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Crear cuenta' }));
     expect(register).not.toHaveBeenCalled();
+    expect(
+      screen.getByText('Acepta el aviso de privacidad para crear tu cuenta.'),
+    ).toBeOnTheScreen();
+  });
+
+  it('opens the notice from the link inside the checkbox line', async () => {
+    await render(<RegisterScreen />);
+    expect(screen.getByRole('link', { name: 'Leer el aviso de privacidad' })).toBeOnTheScreen();
+    expect(screen.getByText('Mín. 8, con letra y número')).toBeOnTheScreen();
   });
 
   it('signs up with the version of the notice that was accepted', async () => {

@@ -1,5 +1,5 @@
 import { useColorScheme } from 'nativewind';
-import { Image, Text, View } from 'react-native';
+import { Dimensions, Image, StyleSheet, Text, View } from 'react-native';
 import { useThemeColors } from '../../hooks/useThemePreference';
 
 const LOGO = require('../../assets/images/logo.png');
@@ -34,6 +34,41 @@ export function BrandLogo({ width = 220, variant = 'auto' }) {
     />
   );
 }
+
+/**
+ * Photo covering the whole physical screen, edge to edge: it uses the screen size (not the
+ * window), so it also goes under the status and navigation bars and leaves no strips.
+ */
+export function FullScreenPhoto({ url, children }) {
+  const { width, height } = Dimensions.get('screen');
+  return (
+    <View pointerEvents="none" style={[styles.full, { width, height }]}>
+      <Image
+        source={url ? { uri: url } : CITY_PHOTO}
+        defaultSource={CITY_PHOTO}
+        resizeMode="cover"
+        style={styles.cover}
+        accessibilityIgnoresInvertColors
+        importantForAccessibility="no-hide-descendants"
+        accessible={false}
+      />
+      {children}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  full: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  cover: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  // Real bold italic face: Android clips the synthetic italic of a custom font at the end.
+  tagline: {
+    fontFamily: 'AtkinsonHyperlegible_700Bold_Italic',
+    fontStyle: 'normal',
+    alignSelf: 'stretch',
+    paddingHorizontal: 12,
+    paddingRight: 16,
+  },
+});
 
 /** Photo of the city (CITY_BACKGROUND_URL, or the one bundled with the app). */
 export function CityPhoto({ url, className = 'absolute inset-0' }) {
@@ -138,7 +173,10 @@ const HALO = {
   },
 };
 
-/** The slogan (APP_TAGLINE) under the logo; nothing when it is empty. */
+/**
+ * The slogan (APP_TAGLINE) under the logo; nothing when it is empty. Never truncated: no
+ * numberOfLines or fixed height, extra side padding, and two lines when it does not fit.
+ */
 export function Tagline({ text, className = 'text-body', variant = 'auto' }) {
   const dark = useColorScheme().colorScheme === 'dark';
   const value = text?.trim();
@@ -153,7 +191,7 @@ export function Tagline({ text, className = 'text-body', variant = 'auto' }) {
         : 'text-brand dark:text-on-primary-container';
   return (
     <Text
-      style={[{ fontWeight: '700', fontStyle: 'italic' }, onPhoto ? HALO.dark : HALO.light]}
+      style={[styles.tagline, onPhoto ? HALO.dark : HALO.light]}
       className={`text-center ${colorClass} ${className}`}
     >
       {value}

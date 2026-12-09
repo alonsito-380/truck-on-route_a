@@ -33,7 +33,7 @@ const LOOKS = {
     box: 'min-h-[52px] rounded-full bg-white/90 px-2.5',
     border: 'border border-white/60',
     input: 'min-h-[50px] text-[#16211A]',
-    iconBox: 'mr-2.5 h-8 w-8 items-center justify-center rounded-full bg-[#E1F2E5]',
+    iconBox: 'mr-2.5 h-8 w-8 items-center justify-center rounded-full bg-[#4CAF50]/20',
     icon: 'text-[#1B6B3A]',
     eye: 'text-[#48554C]',
     error: 'text-[#FFD9D6]',
@@ -44,7 +44,8 @@ const LOOKS = {
 /**
  * Text field. By default the label is visible above; `pill` and `glass` (login and sign-up)
  * draw a rounded field with the icon inside and the label as placeholder, still announced to
- * screen readers. The error is written below. Passwords get an eye button.
+ * screen readers. `dense` makes it 48 dp (sign-up). The error is written below. Passwords
+ * get an eye button.
  */
 export function TextField({
   label,
@@ -54,17 +55,20 @@ export function TextField({
   hint,
   pill = false,
   glass = false,
+  dense = false,
   placeholder,
   ...inputProps
 }) {
   const [hidden, setHidden] = useState(secure);
   const look = LOOKS[glass ? 'glass' : pill ? 'pill' : 'default'];
   const inside = glass || pill;
+  // One min-height class only: two of them would not win by order.
+  const box = dense ? look.box.replace(/min-h-\S+/, 'min-h-[48px]') : look.box;
   const borderClass = error ? 'border-2 border-danger' : look.border;
   return (
     <View className="gap-1.5">
       {inside ? null : <Text className="font-sans-bold text-label text-on-surface">{label}</Text>}
-      <View className={`flex-row items-center ${look.box} ${borderClass}`}>
+      <View className={`flex-row items-center ${box} ${borderClass}`}>
         {icon ? (
           <View className={look.iconBox}>
             <Icon name={icon} size={inside ? 18 : 24} className={look.icon} />
@@ -78,7 +82,7 @@ export function TextField({
           {...(glass
             ? { placeholderTextColor: GLASS_PLACEHOLDER }
             : { placeholderClassName: 'text-on-surface-variant' })}
-          className={`${look.input} flex-1 font-sans text-body`}
+          className={`${dense ? look.input.replace(/min-h-\S+/, 'min-h-[46px]') : look.input} flex-1 font-sans text-body`}
           {...inputProps}
         />
         {secure ? (

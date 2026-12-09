@@ -2,6 +2,7 @@ import '../global.css';
 import {
   AtkinsonHyperlegible_400Regular,
   AtkinsonHyperlegible_700Bold,
+  AtkinsonHyperlegible_700Bold_Italic,
   useFonts,
 } from '@expo-google-fonts/atkinson-hyperlegible';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -52,7 +53,12 @@ function useStartup() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold });
+  const [fontsLoaded] = useFonts({
+    AtkinsonHyperlegible_400Regular,
+    AtkinsonHyperlegible_700Bold,
+    // The slogan uses the real italic face (the synthetic one is clipped on Android).
+    AtkinsonHyperlegible_700Bold_Italic,
+  });
   const status = useSessionStore((state) => state.status);
   const role = useSessionStore((state) => state.user?.role);
   const cachedBranding = useCachedBranding((state) => state.branding);

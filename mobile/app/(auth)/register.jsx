@@ -14,24 +14,40 @@ import { TextField } from '../../components/ui/TextField';
 import { useSessionStore } from '../../hooks/useSessionStore';
 import { validateRegister } from '../../services/validation';
 
-function PrivacyCheckbox({ checked, onToggle }) {
+/** "Acepto el [aviso de privacidad]": the box toggles, the green words open the notice. */
+function PrivacyCheckbox({ checked, onToggle, onOpenNotice }) {
   return (
-    <Pressable
-      onPress={onToggle}
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked }}
-      accessibilityLabel="Acepto el aviso de privacidad"
-      className="min-h-[44px] flex-row items-center gap-3"
-    >
-      <Icon
-        name={checked ? 'check-box' : 'check-box-outline-blank'}
-        size={28}
-        className="text-white"
-      />
-      <Text style={styles.shadow} className="flex-1 font-sans text-body text-white">
-        Acepto el aviso de privacidad
-      </Text>
-    </Pressable>
+    <View className="flex-row flex-wrap items-center">
+      <Pressable
+        onPress={onToggle}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked }}
+        accessibilityLabel="Acepto el aviso de privacidad"
+        className="min-h-[44px] flex-row items-center gap-2"
+      >
+        <Icon
+          name={checked ? 'check-box' : 'check-box-outline-blank'}
+          size={26}
+          className="text-white"
+        />
+        <Text style={styles.shadow} className="font-sans text-caption text-white">
+          Acepto el
+        </Text>
+      </Pressable>
+      <Pressable
+        onPress={onOpenNotice}
+        accessibilityRole="link"
+        accessibilityLabel="Leer el aviso de privacidad"
+        className="min-h-[44px] justify-center pl-1"
+      >
+        <Text
+          style={styles.shadow}
+          className={`font-sans-bold text-caption underline ${GLASS.link}`}
+        >
+          aviso de privacidad
+        </Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -44,6 +60,8 @@ export default function RegisterScreen() {
   });
   const [form, setForm] = useState({ fullName: '', phone: '', email: '', password: '' });
   const [accepted, setAccepted] = useState(false);
+  // "Acepta el aviso…" only appears after trying to send without accepting.
+  const [attempted, setAttempted] = useState(false);
   const [showNotice, setShowNotice] = useState(false);
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState(null);
@@ -52,6 +70,7 @@ export default function RegisterScreen() {
   const update = (field) => (value) => setForm((current) => ({ ...current, [field]: value }));
 
   async function submit() {
+    setAttempted(true);
     const found = validateRegister(form);
     setErrors(found);
     setMessage(null);
@@ -82,9 +101,10 @@ export default function RegisterScreen() {
   }
 
   return (
-    <AuthShell title="Crear cuenta" subtitle="Únete a Truck On Route">
+    <AuthShell compact title="Crear cuenta" subtitle="Únete a Truck On Route">
       <TextField
         glass
+        dense
         label="Nombre completo"
         icon="person-outline"
         value={form.fullName}
@@ -95,6 +115,7 @@ export default function RegisterScreen() {
       />
       <TextField
         glass
+        dense
         label="Teléfono"
         icon="phone"
         value={form.phone}
@@ -107,6 +128,7 @@ export default function RegisterScreen() {
       />
       <TextField
         glass
+        dense
         label="Correo electrónico"
         icon="mail-outline"
         value={form.email}
@@ -120,37 +142,25 @@ export default function RegisterScreen() {
       />
       <TextField
         glass
+        dense
         label="Contraseña"
         icon="lock-outline"
         value={form.password}
         onChangeText={update('password')}
         error={errors.password}
-        hint="Al menos 8 caracteres, con una letra y un número"
+        hint="Mín. 8, con letra y número"
         secure
         autoComplete="new-password"
         textContentType="newPassword"
       />
-      <View className="gap-1">
-        <PrivacyCheckbox checked={accepted} onToggle={() => setAccepted((value) => !value)} />
-        <Pressable
-          onPress={() => setShowNotice(true)}
-          accessibilityRole="link"
-          className="min-h-[44px] justify-center"
-        >
-          <Text
-            style={styles.shadow}
-            className={`font-sans-bold text-body underline ${GLASS.link}`}
-          >
-            Leer el aviso de privacidad
-          </Text>
-        </Pressable>
-        {/* A hint, not an error: the button stays off until the notice is accepted. */}
-        {!accepted ? (
-          <Text style={styles.shadow} className="font-sans text-caption text-white">
-            Para crear tu cuenta debes aceptar el aviso de privacidad.
-          </Text>
-        ) : null}
-      </View>
+      <PrivacyCheckbox
+        checked={accepted}
+        onToggle={() => setAccepted((value) => !value)}
+        onOpenNotice={() => setShowNotice(true)}
+      />
+      {attempted && !accepted ? (
+        <GlassMessage>Acepta el aviso de privacidad para crear tu cuenta.</GlassMessage>
+      ) : null}
       {message ? <GlassMessage>{message}</GlassMessage> : null}
       <AppButton
         label="Crear cuenta"
@@ -159,7 +169,8 @@ export default function RegisterScreen() {
         compact
         onPress={submit}
         loading={loading}
-        disabled={!accepted}
+        dimmed={!accepted}
+        accessibilityHint={accepted ? undefined : 'Primero acepta el aviso de privacidad'}
       />
       <Divider label="¿Ya tienes cuenta?" />
       <Link href="/login" replace asChild>

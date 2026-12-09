@@ -12,7 +12,7 @@ const VARIANTS = {
   ghost: { box: 'bg-transparent', text: 'text-primary' },
   // Glass screens (login, sign-up): fixed colors, the same in both themes.
   forest: { box: 'bg-[#1B6B3A] shadow-md shadow-black/30', text: 'text-white' },
-  glass: { box: 'border-2 border-white bg-white/10', text: 'text-white' },
+  glass: { box: 'border-2 border-white bg-transparent', text: 'text-white' },
 };
 
 /**
@@ -28,6 +28,8 @@ export function AppButton({
   compact = false,
   loading = false,
   disabled = false,
+  // Looks off but still answers the press (the screen explains what is missing).
+  dimmed = false,
   className = '',
   accessibilityHint,
 }) {
@@ -42,7 +44,7 @@ export function AppButton({
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy: loading }}
       className={`${compact ? 'min-h-[52px]' : 'min-h-control'} flex-row items-center justify-center rounded-full px-6 ${style.box} ${
-        disabled && !loading ? 'opacity-50' : 'active:opacity-80'
+        (disabled || dimmed) && !loading ? 'opacity-50' : 'active:opacity-80'
       } ${className}`}
     >
       {loading ? (

@@ -4,7 +4,15 @@ import { AccessibilityInfo, Animated, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SPLASH_FINISH_MS, splashProgress } from '../../constants/splash';
 import { BRANDING_DEFAULTS } from '../../services/branding';
-import { BrandLogo, CityPhoto, Fade, LeavesCorner, LeavesSprig, Tagline, Waves } from './Brand';
+import {
+  BrandLogo,
+  Fade,
+  FullScreenPhoto,
+  LeavesCorner,
+  LeavesSprig,
+  Tagline,
+  Waves,
+} from './Brand';
 
 const TICK_MS = 30;
 
@@ -104,7 +112,7 @@ export function AppSplash({ branding = BRANDING_DEFAULTS, ready = false, onDone 
     <View className="flex-1 bg-[#F3F7F3]">
       {/* Edge to edge: the photo also covers the status bar; only the content keeps margins. */}
       <StatusBar style="dark" translucent backgroundColor="transparent" />
-      <CityPhoto url={branding.cityBackgroundUrl} className="absolute inset-0" />
+      <FullScreenPhoto url={branding.cityBackgroundUrl} />
       <Fade color="#F3F7F3" className="absolute inset-x-0 top-0 h-[58%]" />
       <LeavesCorner corner="top-left" size={170} className="absolute" />
 
