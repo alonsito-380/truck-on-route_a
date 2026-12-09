@@ -1,7 +1,10 @@
-import { Image, View } from 'react-native';
+import { useColorScheme } from 'nativewind';
+import { Image, Text, View } from 'react-native';
 import { useThemeColors } from '../../hooks/useThemePreference';
 
 const LOGO = require('../../assets/images/logo.png');
+// Same logo with the letters in light green, for the dark theme (contrast AA on dark photos).
+const LOGO_DARK = require('../../assets/images/logo-dark.png');
 const CITY_PHOTO = require('../../assets/images/city-background.jpg');
 const LEAVES_CORNER = require('../../assets/images/leaves-corner.png');
 const LEAVES_SPRIG = require('../../assets/images/leaves-sprig.png');
@@ -11,11 +14,12 @@ const FADE = require('../../assets/images/fade.png');
 // Same image on the splash and the login: the green truck with leaves and "Truck On Route".
 const LOGO_RATIO = 720 / 764;
 
-/** Main logo (truck + leaves + "Truck On Route"). `width` in dp. */
+/** Main logo (truck + leaves + "Truck On Route"), light letters in dark mode. `width` in dp. */
 export function BrandLogo({ width = 220 }) {
+  const dark = useColorScheme().colorScheme === 'dark';
   return (
     <Image
-      source={LOGO}
+      source={dark ? LOGO_DARK : LOGO}
       style={{ width, height: width / LOGO_RATIO }}
       resizeMode="contain"
       accessibilityRole="image"
@@ -97,5 +101,34 @@ export function Waves({ className = 'absolute inset-x-0 bottom-0 h-24' }) {
     <View pointerEvents="none" className={className} {...decoration}>
       <Image source={WAVES} resizeMode="stretch" className="h-full w-full" />
     </View>
+  );
+}
+
+// A dark halo in dark mode and a light one in light mode keep the slogan readable on the photo.
+const HALO = {
+  dark: {
+    textShadowColor: 'rgba(0,0,0,0.85)',
+    textShadowRadius: 8,
+    textShadowOffset: { width: 0, height: 1 },
+  },
+  light: {
+    textShadowColor: 'rgba(255,255,255,0.9)',
+    textShadowRadius: 6,
+    textShadowOffset: { width: 0, height: 0 },
+  },
+};
+
+/** The slogan (APP_TAGLINE) under the logo; nothing when it is empty. */
+export function Tagline({ text, className = 'text-body' }) {
+  const dark = useColorScheme().colorScheme === 'dark';
+  const value = text?.trim();
+  if (!value) return null;
+  return (
+    <Text
+      style={[{ fontWeight: '700', fontStyle: 'italic' }, dark ? HALO.dark : HALO.light]}
+      className={`text-center text-brand dark:text-on-primary-container ${className}`}
+    >
+      {value}
+    </Text>
   );
 }

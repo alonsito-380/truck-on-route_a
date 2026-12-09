@@ -26,14 +26,14 @@ function RememberCheckbox({ checked, onToggle }) {
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
       accessibilityLabel="Recordar mi cuenta"
-      className="min-h-touch flex-row items-center gap-2"
+      className="min-h-[44px] flex-row items-center gap-2"
     >
       <View
-        className={`h-7 w-7 items-center justify-center rounded-lg ${
+        className={`h-6 w-6 items-center justify-center rounded-lg ${
           checked ? 'bg-primary' : 'border-2 border-outline bg-surface'
         }`}
       >
-        {checked ? <Icon name="check" size={20} className="text-on-primary" /> : null}
+        {checked ? <Icon name="check" size={18} className="text-on-primary" /> : null}
       </View>
       <Text className="font-sans text-caption text-on-surface">Recordar mi cuenta</Text>
     </Pressable>
@@ -122,7 +122,7 @@ export default function LoginScreen() {
       <View className="flex-row flex-wrap items-center justify-between gap-x-2">
         <RememberCheckbox checked={remember} onToggle={() => setRemember((value) => !value)} />
         <Link href="/forgot-password" asChild>
-          <Pressable accessibilityRole="link" className="min-h-touch justify-center">
+          <Pressable accessibilityRole="link" className="min-h-[44px] justify-center">
             <Text className="font-sans-bold text-caption text-primary underline">
               ¿Olvidaste tu contraseña?
             </Text>
@@ -140,19 +140,20 @@ export default function LoginScreen() {
       <AppButton
         label="Iniciar sesión"
         iconRight="arrow-forward"
+        compact
         onPress={submit}
         loading={loading}
       />
       <Divider label="¿No tienes cuenta?" />
       <Link href="/register" replace asChild>
-        <AppButton label="Registrarte" icon="person-add-alt-1" variant="outline" />
+        <AppButton label="Registrarte" icon="person-add-alt-1" variant="outline" compact />
       </Link>
       <Pressable
         onPress={() => setPrivacyOpen(true)}
         accessibilityRole="link"
-        className="min-h-touch items-center justify-center"
+        className="min-h-[44px] items-center justify-center"
       >
-        <Text className="font-sans text-caption text-on-surface-variant underline">
+        <Text className="font-sans text-caption text-on-surface-variant underline dark:text-on-surface">
           Aviso de privacidad
         </Text>
       </Pressable>

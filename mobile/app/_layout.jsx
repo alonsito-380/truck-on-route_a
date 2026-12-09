@@ -8,7 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppSplash } from '../components/brand/AppSplash';
 import { useCachedBranding } from '../hooks/useBranding';
 import { useSessionRevoked } from '../hooks/useSessionRevoked';
@@ -57,19 +57,28 @@ export default function RootLayout() {
   const role = useSessionStore((state) => state.user?.role);
   const cachedBranding = useCachedBranding((state) => state.branding);
   const configLoaded = useStartup();
+  // Once the loading screen ends it never comes back: signing in or up only shows a spinner
+  // inside the button.
+  const [splashDone, setSplashDone] = useState(false);
+  const finishSplash = useCallback(() => setSplashDone(true), []);
 
   // The native splash (logo only) stays until the font is loaded; then the photo splash
-  // (splash.jpeg) shows while the saved session and the configuration load. No fixed waits.
+  // (splash.jpeg) counts to 100 % for at least SPLASH_MIN_MS (constants/splash.js) and until
+  // the saved session and the configuration are loaded.
   useEffect(() => {
     if (fontsLoaded) SplashScreen.hideAsync().catch(() => {});
   }, [fontsLoaded]);
 
   if (!fontsLoaded) return null;
-  if (status === 'loading' || !configLoaded) {
+  if (!splashDone) {
     return (
       <>
-        <StatusBar style="dark" />
-        <AppSplash branding={cachedBranding ?? undefined} />
+        <StatusBar style="auto" />
+        <AppSplash
+          branding={cachedBranding ?? undefined}
+          ready={status !== 'loading' && configLoaded}
+          onDone={finishSplash}
+        />
       </>
     );
   }

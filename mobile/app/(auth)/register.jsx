@@ -21,7 +21,7 @@ function PrivacyCheckbox({ checked, onToggle }) {
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
       accessibilityLabel="Acepto el aviso de privacidad"
-      className="min-h-touch flex-row items-center gap-3"
+      className="min-h-[44px] flex-row items-center gap-3"
     >
       <Icon
         name={checked ? 'check-box' : 'check-box-outline-blank'}
@@ -135,7 +135,7 @@ export default function RegisterScreen() {
         <Pressable
           onPress={() => setShowNotice(true)}
           accessibilityRole="link"
-          className="min-h-touch justify-center"
+          className="min-h-[44px] justify-center"
         >
           <Text className="font-sans-bold text-body text-primary underline">
             Leer el aviso de privacidad
@@ -158,13 +158,14 @@ export default function RegisterScreen() {
       <AppButton
         label="Crear cuenta"
         iconRight="arrow-forward"
+        compact
         onPress={submit}
         loading={loading}
         disabled={!accepted}
       />
       <Divider label="¿Ya tienes cuenta?" />
       <Link href="/login" replace asChild>
-        <AppButton label="Iniciar sesión" icon="login" variant="outline" />
+        <AppButton label="Iniciar sesión" icon="login" variant="outline" compact />
       </Link>
       <PrivacyNoticeModal
         visible={showNotice}

@@ -13,7 +13,7 @@ const VARIANTS = {
 };
 
 /**
- * Full-width 56 dp pill button with a verb as label ("Iniciar sesión", "Guardar cambios").
+ * Full-width 56 dp (52 dp with `compact`) pill button with a verb as label ("Iniciar sesión", "Guardar cambios").
  * While `loading` it keeps its size and shows a spinner inside (no full-screen loader).
  */
 export function AppButton({
@@ -22,6 +22,7 @@ export function AppButton({
   variant = 'primary',
   icon,
   iconRight,
+  compact = false,
   loading = false,
   disabled = false,
   className = '',
@@ -37,7 +38,7 @@ export function AppButton({
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy: loading }}
-      className={`min-h-control flex-row items-center justify-center rounded-full px-6 ${style.box} ${
+      className={`${compact ? 'min-h-[52px]' : 'min-h-control'} flex-row items-center justify-center rounded-full px-6 ${style.box} ${
         disabled && !loading ? 'opacity-50' : 'active:opacity-80'
       } ${className}`}
     >

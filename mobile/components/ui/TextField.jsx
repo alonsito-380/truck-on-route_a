@@ -19,22 +19,24 @@ export function TextField({
 }) {
   const [hidden, setHidden] = useState(secure);
   const borderClass = error ? 'border-2 border-danger' : 'border border-divider';
+  // Pill fields are 52 dp tall (compact login); the others keep 56 dp.
   const shape = pill
-    ? 'rounded-full bg-surface-variant/60 px-4'
-    : 'rounded-control bg-surface px-3';
+    ? 'min-h-[52px] rounded-full bg-surface-variant/60 px-2.5'
+    : 'min-h-control rounded-control bg-surface px-3';
+  const inputHeight = pill ? 'min-h-[50px]' : 'min-h-control';
   return (
     <View className="gap-1.5">
       {pill ? null : <Text className="font-sans-bold text-label text-on-surface">{label}</Text>}
-      <View className={`min-h-control flex-row items-center ${shape} ${borderClass}`}>
+      <View className={`flex-row items-center ${shape} ${borderClass}`}>
         {icon ? (
           <View
             className={
               pill
-                ? 'mr-3 h-9 w-9 items-center justify-center rounded-full bg-primary-container'
+                ? 'mr-2.5 h-8 w-8 items-center justify-center rounded-full bg-primary-container'
                 : 'mr-2'
             }
           >
-            <Icon name={icon} className="text-primary" />
+            <Icon name={icon} size={pill ? 18 : 24} className="text-primary" />
           </View>
         ) : null}
         <TextInput
@@ -43,7 +45,7 @@ export function TextField({
           secureTextEntry={hidden}
           placeholder={pill ? (placeholder ?? label) : placeholder}
           placeholderClassName="text-on-surface-variant"
-          className="min-h-control flex-1 font-sans text-body text-on-surface"
+          className={`${inputHeight} flex-1 font-sans text-body text-on-surface`}
           {...inputProps}
         />
         {secure ? (
@@ -51,7 +53,7 @@ export function TextField({
             onPress={() => setHidden((value) => !value)}
             accessibilityRole="button"
             accessibilityLabel={hidden ? 'Mostrar contraseña' : 'Ocultar contraseña'}
-            className="min-h-touch min-w-touch items-center justify-center"
+            className="min-h-[44px] min-w-[44px] items-center justify-center"
           >
             <Icon
               name={hidden ? 'visibility-off' : 'visibility'}

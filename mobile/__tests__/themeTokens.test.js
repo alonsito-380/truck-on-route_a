@@ -54,3 +54,14 @@ describe('global.css', () => {
     expect(darkBlock).toContain(`--color-${name}: ${asRgb(tokens.dark[name])};`);
   });
 });
+
+// Login card in dark mode: translucent deep green (bg-brand/80) over a dark photo.
+describe('dark login card', () => {
+  it.each([
+    ['on-surface', 4.5],
+    ['primary', 4.5],
+    ['on-primary-container', 4.5],
+  ])('%s on brand meets %s:1', (fg, minimum) => {
+    expect(contrast(tokens.dark[fg], tokens.dark.brand)).toBeGreaterThanOrEqual(minimum);
+  });
+});
