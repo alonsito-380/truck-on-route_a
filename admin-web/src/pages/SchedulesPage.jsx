@@ -1,143 +1,139 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { MdCalendarMonth, MdSave, MdWarningAmber } from 'react-icons/md';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
+import { useDriverWeek } from '../hooks/useDriverWeek';
 import { api } from '../services/api';
 import { WEEKDAYS } from '../utils/format';
 
-const SELECT = 'min-h-11 w-full rounded-control border border-outline bg-surface px-2 text-sm';
+// Compact selects so the seven days fit a 1366 px laptop without horizontal scroll.
+const SELECT =
+  'min-h-8 w-full min-w-0 rounded-control border border-outline bg-surface px-1.5 text-xs';
 
-/** Days of the driver's week as { [weekday]: { routeScheduleId, truckId } } (strings for selects). */
-const toWeek = (shifts) =>
-  Object.fromEntries(
-    shifts.map((s) => [
-      s.weekday,
-      { routeScheduleId: String(s.routeScheduleId), truckId: String(s.truck.id) },
-    ]),
+/** Route and truck of one day (with its start time and the assignment warning). */
+function DayEditor({ driver, weekday, dayName, state, slots, trucks }) {
+  const day = state.week[weekday] ?? { routeScheduleId: '', truckId: '' };
+  const slot = slots.find((s) => String(s.id) === day.routeScheduleId);
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <select
+        aria-label={`Ruta de ${driver.fullName} el ${dayName}`}
+        className={SELECT}
+        value={day.routeScheduleId}
+        onChange={(event) => state.setDay(weekday, { routeScheduleId: event.target.value })}
+      >
+        <option value="">Descansa</option>
+        {slots.map((s) => (
+          <option key={s.id} value={s.id}>
+            {s.routeName}
+          </option>
+        ))}
+      </select>
+      {day.routeScheduleId ? (
+        <>
+          <select
+            aria-label={`Camión de ${driver.fullName} el ${dayName}`}
+            className={SELECT}
+            value={day.truckId}
+            onChange={(event) => state.setDay(weekday, { truckId: event.target.value })}
+          >
+            <option value="">Elige camión</option>
+            {trucks.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.economicNumber}
+              </option>
+            ))}
+          </select>
+          {slot ? (
+            <span className="text-xs text-on-surface-variant">Inicia {slot.startTime}</span>
+          ) : null}
+        </>
+      ) : null}
+      {state.warningDays.has(weekday) ? (
+        <span className="flex items-start gap-1 text-xs text-warning">
+          <MdWarningAmber aria-hidden className="mt-0.5 size-4 shrink-0" />
+          No coincide con la asignación vigente de la ruta.
+        </span>
+      ) : null}
+    </div>
   );
+}
 
-function DriverWeek({ driver, slotsByWeekday, trucks }) {
-  const queryClient = useQueryClient();
-  const shiftsKey = ['admin', 'drivers', driver.id, 'shifts'];
-  const shifts = useQuery({
-    queryKey: shiftsKey,
-    queryFn: () => api.get(`/admin/drivers/${driver.id}/shifts`),
-  });
-  const [draft, setDraft] = useState(null);
-  const week = draft ?? toWeek(shifts.data?.shifts ?? []);
-
-  const save = useMutation({
-    mutationFn: () =>
-      api.put(`/admin/drivers/${driver.id}/shifts`, {
-        shifts: Object.values(week)
-          .filter((day) => day.routeScheduleId && day.truckId)
-          .map((day) => ({
-            routeScheduleId: Number(day.routeScheduleId),
-            truckId: Number(day.truckId),
-          })),
-      }),
-    onSuccess: (result) => {
-      queryClient.setQueryData(shiftsKey, { shifts: result.shifts, warnings: [] });
-      setDraft(null);
-    },
-  });
-  const warningDays = new Set((save.data?.warnings ?? []).map((w) => w.weekday));
-
-  function setDay(weekday, change) {
-    const current = week[weekday] ?? { routeScheduleId: '', truckId: '' };
-    const next = { ...current, ...change };
-    if (change.routeScheduleId !== undefined) {
-      // Suggest the truck of the route's current assignment.
-      const slot = slotsByWeekday[weekday].find((s) => String(s.id) === change.routeScheduleId);
-      if (slot?.truckId && !current.truckId) next.truckId = String(slot.truckId);
-      if (!change.routeScheduleId) next.truckId = '';
-    }
-    setDraft({ ...week, [weekday]: next });
-  }
-
-  const incomplete = Object.values(week).some(
-    (day) => Boolean(day.routeScheduleId) !== Boolean(day.truckId),
+/** Name, Guardar under it and the result of the last save. */
+function DriverHeader({ driver, state }) {
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      <span className="font-bold break-words">{driver.fullName}</span>
+      <Button
+        variant="secondary"
+        size="sm"
+        icon={MdSave}
+        onClick={() => state.save.mutate()}
+        loading={state.save.isPending}
+        disabled={!state.canSave}
+      >
+        Guardar
+      </Button>
+      {state.save.error ? (
+        <span role="alert" className="text-xs font-normal text-danger">
+          {state.save.error.message}
+        </span>
+      ) : null}
+      {state.save.isSuccess ? (
+        <span role="status" className="text-xs font-normal text-primary">
+          Guardado
+        </span>
+      ) : null}
+    </div>
   );
+}
 
+/** Laptop and up: one table row, seven equal columns. */
+function DriverRow({ driver, slotsByWeekday, trucks }) {
+  const state = useDriverWeek(driver, slotsByWeekday);
   return (
     <tr className="border-b border-divider align-top last:border-0">
-      <th scope="row" className="px-3 py-3 text-left">
-        <div className="flex flex-col gap-2">
-          <span className="font-bold">{driver.fullName}</span>
-          <Button
-            variant="secondary"
-            icon={MdSave}
-            onClick={() => save.mutate()}
-            loading={save.isPending}
-            disabled={!draft || incomplete}
-          >
-            Guardar
-          </Button>
-          {save.error ? (
-            <span role="alert" className="text-sm font-normal text-danger">
-              {save.error.message}
-            </span>
-          ) : null}
-          {save.isSuccess ? (
-            <span role="status" className="text-sm font-normal text-primary">
-              Guardado
-            </span>
-          ) : null}
-        </div>
+      <th scope="row" className="px-2 py-2 text-left text-sm">
+        <DriverHeader driver={driver} state={state} />
       </th>
-      {WEEKDAYS.map((dayName, index) => {
-        const weekday = index + 1;
-        const day = week[weekday] ?? { routeScheduleId: '', truckId: '' };
-        const slots = slotsByWeekday[weekday];
-        const slot = slots.find((s) => String(s.id) === day.routeScheduleId);
-        return (
-          <td key={weekday} className="min-w-40 px-2 py-3">
-            <div className="flex flex-col gap-1.5">
-              <select
-                aria-label={`Ruta de ${driver.fullName} el ${dayName}`}
-                className={SELECT}
-                value={day.routeScheduleId}
-                onChange={(event) => setDay(weekday, { routeScheduleId: event.target.value })}
-              >
-                <option value="">Descansa</option>
-                {slots.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.routeName}
-                  </option>
-                ))}
-              </select>
-              {day.routeScheduleId ? (
-                <>
-                  <select
-                    aria-label={`Camión de ${driver.fullName} el ${dayName}`}
-                    className={SELECT}
-                    value={day.truckId}
-                    onChange={(event) => setDay(weekday, { truckId: event.target.value })}
-                  >
-                    <option value="">Elige camión</option>
-                    {trucks.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.economicNumber}
-                      </option>
-                    ))}
-                  </select>
-                  {slot ? (
-                    <span className="text-sm text-on-surface-variant">Inicia {slot.startTime}</span>
-                  ) : null}
-                </>
-              ) : null}
-              {warningDays.has(weekday) ? (
-                <span className="flex items-start gap-1 text-sm text-warning">
-                  <MdWarningAmber aria-hidden className="mt-0.5 size-4 shrink-0" />
-                  No coincide con la asignación vigente de la ruta.
-                </span>
-              ) : null}
-            </div>
-          </td>
-        );
-      })}
+      {WEEKDAYS.map((dayName, index) => (
+        <td key={dayName} className="px-1 py-2">
+          <DayEditor
+            driver={driver}
+            weekday={index + 1}
+            dayName={dayName}
+            state={state}
+            slots={slotsByWeekday[index + 1]}
+            trucks={trucks}
+          />
+        </td>
+      ))}
     </tr>
+  );
+}
+
+/** Phone and tablet: a card per driver with the days in a vertical list. */
+function DriverCard({ driver, slotsByWeekday, trucks }) {
+  const state = useDriverWeek(driver, slotsByWeekday);
+  return (
+    <li className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-[var(--shadow-card)]">
+      <DriverHeader driver={driver} state={state} />
+      <ul className="flex flex-col divide-y divide-divider">
+        {WEEKDAYS.map((dayName, index) => (
+          <li key={dayName} className="grid grid-cols-[6rem_1fr] items-start gap-2 py-2">
+            <span className="pt-1.5 text-sm font-bold">{dayName}</span>
+            <DayEditor
+              driver={driver}
+              weekday={index + 1}
+              dayName={dayName}
+              state={state}
+              slots={slotsByWeekday[index + 1]}
+              trucks={trucks}
+            />
+          </li>
+        ))}
+      </ul>
+    </li>
   );
 }
 
@@ -159,6 +155,7 @@ export default function SchedulesPage() {
     queryFn: () => api.get('/admin/trucks?pageSize=500'),
   });
 
+  const activeTrucks = (trucks.data?.items ?? []).filter((t) => t.status !== 'retired');
   const loading = drivers.isLoading || routes.isLoading || trucks.isLoading;
   const error = drivers.error ?? routes.error ?? trucks.error;
   const slotsByWeekday = Object.fromEntries(
@@ -202,33 +199,52 @@ export default function SchedulesPage() {
         />
       ) : null}
       {!loading && !error && drivers.data?.items.length ? (
-        <div className="overflow-x-auto rounded-card bg-surface">
-          <table className="w-full border-collapse">
-            <caption className="sr-only">Horario semanal por chofer</caption>
-            <thead>
-              <tr className="border-b border-divider text-left text-sm text-on-surface-variant">
-                <th scope="col" className="px-3 py-3">
-                  Chofer
-                </th>
+        <>
+          {/* Laptop: fixed layout, a narrow driver column and seven equal day columns. */}
+          <div className="hidden rounded-card bg-surface lg:block">
+            <table className="w-full table-fixed border-collapse">
+              <caption className="sr-only">Horario semanal por chofer</caption>
+              <colgroup>
+                <col className="w-32" />
                 {WEEKDAYS.map((day) => (
-                  <th key={day} scope="col" className="px-2 py-3">
-                    {day}
-                  </th>
+                  <col key={day} />
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {drivers.data.items.map((driver) => (
-                <DriverWeek
-                  key={driver.id}
-                  driver={driver}
-                  slotsByWeekday={slotsByWeekday}
-                  trucks={(trucks.data?.items ?? []).filter((t) => t.status !== 'retired')}
-                />
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </colgroup>
+              <thead>
+                <tr className="border-b border-divider text-left text-sm text-on-surface-variant">
+                  <th scope="col" className="px-2 py-2">
+                    Chofer
+                  </th>
+                  {WEEKDAYS.map((day) => (
+                    <th key={day} scope="col" className="px-1 py-2">
+                      {day}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {drivers.data.items.map((driver) => (
+                  <DriverRow
+                    key={driver.id}
+                    driver={driver}
+                    slotsByWeekday={slotsByWeekday}
+                    trucks={activeTrucks}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ul aria-label="Horario semanal por chofer" className="flex flex-col gap-3 lg:hidden">
+            {drivers.data.items.map((driver) => (
+              <DriverCard
+                key={driver.id}
+                driver={driver}
+                slotsByWeekday={slotsByWeekday}
+                trucks={activeTrucks}
+              />
+            ))}
+          </ul>
+        </>
       ) : null}
     </section>
   );

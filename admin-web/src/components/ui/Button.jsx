@@ -5,7 +5,7 @@ const VARIANTS = {
   ghost: 'bg-transparent text-primary hover:bg-surface-variant',
 };
 
-/** Pill button with a verb as label. Minimum 44 px tall (desktop). */
+/** Pill button with a verb as label. 44 px tall (desktop); `size="sm"` 36 px for dense tables. */
 export function Button({
   children,
   variant = 'primary',
@@ -14,6 +14,7 @@ export function Button({
   loading = false,
   disabled = false,
   type = 'button',
+  size = 'md',
   className = '',
   ...props
 }) {
@@ -23,7 +24,9 @@ export function Button({
       type={type}
       disabled={inactive}
       aria-busy={loading || undefined}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-bold transition motion-reduce:transition-none ${
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-bold ${
+        size === 'sm' ? 'min-h-9 px-3 text-sm' : 'min-h-11 px-5'
+      } transition motion-reduce:transition-none ${
         VARIANTS[variant]
       } ${inactive ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} ${className}`}
       {...props}
