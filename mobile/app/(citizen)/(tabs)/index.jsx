@@ -17,6 +17,7 @@ import { useCurrentColonia } from '../../../hooks/useCurrentColonia';
 import { useSessionStore } from '../../../hooks/useSessionStore';
 import { useNow } from '../../../hooks/useTimers';
 import { getPublicConfig } from '../../../services/config';
+import { properName } from '../../../services/names';
 
 /** Round floating button over the map (mi ubicación, capas, campanita). */
 function MapButton({ icon, label, hint, onPress, active = false }) {
@@ -56,7 +57,7 @@ export default function MapScreen() {
   const [centerOn, setCenterOn] = useState(null);
 
   const offline = netInfo.isConnected === false;
-  const firstName = user?.fullName?.split(' ')[0] ?? '';
+  const firstName = properName(user?.fullName?.split(' ')[0] ?? '');
   // Both ids must exist: undefined === undefined would read the location of a missing address.
   const homeColoniaId = address?.colonia?.id;
   const homeInColonia =

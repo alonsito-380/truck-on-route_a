@@ -12,6 +12,7 @@ import { useDriverOffline } from '../../hooks/useDriverOffline';
 import { useSessionStore } from '../../hooks/useSessionStore';
 import { useThemePreference } from '../../hooks/useThemePreference';
 import { api } from '../../services/api';
+import { properName } from '../../services/names';
 import { shareMyData } from '../../services/dataExport';
 import {
   NOTIFICATIONS_UNAVAILABLE_MESSAGE,
@@ -85,7 +86,9 @@ export default function DriverSettingsScreen() {
       <Card className="flex-row items-center gap-4">
         <ProfilePhoto user={user} size={64} />
         <View className="flex-1">
-          <Text className="font-sans-bold text-heading text-on-surface">{user?.fullName}</Text>
+          <Text className="font-sans-bold text-heading text-on-surface">
+            {properName(user?.fullName)}
+          </Text>
           <Text className="font-sans text-caption text-on-surface-variant">{user?.email}</Text>
           {user?.phone ? (
             <Text className="font-sans text-caption text-on-surface-variant">{user.phone}</Text>

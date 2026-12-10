@@ -15,6 +15,7 @@ import { useDriverOffline } from '../../hooks/useDriverOffline';
 import { useOwnTruckPosition } from '../../hooks/useOwnTruckPosition';
 import { useSessionStore } from '../../hooks/useSessionStore';
 import { getPublicConfig } from '../../services/config';
+import { properName } from '../../services/names';
 import { formatLongDate } from '../../services/etaFormat';
 import { shortTime } from '../../services/reminders';
 
@@ -98,7 +99,9 @@ function ColoniasCard({ colonias }) {
  */
 export default function DriverTodayScreen() {
   const { bundle, stale, loading, error, refresh } = useDriverOffline();
-  const firstName = useSessionStore((state) => state.user?.fullName?.split(' ')[0] ?? '');
+  const firstName = properName(
+    useSessionStore((state) => state.user?.fullName?.split(' ')[0] ?? ''),
+  );
   const netInfo = useNetInfo();
   const config = useQuery({ queryKey: ['config', 'public'], queryFn: getPublicConfig });
   const offline = stale || netInfo.isConnected === false;

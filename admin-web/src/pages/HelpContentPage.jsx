@@ -16,6 +16,7 @@ import { ContactForm } from '../components/help/ContactForm';
 import { FaqForm } from '../components/help/FaqForm';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
+import { PageHeader } from '../components/ui/PageHeader';
 import { api } from '../services/api';
 
 const FAQS_KEY = ['admin', 'faqs'];
@@ -130,14 +131,28 @@ export default function HelpContentPage() {
 
   return (
     <section className="flex flex-col gap-6" aria-labelledby="help-title">
-      <div className="flex items-center justify-between">
-        <h1 id="help-title" className="text-2xl font-bold">
-          Ayuda
-        </h1>
-        <Button icon={MdAdd} onClick={() => open('create')}>
-          Agregar pregunta
-        </Button>
-      </div>
+      <PageHeader
+        id="help-title"
+        title="Ayuda"
+        description="Preguntas frecuentes y contacto que ven los ciudadanos en la app."
+        stats={
+          faqs.data
+            ? [
+                { label: 'Preguntas', value: list.length, icon: MdHelpOutline },
+                {
+                  label: 'Publicadas',
+                  value: list.filter((faq) => faq.isPublished).length,
+                  icon: MdPublic,
+                },
+              ]
+            : []
+        }
+        action={
+          <Button variant="secondary" icon={MdAdd} onClick={() => open('create')}>
+            Agregar pregunta
+          </Button>
+        }
+      />
 
       <DataTable
         caption="Preguntas frecuentes"

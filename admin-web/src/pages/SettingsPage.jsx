@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { FormError, FormField } from '../components/FormField';
 import { Button } from '../components/ui/Button';
+import { PageHeader } from '../components/ui/PageHeader';
 import { api } from '../services/api';
 
 const SETTINGS_KEY = ['admin', 'settings'];
@@ -103,9 +104,11 @@ export default function SettingsPage() {
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="settings-title">
-      <h1 id="settings-title" className="text-2xl font-bold">
-        Configuración
-      </h1>
+      <PageHeader
+        id="settings-title"
+        title="Configuración"
+        description="Velocidad estimada de los camiones y aviso de privacidad."
+      />
       {settings.isLoading ? (
         <p role="status">Cargando…</p>
       ) : settings.error ? (

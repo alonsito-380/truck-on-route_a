@@ -5,6 +5,7 @@ import { DataTable } from '../components/DataTable';
 import { FormField } from '../components/FormField';
 import { Button } from '../components/ui/Button';
 import { api } from '../services/api';
+import { PageHeader } from '../components/ui/PageHeader';
 import { formatDateTime } from '../utils/format';
 
 const PAGE_SIZE = 25;
@@ -85,9 +86,12 @@ export default function AuditLogPage() {
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="audit-title">
-      <h1 id="audit-title" className="text-2xl font-bold">
-        Auditoría
-      </h1>
+      <PageHeader
+        id="audit-title"
+        title="Auditoría"
+        description="Quién cambió qué en el panel, y cuándo."
+        stats={logs.data ? [{ label: 'Registros', value: logs.data.total, icon: MdHistory }] : []}
+      />
       <form
         className="grid grid-cols-5 items-end gap-3 rounded-card bg-surface p-4"
         aria-label="Filtros"

@@ -29,10 +29,14 @@ export function ProfilePhoto({ user, size = 96, version = 0 }) {
     return () => {
       active = false;
     };
-  }, [user?.photoUrl, version]);
+  }, [user?.photoUrl, user?.photoVersion, version]);
 
   const style = { width: size, height: size, borderRadius: size / 2 };
-  const uri = user?.photoUrl ? `${API_URL}${user.photoUrl}?v=${version}` : null;
+  // photoVersion changes with every new photo, so every screen shows the new one (not a
+  // cached copy); `version` still forces a reload right after uploading.
+  const uri = user?.photoUrl
+    ? `${API_URL}${user.photoUrl}?v=${user.photoVersion ?? 0}-${version}`
+    : null;
   if (uri && token && failedUri !== uri) {
     return (
       <Image
@@ -54,7 +58,11 @@ export function ProfilePhoto({ user, size = 96, version = 0 }) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Text className="font-sans-bold text-title text-on-primary-container">
+      {/* Letters proportional to the circle, so they fit from 48 dp (map) to 120 dp. */}
+      <Text
+        style={{ fontSize: Math.round(size * 0.36), lineHeight: Math.round(size * 0.46) }}
+        className="font-sans-bold text-on-primary-container"
+      >
         {initials(user?.fullName)}
       </Text>
     </View>

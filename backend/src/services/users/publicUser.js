@@ -1,3 +1,10 @@
+const photoVersionOf = (photoPath) =>
+  String(photoPath)
+    .split('/')
+    .pop()
+    .replace(/\.[a-z]+$/i, '')
+    .slice(0, 12);
+
 /** What the API returns about a user: never the password hash or internal paths. */
 export function toPublicUser(user, address) {
   const result = {
@@ -7,6 +14,8 @@ export function toPublicUser(user, address) {
     phone: user.phone,
     email: user.email,
     photoUrl: user.photoPath ? '/api/v1/me/photo' : null,
+    // Changes with every new photo (its random file name, not the path), so the apps reload it.
+    photoVersion: user.photoPath ? photoVersionOf(user.photoPath) : null,
     preferences: {
       notificationsEnabled: user.notificationsEnabled,
       remindersEnabled: user.remindersEnabled,

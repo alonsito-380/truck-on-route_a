@@ -133,6 +133,8 @@ describe('/api/v1/me', () => {
       .attach('photo', await png(), { filename: 'foto.png', contentType: 'image/png' });
     expect(res.status).toBe(200);
     expect(res.body.photoUrl).toBe('/api/v1/me/photo');
+    const profile = await request(app).get('/api/v1/me').set(auth);
+    expect(profile.body.photoVersion).toMatch(/^[0-9a-f-]{12}$/);
 
     const photo = await request(app).get('/api/v1/me/photo').set(auth).buffer(true);
     expect(photo.status).toBe(200);

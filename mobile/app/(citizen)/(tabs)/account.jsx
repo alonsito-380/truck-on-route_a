@@ -11,6 +11,7 @@ import { SegmentedControl } from '../../../components/ui/SegmentedControl';
 import { useSessionStore } from '../../../hooks/useSessionStore';
 import { useThemePreference } from '../../../hooks/useThemePreference';
 import { api } from '../../../services/api';
+import { properName } from '../../../services/names';
 import { shareMyData } from '../../../services/dataExport';
 
 const THEMES = [
@@ -40,7 +41,7 @@ function ProfileCard({ user }) {
       <ProfilePhoto user={user} size={72} />
       <View className="flex-1">
         <Text numberOfLines={2} className="font-sans-bold text-heading text-on-surface">
-          {user?.fullName}
+          {properName(user?.fullName)}
         </Text>
         <Text numberOfLines={1} className="font-sans text-caption text-on-surface-variant">
           {user?.email}

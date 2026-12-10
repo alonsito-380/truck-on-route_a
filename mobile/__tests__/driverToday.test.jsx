@@ -7,15 +7,19 @@ jest.mock('../services/api', () => ({ api: { post: jest.fn(async () => ({})) } }
 
 beforeEach(() => api.post.mockClear());
 
+// Generous waits: on a busy machine (other suites in parallel) 1 s was sometimes not enough.
+const slow = { timeout: 5000 };
+jest.setTimeout(20000);
+
 describe('RouteRunCard', () => {
   it('starts the route of today and reloads the data', async () => {
     const onChanged = jest.fn();
     await render(<RouteRunCard run={null} serviceToday offline={false} onChanged={onChanged} />);
     expect(screen.getByText('Aún no inicias la ruta de hoy')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Iniciar ruta' }));
-    expect(api.post).toHaveBeenCalledWith('/driver/me/route/start');
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/driver/me/route/start'), slow);
     // onChanged runs after the request resolves: wait for it instead of assuming the timing.
-    await waitFor(() => expect(onChanged).toHaveBeenCalled());
+    await waitFor(() => expect(onChanged).toHaveBeenCalled(), slow);
   });
 
   it('offers "Terminar ruta" once started and nothing after finishing', async () => {
@@ -55,6 +59,6 @@ describe('ReportProblemModal', () => {
       kind: 'road_closed',
       comment: 'Obras en Hidalgo',
     });
-    await waitFor(() => expect(onSent).toHaveBeenCalled());
+    await waitFor(() => expect(onSent).toHaveBeenCalled(), slow);
   });
 });
