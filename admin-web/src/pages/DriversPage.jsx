@@ -1,13 +1,25 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { MdAdd, MdBlock, MdCheckCircle, MdEdit, MdPersonPin } from 'react-icons/md';
+import {
+  MdAdd,
+  MdAltRoute,
+  MdBlock,
+  MdCheckCircle,
+  MdEdit,
+  MdPeople,
+  MdPersonPin,
+} from 'react-icons/md';
 import { ConfirmDialog, Dialog } from '../components/ConfirmDialog';
 import { DataTable } from '../components/DataTable';
 import { DriverForm } from '../components/drivers/DriverForm';
 import { FormField } from '../components/FormField';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
+import { PageHeader } from '../components/ui/PageHeader';
+import { PersonAvatar } from '../components/ui/PersonAvatar';
+import { useDashboard, useListTotal } from '../hooks/usePanelStats';
 import { api } from '../services/api';
+import { properName } from '../utils/format';
 
 const PAGE_SIZE = 25;
 
@@ -17,6 +29,9 @@ export default function DriversPage() {
   const [search, setSearch] = useState('');
   const [dialog, setDialog] = useState(null); // { type: 'create' | 'edit' | 'status', driver? }
   const close = () => setDialog(null);
+  const totalDrivers = useListTotal('/admin/drivers');
+  const activeDrivers = useListTotal('/admin/drivers?status=active');
+  const dashboard = useDashboard();
 
   const params = new URLSearchParams({ page, pageSize: PAGE_SIZE });
   if (search.trim()) params.set('q', search.trim());
@@ -42,7 +57,16 @@ export default function DriversPage() {
   };
 
   const columns = [
-    { key: 'fullName', header: 'Nombre', render: (d) => <b>{d.fullName}</b> },
+    {
+      key: 'fullName',
+      header: 'Nombre',
+      render: (d) => (
+        <span className="flex items-center gap-3">
+          <PersonAvatar name={d.fullName} />
+          <b>{properName(d.fullName)}</b>
+        </span>
+      ),
+    },
     { key: 'email', header: 'Correo' },
     { key: 'phone', header: 'Teléfono', render: (d) => d.phone ?? '—' },
     {
@@ -82,14 +106,21 @@ export default function DriversPage() {
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="drivers-title">
-      <div className="flex items-center justify-between">
-        <h1 id="drivers-title" className="text-2xl font-bold">
-          Choferes
-        </h1>
-        <Button icon={MdAdd} onClick={() => open('create')}>
-          Registrar chofer
-        </Button>
-      </div>
+      <PageHeader
+        id="drivers-title"
+        title="Choferes"
+        description="Cuentas de los choferes y la ruta que manejan hoy."
+        stats={[
+          { label: 'Choferes', value: totalDrivers, icon: MdPeople },
+          { label: 'Activos', value: activeDrivers, icon: MdCheckCircle },
+          { label: 'Con ruta', value: dashboard?.activeAssignments, icon: MdAltRoute },
+        ]}
+        action={
+          <Button variant="secondary" icon={MdAdd} onClick={() => open('create')}>
+            Registrar chofer
+          </Button>
+        }
+      />
       <div className="max-w-sm">
         <FormField
           id="drivers-search"

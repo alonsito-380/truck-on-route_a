@@ -20,3 +20,31 @@ export function timeAgo(value, now = Date.now()) {
   if (hours < 24) return `hace ${hours} h`;
   return `hace ${Math.floor(hours / 24)} d`;
 }
+
+// Spanish connectors stay in lower case inside a name ("María de la Luz").
+const CONNECTORS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'e']);
+
+/** "SERGIO MANUEL GARCIA" → "Sergio Manuel Garcia" (only for showing; the data is not changed). */
+export function properName(name) {
+  if (typeof name !== 'string') return name;
+  return name
+    .trim()
+    .replace(/\s+/g, ' ')
+    .split(' ')
+    .map((word, index) => {
+      const lower = word.toLocaleLowerCase('es-MX');
+      if (index > 0 && CONNECTORS.has(lower)) return lower;
+      return lower.charAt(0).toLocaleUpperCase('es-MX') + lower.slice(1);
+    })
+    .join(' ');
+}
+
+/** Up to two initials of a name: "Sergio Manuel Garcia" → "SM". */
+export function initials(name = '') {
+  return String(name ?? '')
+    .split(/\s+/)
+    .filter((part) => part && !CONNECTORS.has(part.toLowerCase()))
+    .slice(0, 2)
+    .map((part) => part[0].toLocaleUpperCase('es-MX'))
+    .join('');
+}

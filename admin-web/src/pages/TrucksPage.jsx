@@ -1,6 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { MdAdd, MdDelete, MdEdit, MdKey, MdLocalShipping, MdReportProblem } from 'react-icons/md';
+import {
+  MdAdd,
+  MdDelete,
+  MdEdit,
+  MdKey,
+  MdLocalShipping,
+  MdReportProblem,
+  MdRoute,
+  MdSignalCellularConnectedNoInternet0Bar,
+} from 'react-icons/md';
 import { ConfirmDialog, Dialog } from '../components/ConfirmDialog';
 import { DataTable } from '../components/DataTable';
 import { DriverReports } from '../components/reports/DriverReports';
@@ -10,8 +19,10 @@ import { TruckForm } from '../components/trucks/TruckForm';
 import { TRUCK_STATUS_LABELS } from '../components/trucks/truckStatus';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
+import { PageHeader } from '../components/ui/PageHeader';
+import { useDashboard } from '../hooks/usePanelStats';
 import { api } from '../services/api';
-import { timeAgo } from '../utils/format';
+import { properName, timeAgo } from '../utils/format';
 
 const PAGE_SIZE = 25;
 
@@ -38,6 +49,7 @@ export default function TrucksPage() {
     placeholderData: (previous) => previous,
   });
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['admin'] });
+  const dashboard = useDashboard();
 
   const save = useMutation({
     mutationFn: ({ id, body }) =>
@@ -73,7 +85,21 @@ export default function TrucksPage() {
   };
 
   const columns = [
-    { key: 'economicNumber', header: 'Número', render: (t) => <b>{t.economicNumber}</b> },
+    {
+      key: 'economicNumber',
+      header: 'Número',
+      render: (t) => (
+        <span className="flex items-center gap-3">
+          <span
+            aria-hidden
+            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-container text-primary"
+          >
+            <MdLocalShipping className="size-5" />
+          </span>
+          <b>{t.economicNumber}</b>
+        </span>
+      ),
+    },
     { key: 'plates', header: 'Placas' },
     {
       key: 'status',
@@ -99,7 +125,7 @@ export default function TrucksPage() {
       key: 'route',
       header: 'Ruta y chofer',
       render: (t) =>
-        t.route ? `${t.route.name} · ${t.driver?.fullName ?? ''}` : 'Sin ruta asignada',
+        t.route ? `${t.route.name} · ${properName(t.driver?.fullName ?? '')}` : 'Sin ruta asignada',
     },
     {
       key: 'device',
@@ -149,14 +175,25 @@ export default function TrucksPage() {
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="trucks-title">
-      <div className="flex items-center justify-between">
-        <h1 id="trucks-title" className="text-2xl font-bold">
-          Camiones
-        </h1>
-        <Button icon={MdAdd} onClick={() => open('create')}>
-          Registrar camión
-        </Button>
-      </div>
+      <PageHeader
+        id="trucks-title"
+        title="Camiones"
+        description="Flota, GPS de cada camión y su ruta de hoy."
+        stats={[
+          { label: 'Camiones', value: dashboard?.trucks?.total, icon: MdLocalShipping },
+          { label: 'En ruta', value: dashboard?.trucks?.on_route, icon: MdRoute },
+          {
+            label: 'Sin señal',
+            value: dashboard?.trucks?.no_signal,
+            icon: MdSignalCellularConnectedNoInternet0Bar,
+          },
+        ]}
+        action={
+          <Button variant="secondary" icon={MdAdd} onClick={() => open('create')}>
+            Registrar camión
+          </Button>
+        }
+      />
       <DriverReports />
       <div className="grid gap-3 md:grid-cols-3">
         <FormField

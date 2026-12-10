@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { MdAdd, MdAltRoute, MdDelete, MdLocalShipping, MdPerson } from 'react-icons/md';
+import { MdAdd, MdAltRoute, MdDelete, MdLocalShipping, MdPerson, MdToday } from 'react-icons/md';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { AssignmentPanel } from '../components/routes/AssignmentPanel';
 import { RouteForm } from '../components/routes/RouteForm';
@@ -8,8 +8,10 @@ import { RouteSketch } from '../components/routes/RouteSketch';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
+import { PageHeader } from '../components/ui/PageHeader';
+import { useDashboard } from '../hooks/usePanelStats';
 import { api } from '../services/api';
-import { weekdayName } from '../utils/format';
+import { properName, weekdayName } from '../utils/format';
 
 function RouteDetail({ route, colonias, initialWarnings = [], onSaved, onDeleted }) {
   const queryClient = useQueryClient();
@@ -88,6 +90,7 @@ export default function RoutesPage() {
     queryFn: () => api.get('/admin/colonias'),
   });
 
+  const dashboard = useDashboard();
   const all = routes.data?.items ?? [];
   // With no choice yet (or after a deletion) the first route opens with its map.
   const active = selected ?? all[0]?.id ?? null;
@@ -95,14 +98,29 @@ export default function RoutesPage() {
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="routes-title">
-      <div className="flex items-center justify-between">
-        <h1 id="routes-title" className="text-2xl font-bold">
-          Rutas
-        </h1>
-        <Button icon={MdAdd} onClick={() => setSelected('new')}>
-          Nueva ruta
-        </Button>
-      </div>
+      <PageHeader
+        id="routes-title"
+        title="Rutas"
+        description="Recorridos, días de servicio y el camión asignado a cada ruta."
+        stats={
+          routes.data
+            ? [
+                { label: 'Rutas', value: all.length, icon: MdAltRoute },
+                {
+                  label: 'Con camión',
+                  value: all.filter((r) => r.assignment).length,
+                  icon: MdLocalShipping,
+                },
+                { label: 'Hoy', value: dashboard?.routesToday, icon: MdToday },
+              ]
+            : []
+        }
+        action={
+          <Button variant="secondary" icon={MdAdd} onClick={() => setSelected('new')}>
+            Nueva ruta
+          </Button>
+        }
+      />
       <div className="flex items-start gap-4">
         <aside className="flex w-80 shrink-0 flex-col gap-2">
           {routes.isLoading ? <p role="status">Cargando…</p> : null}
@@ -141,7 +159,7 @@ export default function RoutesPage() {
                       {route.assignment.driver?.fullName ? (
                         <span className="flex items-center gap-1.5">
                           <MdPerson aria-hidden className="size-4 shrink-0" />
-                          {route.assignment.driver.fullName}
+                          {properName(route.assignment.driver.fullName)}
                         </span>
                       ) : null}
                     </span>

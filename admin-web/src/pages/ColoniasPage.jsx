@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { MdAdd, MdTravelExplore } from 'react-icons/md';
+import { MdAdd, MdAltRoute, MdTravelExplore, MdWrongLocation } from 'react-icons/md';
 import { ColoniaForm } from '../components/colonias/ColoniaForm';
 import { FormField } from '../components/FormField';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
+import { PageHeader } from '../components/ui/PageHeader';
 import { api } from '../services/api';
 
 const COLONIAS_KEY = ['admin', 'colonias'];
@@ -20,22 +21,36 @@ export default function ColoniasPage() {
   const all = colonias.data ?? [];
   const term = search.trim().toLowerCase();
   const visible = term ? all.filter((c) => c.name.toLowerCase().includes(term)) : all;
-  const current = all.find((c) => c.id === selected) ?? null;
+  // With no choice yet (or after a deletion) the first colonia of the list opens with its map.
+  const active = selected ?? visible[0]?.id ?? null;
+  const current = all.find((c) => c.id === active) ?? null;
   const otherZones = useMemo(
-    () => (colonias.data ?? []).filter((c) => c.id !== selected),
-    [colonias.data, selected],
+    () => (colonias.data ?? []).filter((c) => c.id !== active),
+    [colonias.data, active],
   );
+  const withRoute = all.filter((c) => c.routeCount > 0).length;
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="colonias-title">
-      <div className="flex items-center justify-between">
-        <h1 id="colonias-title" className="text-2xl font-bold">
-          Colonias
-        </h1>
-        <Button icon={MdAdd} onClick={() => setSelected('new')}>
-          Nueva colonia
-        </Button>
-      </div>
+      <PageHeader
+        id="colonias-title"
+        title="Colonias"
+        description="Zonas de la ciudad que recorre el camión."
+        stats={
+          colonias.data
+            ? [
+                { label: 'Colonias', value: all.length, icon: MdTravelExplore },
+                { label: 'Con ruta', value: withRoute, icon: MdAltRoute },
+                { label: 'Sin ruta', value: all.length - withRoute, icon: MdWrongLocation },
+              ]
+            : []
+        }
+        action={
+          <Button variant="secondary" icon={MdAdd} onClick={() => setSelected('new')}>
+            Nueva colonia
+          </Button>
+        }
+      />
       <div className="flex gap-4">
         <aside className="flex w-80 shrink-0 flex-col gap-3">
           <FormField
@@ -57,11 +72,11 @@ export default function ColoniasPage() {
                 <button
                   type="button"
                   onClick={() => setSelected(colonia.id)}
-                  aria-current={colonia.id === selected || undefined}
+                  aria-current={colonia.id === active || undefined}
                   className={`flex min-h-11 w-full items-center justify-between rounded-control px-3 text-left ${
-                    colonia.id === selected
-                      ? 'bg-primary-container font-bold text-on-primary-container'
-                      : 'bg-surface hover:bg-surface-variant'
+                    colonia.id === active
+                      ? 'bg-primary-container font-bold text-on-primary-container ring-2 ring-primary'
+                      : 'bg-surface shadow-[var(--shadow-card)] hover:bg-primary-container/40'
                   }`}
                 >
                   {colonia.name}
@@ -79,21 +94,25 @@ export default function ColoniasPage() {
           ) : null}
         </aside>
         <div className="flex-1">
-          {selected === 'new' || current ? (
+          {active === 'new' || current ? (
             <ColoniaForm
-              key={selected}
+              key={active}
               colonia={current}
               otherZones={otherZones}
               onSaved={(saved) => setSelected(saved.id)}
               onDeleted={() => setSelected(null)}
             />
-          ) : selected ? (
+          ) : active ? (
             <p role="status">Cargando…</p>
-          ) : (
+          ) : colonias.isLoading ? null : (
             <EmptyState
               icon={MdTravelExplore}
-              title="Elige una colonia"
-              message="Selecciona una de la lista para ver y editar su zona, o crea una nueva escribiendo solo su nombre."
+              title={term ? 'Sin resultados' : 'Aún no hay colonias'}
+              message={
+                term
+                  ? 'No encontramos colonias con ese nombre.'
+                  : 'Crea la primera escribiendo solo su nombre: la zona se busca en el mapa.'
+              }
               actionLabel="Nueva colonia"
               onAction={() => setSelected('new')}
             />

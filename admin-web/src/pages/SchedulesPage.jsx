@@ -1,10 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
-import { MdCalendarMonth, MdSave, MdWarningAmber } from 'react-icons/md';
+import {
+  MdAltRoute,
+  MdCalendarMonth,
+  MdLocalShipping,
+  MdPeople,
+  MdSave,
+  MdWarningAmber,
+} from 'react-icons/md';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
+import { PageHeader } from '../components/ui/PageHeader';
+import { PersonAvatar } from '../components/ui/PersonAvatar';
+import { useDashboard } from '../hooks/usePanelStats';
 import { useDriverWeek } from '../hooks/useDriverWeek';
 import { api } from '../services/api';
-import { WEEKDAYS } from '../utils/format';
+import { WEEKDAYS, properName } from '../utils/format';
 
 // Compact selects so the seven days fit a 1366 px laptop without horizontal scroll.
 const SELECT =
@@ -63,7 +73,10 @@ function DayEditor({ driver, weekday, dayName, state, slots, trucks }) {
 function DriverHeader({ driver, state }) {
   return (
     <div className="flex flex-col items-start gap-1.5">
-      <span className="font-bold break-words">{driver.fullName}</span>
+      <span className="flex items-center gap-2">
+        <PersonAvatar name={driver.fullName} />
+        <span className="font-bold break-words">{properName(driver.fullName)}</span>
+      </span>
       <Button
         variant="secondary"
         size="sm"
@@ -155,6 +168,7 @@ export default function SchedulesPage() {
     queryFn: () => api.get('/admin/trucks?pageSize=500'),
   });
 
+  const dashboard = useDashboard();
   const activeTrucks = (trucks.data?.items ?? []).filter((t) => t.status !== 'retired');
   const loading = drivers.isLoading || routes.isLoading || trucks.isLoading;
   const error = drivers.error ?? routes.error ?? trucks.error;
@@ -176,15 +190,16 @@ export default function SchedulesPage() {
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="schedules-title">
-      <div className="flex flex-col gap-1">
-        <h1 id="schedules-title" className="text-2xl font-bold">
-          Horarios
-        </h1>
-        <p className="text-on-surface-variant">
-          El horario semanal es informativo para el chofer; quién maneja cada ruta lo decide la
-          asignación vigente.
-        </p>
-      </div>
+      <PageHeader
+        id="schedules-title"
+        title="Horarios"
+        description="Semana de cada chofer (informativa); quién maneja lo decide la asignación vigente."
+        stats={[
+          { label: 'Choferes activos', value: drivers.data?.items.length, icon: MdPeople },
+          { label: 'Rutas hoy', value: dashboard?.routesToday, icon: MdAltRoute },
+          { label: 'Camiones', value: activeTrucks.length || undefined, icon: MdLocalShipping },
+        ]}
+      />
       {loading ? <p role="status">Cargando…</p> : null}
       {error ? (
         <p role="alert" className="rounded-control bg-danger-container p-3 text-danger">

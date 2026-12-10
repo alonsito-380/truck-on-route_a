@@ -1,17 +1,34 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { MdAdd, MdBlock, MdCheckCircle, MdGroup } from 'react-icons/md';
+import {
+  MdAdd,
+  MdAdminPanelSettings,
+  MdBlock,
+  MdCheckCircle,
+  MdGroup,
+  MdPeople,
+} from 'react-icons/md';
 import { ConfirmDialog, Dialog } from '../components/ConfirmDialog';
 import { DataTable } from '../components/DataTable';
 import { FormField } from '../components/FormField';
 import { AdminForm } from '../components/users/AdminForm';
 import { Button } from '../components/ui/Button';
+import { PageHeader } from '../components/ui/PageHeader';
+import { PersonAvatar } from '../components/ui/PersonAvatar';
+import { useDashboard, useListTotal } from '../hooks/usePanelStats';
 import { useSession } from '../hooks/useSession';
 import { api } from '../services/api';
+import { properName } from '../utils/format';
 
 const PAGE_SIZE = 25;
 const ROLES = { citizen: 'Ciudadano', driver: 'Chofer', admin: 'Administrador' };
 const STATUSES = { active: 'Activa', disabled: 'Desactivada', deleted: 'Eliminada' };
+// Account states as color chips (text + color, never color alone).
+const STATUS_CHIPS = {
+  active: 'bg-primary-container text-on-primary-container',
+  disabled: 'bg-warning-container text-warning',
+  deleted: 'bg-surface-variant text-neutral',
+};
 
 /** Usuarios (US9): filters, disable/enable, role change with confirmation and new admins. */
 export default function UsersPage() {
@@ -22,6 +39,9 @@ export default function UsersPage() {
   // { type: 'create' | 'status' | 'role', user?, role? }
   const [dialog, setDialog] = useState(null);
   const close = () => setDialog(null);
+  const totalUsers = useListTotal('/admin/users');
+  const admins = useListTotal('/admin/users?role=admin');
+  const dashboard = useDashboard();
 
   const params = new URLSearchParams({ page, pageSize: PAGE_SIZE });
   for (const [key, value] of Object.entries(filters))
@@ -51,7 +71,16 @@ export default function UsersPage() {
   };
 
   const columns = [
-    { key: 'fullName', header: 'Nombre', render: (u) => <b>{u.fullName ?? 'Cuenta eliminada'}</b> },
+    {
+      key: 'fullName',
+      header: 'Nombre',
+      render: (u) => (
+        <span className="flex items-center gap-3">
+          <PersonAvatar name={u.fullName ?? ''} />
+          <b>{u.fullName ? properName(u.fullName) : 'Cuenta eliminada'}</b>
+        </span>
+      ),
+    },
     { key: 'email', header: 'Correo', render: (u) => u.email ?? '—' },
     {
       key: 'role',
@@ -78,7 +107,9 @@ export default function UsersPage() {
       key: 'status',
       header: 'Cuenta',
       render: (u) => (
-        <span className={u.status === 'active' ? 'text-primary' : 'text-on-surface-variant'}>
+        <span
+          className={`inline-flex rounded-full px-2.5 py-1 text-sm font-bold ${STATUS_CHIPS[u.status] ?? STATUS_CHIPS.deleted}`}
+        >
           {STATUSES[u.status]}
           {u.route ? ` · ${u.route.name}` : ''}
         </span>
@@ -106,14 +137,21 @@ export default function UsersPage() {
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="users-title">
-      <div className="flex items-center justify-between">
-        <h1 id="users-title" className="text-2xl font-bold">
-          Usuarios
-        </h1>
-        <Button icon={MdAdd} onClick={() => open({ type: 'create' })}>
-          Crear administrador
-        </Button>
-      </div>
+      <PageHeader
+        id="users-title"
+        title="Usuarios"
+        description="Cuentas de ciudadanos, choferes y administradores."
+        stats={[
+          { label: 'Cuentas', value: totalUsers, icon: MdGroup },
+          { label: 'Ciudadanos', value: dashboard?.citizens, icon: MdPeople },
+          { label: 'Administradores', value: admins, icon: MdAdminPanelSettings },
+        ]}
+        action={
+          <Button variant="secondary" icon={MdAdd} onClick={() => open({ type: 'create' })}>
+            Crear administrador
+          </Button>
+        }
+      />
       <div className="grid gap-3 md:grid-cols-3">
         <FormField
           id="users-q"

@@ -11,7 +11,8 @@
   --color-primary-container: #e1f2e5;
   --color-on-primary-container: #0e3b20;
   --color-accent: #2e8b4e;
-  --color-background: #f3f7f3;
+  /* Very soft green so the white cards stand out (the app keeps its own background). */
+  --color-background: #eef4ef;
   --color-surface: #ffffff;
   --color-surface-variant: #edf4ee;
   --color-on-surface: #16211a;
@@ -34,7 +35,7 @@
   --radius-card: 24px;
   --radius-control: 16px;
 
-  --shadow-card: 0 1px 2px rgb(16 24 18 / 0.06), 0 4px 16px rgb(16 24 18 / 0.06);
+  --shadow-card: 0 1px 2px rgb(16 24 18 / 0.07), 0 6px 20px rgb(20 83 45 / 0.08);
   --shadow-raised: 0 8px 28px rgb(16 24 18 / 0.14);
 }
 

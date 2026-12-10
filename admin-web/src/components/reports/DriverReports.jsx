@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { MdBlock, MdCarRepair, MdCheck, MdMoreHoriz, MdReportProblem } from 'react-icons/md';
 import { api } from '../../services/api';
 import { REPORTS_KEY, useOpenReports } from '../../hooks/useOpenReports';
-import { timeAgo } from '../../utils/format';
+import { properName, timeAgo } from '../../utils/format';
 
 const REPORT_KINDS = {
   breakdown: { label: 'Camión descompuesto', icon: MdCarRepair },
@@ -55,7 +55,11 @@ export function DriverReports({ now }) {
                   {report.truck ? ` · Camión ${report.truck.economicNumber}` : ''}
                 </p>
                 <p className="text-sm text-on-surface-variant">
-                  {[report.driver?.fullName, report.route?.name, timeAgo(report.createdAt, now)]
+                  {[
+                    properName(report.driver?.fullName),
+                    report.route?.name,
+                    timeAgo(report.createdAt, now),
+                  ]
                     .filter(Boolean)
                     .join(' · ')}
                 </p>

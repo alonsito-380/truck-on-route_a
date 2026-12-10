@@ -1,13 +1,16 @@
 import { Button } from './Button';
 
-/** `tone="brand"`: soft light green background and a bigger green icon (empty main areas). */
+/**
+ * Empty state: soft light green background and a big green icon (default), or `tone="neutral"`
+ * for a plain white card.
+ */
 export function EmptyState({
   icon: IconComponent,
   title,
   message,
   actionLabel,
   onAction,
-  tone = 'neutral',
+  tone = 'brand',
 }) {
   const brand = tone === 'brand';
   return (

@@ -18,6 +18,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import logoMark from '../../assets/logo-mark.svg';
 import { useBranding } from '../../hooks/useBranding';
 import { useSession } from '../../hooks/useSession';
+import { initials, properName } from '../../utils/format';
 import { ThemeSwitch } from '../ui/ThemeSwitch';
 
 const MENU = [
@@ -47,14 +48,6 @@ const MENU = [
     ],
   },
 ];
-
-const initials = (name = '') =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('');
 
 function Brand() {
   const { cityName } = useBranding();
@@ -182,7 +175,7 @@ export function AdminLayout() {
               {initials(user?.fullName)}
             </span>
             <span className="hidden max-w-48 truncate text-sm font-bold sm:inline">
-              {user?.fullName}
+              {properName(user?.fullName)}
             </span>
           </div>
           <button

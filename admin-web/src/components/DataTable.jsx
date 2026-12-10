@@ -65,8 +65,8 @@ export function DataTable({
                   key={key}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                   aria-selected={onRowClick ? selected : undefined}
-                  className={`border-b border-divider last:border-0 ${
-                    onRowClick ? 'cursor-pointer hover:bg-surface-variant' : ''
+                  className={`border-b border-divider transition-colors last:border-0 hover:bg-primary-container/40 motion-reduce:transition-none ${
+                    onRowClick ? 'cursor-pointer' : ''
                   } ${selected ? 'bg-primary-container' : ''}`}
                 >
                   {columns.map((column) => (

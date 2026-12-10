@@ -14,7 +14,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { StatCard } from '../components/ui/StatCard';
 import { useMonitorTrucks } from '../hooks/useMonitorTrucks';
 import { api } from '../services/api';
-import { timeAgo } from '../utils/format';
+import { properName, timeAgo } from '../utils/format';
 
 const LEGEND = ['on_route', 'no_signal', 'out_of_service'];
 const FILTERS = [
@@ -232,7 +232,7 @@ export default function MonitorPage() {
                 </div>
                 <span className="text-on-surface-variant">
                   {truck.route ? truck.route.name : 'Sin ruta asignada'}
-                  {truck.driver ? ` · ${truck.driver.fullName}` : ''}
+                  {truck.driver ? ` · ${properName(truck.driver.fullName)}` : ''}
                 </span>
                 <span className="text-sm text-on-surface-variant">
                   Última señal: {timeAgo(truck.position?.receivedAt, now)}

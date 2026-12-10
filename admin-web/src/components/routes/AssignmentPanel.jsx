@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { MdLinkOff, MdLocalShipping, MdSwapHoriz } from 'react-icons/md';
 import { api } from '../../services/api';
+import { properName } from '../../utils/format';
 import { formatDateTime } from '../../utils/format';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { FormField } from '../FormField';
@@ -71,8 +72,8 @@ export function AssignmentPanel({ route }) {
         <p className="flex items-start gap-2">
           <MdLocalShipping aria-hidden className="mt-0.5 size-5 text-primary" />
           <span>
-            <b>{current.truck.economicNumber}</b> con <b>{current.driver.fullName}</b>, desde el{' '}
-            {formatDateTime(current.assignedAt)}.
+            <b>{current.truck.economicNumber}</b> con <b>{properName(current.driver.fullName)}</b>,
+            desde el {formatDateTime(current.assignedAt)}.
           </span>
         </p>
       ) : (
@@ -103,7 +104,7 @@ export function AssignmentPanel({ route }) {
           <option value="">Elige un chofer</option>
           {freeDrivers.map((d) => (
             <option key={d.id} value={d.id}>
-              {d.fullName}
+              {properName(d.fullName)}
             </option>
           ))}
         </FormField>
