@@ -5,14 +5,20 @@ import { useDebouncedValue } from '../hooks/useTimers';
 import { api } from '../services/api';
 import { Icon } from './ui/Icon';
 
-/** 56 dp search bar with results (FR-020). Choosing a result calls onSelect and closes the list. */
-export function ColoniaSearch({ onSelect, placeholder = 'Buscar colonia…' }) {
+/**
+ * 56 dp search bar with results (FR-020). Choosing a result calls onSelect and closes the list.
+ * `places` (Mapa): any colonia or locality of the city (GET /colonias/places: registered ones
+ * first, typo tolerant, plus OpenStreetMap), each result { name, label, source, center,
+ * coloniaId? }. Without it: only registered colonias (GET /colonias/search).
+ */
+export function ColoniaSearch({ onSelect, placeholder = 'Buscar colonia…', places = false }) {
   const [text, setText] = useState('');
-  const query = useDebouncedValue(text.trim(), 300);
+  const query = useDebouncedValue(text.trim(), places ? 400 : 300);
 
   const results = useQuery({
-    queryKey: ['colonias', 'search', query],
-    queryFn: () => api.get(`/colonias/search?q=${encodeURIComponent(query)}`),
+    queryKey: ['colonias', places ? 'places' : 'search', query],
+    queryFn: () =>
+      api.get(`/colonias/${places ? 'places' : 'search'}?q=${encodeURIComponent(query)}`),
     enabled: query.length > 0,
   });
 
@@ -62,11 +68,23 @@ export function ColoniaSearch({ onSelect, placeholder = 'Buscar colonia…' }) {
                 key={colonia.id}
                 onPress={() => choose(colonia)}
                 accessibilityRole="button"
-                accessibilityLabel={`Ver ${colonia.name}`}
-                className="min-h-control flex-row items-center gap-3 border-b border-divider px-4 active:bg-surface-variant"
+                accessibilityLabel={`Ver ${colonia.label ?? colonia.name}`}
+                className="min-h-control flex-row items-center gap-3 border-b border-divider px-4 py-2 active:bg-surface-variant"
               >
-                <Icon name="place" className="text-primary" />
-                <Text className="flex-1 font-sans text-body text-on-surface">{colonia.name}</Text>
+                <Icon
+                  name={colonia.source === 'place' ? 'travel-explore' : 'place'}
+                  className="text-primary"
+                />
+                <View className="flex-1">
+                  <Text className="font-sans text-body text-on-surface">
+                    {colonia.label ?? colonia.name}
+                  </Text>
+                  {places ? (
+                    <Text className="font-sans text-caption text-on-surface-variant">
+                      {colonia.source === 'colonia' ? 'Colonia registrada' : 'Lugar de la ciudad'}
+                    </Text>
+                  ) : null}
+                </View>
               </Pressable>
             ))
           )}

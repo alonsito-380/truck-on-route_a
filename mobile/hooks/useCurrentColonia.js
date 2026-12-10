@@ -35,7 +35,7 @@ export function useCurrentColonia(homeColonia) {
   }, [locate]);
 
   const selectColonia = useCallback((selected) => {
-    setSearched({ id: selected.id, name: selected.name, source: 'search' });
+    setSearched({ id: selected.id, name: selected.name, label: selected.label, source: 'search' });
   }, []);
 
   return {

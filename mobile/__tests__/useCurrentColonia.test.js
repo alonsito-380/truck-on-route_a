@@ -9,6 +9,9 @@ jest.mock('expo-location', () => ({
   getForegroundPermissionsAsync: jest.fn(),
   requestForegroundPermissionsAsync: jest.fn(),
   getCurrentPositionAsync: jest.fn(),
+  hasServicesEnabledAsync: jest.fn(async () => true),
+  enableNetworkProviderAsync: jest.fn(async () => {}),
+  reverseGeocodeAsync: jest.fn(async () => [{ district: 'Centro', city: 'Huauchinango' }]),
 }));
 jest.mock('../services/api', () => ({ api: { get: jest.fn() } }));
 

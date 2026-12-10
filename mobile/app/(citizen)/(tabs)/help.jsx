@@ -92,18 +92,21 @@ export default function HelpScreen() {
   return (
     <Screen scroll>
       <ScreenHeader icon="headset-mic" title="Ayuda" subtitle="Preguntas frecuentes y contacto" />
-      <View className="min-h-control flex-row items-center rounded-full bg-surface px-4 shadow-md shadow-black/10 dark:border dark:border-divider dark:shadow-none">
-        <Icon name="search" size={26} className="mr-2 text-primary" />
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Buscar una pregunta…"
-          placeholderClassName="text-on-surface-variant"
-          accessibilityLabel="Buscar una pregunta"
-          returnKeyType="search"
-          className="min-h-control flex-1 font-sans text-body text-on-surface"
-        />
-      </View>
+      {/* The search only makes sense when there are questions. */}
+      {faqList.length > 0 ? (
+        <View className="min-h-control flex-row items-center rounded-full bg-surface px-4 shadow-md shadow-black/10 dark:border dark:border-divider dark:shadow-none">
+          <Icon name="search" size={26} className="mr-2 text-primary" />
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Buscar una pregunta…"
+            placeholderClassName="text-on-surface-variant"
+            accessibilityLabel="Buscar una pregunta"
+            returnKeyType="search"
+            className="min-h-control flex-1 font-sans text-body text-on-surface"
+          />
+        </View>
+      ) : null}
 
       {faqs.isLoading ? (
         <ActivityIndicator size="large" accessibilityLabel="Cargando la ayuda" />
@@ -119,9 +122,7 @@ export default function HelpScreen() {
         <EmptyState
           icon="help-outline"
           title="Aún no hay preguntas frecuentes"
-          message="Escríbenos o llámanos y con gusto te ayudamos."
-          actionLabel="Contactar soporte"
-          onAction={contactSupport}
+          message="Escríbenos o llámanos desde la tarjeta de abajo."
         />
       ) : shown.length === 0 ? (
         <EmptyState icon="search-off" title="No encontramos esa pregunta" />

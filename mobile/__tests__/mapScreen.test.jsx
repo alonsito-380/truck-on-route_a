@@ -7,7 +7,12 @@ import { useSessionStore } from '../hooks/useSessionStore';
 jest.mock('@react-native-community/netinfo', () => ({ useNetInfo: () => ({ isConnected: true }) }));
 jest.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: undefined }) }));
 jest.mock('../components/TruckMap', () => ({ TruckMap: () => null }));
-jest.mock('../components/EtaCard', () => ({ EtaCard: () => null }));
+jest.mock('../components/EtaCard', () => ({
+  EtaCard: ({ coloniaName }) => {
+    const { Text } = require('react-native');
+    return <Text>{coloniaName}</Text>;
+  },
+}));
 jest.mock('../components/ColoniaSearch', () => ({ ColoniaSearch: () => null }));
 jest.mock('../hooks/useColoniaLive', () => ({
   useColoniaLive: () => ({ live: null, zone: null, isLoading: false, error: null }),

@@ -27,6 +27,7 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/healthz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
-# node as PID 1 receives SIGTERM directly; server.js shuts down in order.
-# Railway overrides this with railway.json (scripts/start-prod.js: migrations, then the server).
-CMD ["node", "src/server.js"]
+# Every start applies pending migrations, then starts the server in the same process (node stays
+# PID 1 and receives SIGTERM). Railway runs this CMD (it did not take railway.json's
+# startCommand), so the migrations no longer need `railway ssh`.
+CMD ["node", "scripts/start-prod.js"]

@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "node --watch src/server.js",
-    "start": "node src/server.js",
+    "start": "node scripts/start-prod.js",
     "start:prod": "node scripts/start-prod.js",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",

@@ -3,6 +3,7 @@ import * as coloniaModel from '../models/coloniaModel.js';
 import { getLive } from '../services/colonias/liveSnapshotService.js';
 import { weekCalendar } from '../services/schedule/calendarService.js';
 import { makePoint } from '../utils/geo.js';
+import { searchPlaces } from '../services/geo/placeSearch.js';
 
 export async function search(req, res) {
   return res.json(await coloniaModel.search(req.valid.query.q));
@@ -20,6 +21,11 @@ export async function locate(req, res) {
   if (inside) return res.json({ colonia: inside, match: 'inside' });
   const near = await coloniaModel.nearest(point);
   return res.json({ colonia: near, match: near ? 'nearest' : null });
+}
+
+/** GET /colonias/places?q=: registered colonias (typo tolerant) and real places of the city. */
+export async function places(req, res) {
+  return res.json(await searchPlaces(req.valid.query.q));
 }
 
 /** GET /colonias: every active colonia, to pick one without a location. */

@@ -14,6 +14,8 @@ import { OfflineBanner } from '../../../components/ui/OfflineBanner';
 import { SafeAreaView } from '../../../components/ui/interop';
 import { useColoniaLive } from '../../../hooks/useColoniaLive';
 import { useCurrentColonia } from '../../../hooks/useCurrentColonia';
+import { useMyLocation } from '../../../hooks/useMyLocation';
+import { api } from '../../../services/api';
 import { useSessionStore } from '../../../hooks/useSessionStore';
 import { useNow } from '../../../hooks/useTimers';
 import { getPublicConfig } from '../../../services/config';
@@ -55,6 +57,31 @@ export default function MapScreen() {
   const [recenter, setRecenter] = useState(0);
   const [base, setBase] = useState('streets');
   const [centerOn, setCenterOn] = useState(null);
+  // A searched place that is not near any registered colonia: the card says so.
+  const [placeOnly, setPlaceOnly] = useState(null);
+  const placeLabel = useMyLocation((state) => state.placeLabel);
+
+  // Any colonia or locality: the map moves there at once; then the registered colonia that
+  // contains it (or is within 3 km of its center) gives the route status for the card.
+  async function selectPlace(item) {
+    if (item.center) setCenterOn({ ...item.center, at: Date.now() });
+    if (item.coloniaId) {
+      setPlaceOnly(null);
+      location.selectColonia({ id: item.coloniaId, name: item.name });
+      return;
+    }
+    const found = item.center
+      ? await api
+          .get(`/colonias/locate?lat=${item.center.lat}&lng=${item.center.lng}`)
+          .catch(() => null)
+      : null;
+    if (found?.colonia) {
+      setPlaceOnly(null);
+      location.selectColonia({ ...found.colonia, label: item.label ?? item.name });
+    } else {
+      setPlaceOnly(item);
+    }
+  }
 
   const offline = netInfo.isConnected === false;
   const firstName = properName(user?.fullName?.split(' ')[0] ?? '');
@@ -123,25 +150,11 @@ export default function MapScreen() {
           />
         </View>
 
-        <ColoniaSearch onSelect={location.selectColonia} />
-
-        {colonia ? (
-          <View pointerEvents="box-none" className="flex-row">
-            <View
-              accessible
-              accessibilityLabel={`Colonia ${colonia.name}`}
-              className="max-w-[80%] flex-row items-center gap-1 rounded-full bg-surface/95 px-3 py-2 shadow-md shadow-black/10 dark:shadow-none"
-            >
-              <Icon name="place" size={20} className="text-primary" />
-              <Text
-                numberOfLines={1}
-                className="shrink font-sans-bold text-caption text-on-surface"
-              >
-                {colonia.name}
-              </Text>
-            </View>
-          </View>
-        ) : null}
+        <ColoniaSearch
+          places
+          onSelect={selectPlace}
+          placeholder={placeLabel ? `📍 ${placeLabel}` : 'Buscar colonia o localidad…'}
+        />
 
         {offline ? (
           <OfflineBanner message="Sin conexión: mostrando la última información recibida" />
@@ -178,14 +191,25 @@ export default function MapScreen() {
               />
             ) : null}
           </View>
-          <EtaCard
-            live={live}
-            coloniaName={colonia.name}
-            isLoading={isLoading}
-            error={error}
-            onRetry={refetch}
-            now={now}
-          />
+          {placeOnly ? (
+            <View className="mx-3 mb-3 gap-1 rounded-card bg-surface p-4 shadow-lg shadow-black/15 dark:border dark:border-divider dark:shadow-none">
+              <Text className="font-sans-bold text-heading text-on-surface">
+                {placeOnly.label ?? placeOnly.name}
+              </Text>
+              <Text className="font-sans text-body text-on-surface-variant">
+                Esta colonia todavía no tiene ruta de recolección.
+              </Text>
+            </View>
+          ) : (
+            <EtaCard
+              live={live}
+              coloniaName={colonia.label ? `${colonia.label} · ${colonia.name}` : colonia.name}
+              isLoading={isLoading}
+              error={error}
+              onRetry={refetch}
+              now={now}
+            />
+          )}
         </View>
       ) : location.needsChoice ? (
         <View className="flex-1 justify-center px-5">

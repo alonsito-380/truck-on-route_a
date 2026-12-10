@@ -18,26 +18,12 @@ import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { TextField } from '../../components/ui/TextField';
 import { useSessionStore } from '../../hooks/useSessionStore';
 import { api } from '../../services/api';
+import { uploadProfilePhoto } from '../../services/photoUpload';
 import { validateProfile } from '../../services/validation';
 
-/**
- * The picked image as a multipart file. Android may leave mimeType or fileName empty (or say
- * "image/jpg"); the server reads the real content anyway, so any image type is fine.
- */
-function photoFile(asset) {
-  const extension = asset.uri.split('?')[0].split('.').pop()?.toLowerCase();
-  const fromExtension = { png: 'image/png', webp: 'image/webp', heic: 'image/heic' }[extension];
-  const type = asset.mimeType && asset.mimeType !== 'image/jpg' ? asset.mimeType : null;
-  return {
-    uri: asset.uri,
-    name: asset.fileName || `foto.${extension && extension.length <= 4 ? extension : 'jpg'}`,
-    type: type ?? fromExtension ?? 'image/jpeg',
-  };
-}
-
 /** Clear message for each way the upload can fail. */
+// The real cause, never a generic "revisa tu conexión" (services/photoUpload.js says why).
 function photoErrorMessage(error) {
-  if (error.code === 'NETWORK') return 'No se pudo subir la foto: revisa tu conexión a internet.';
   if (error.status === 413) return 'La foto pesa más de 5 MB. Elige una más ligera.';
   return error.fields?.photo ?? error.message ?? 'No se pudo subir la foto. Intenta de nuevo.';
 }
@@ -74,12 +60,10 @@ export default function ProfileScreen() {
     }
     const asset = picked?.canceled ? null : picked?.assets?.[0];
     if (!asset?.uri) return;
-    const body = new FormData();
-    body.append('photo', photoFile(asset));
     setUploading(true);
     setMessage(null);
     try {
-      await api.put('/me/photo', body);
+      await uploadProfilePhoto(asset);
       setUser(await api.get('/me'));
       setPhotoVersion((version) => version + 1);
     } catch (error) {
