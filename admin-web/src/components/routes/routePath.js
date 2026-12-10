@@ -31,3 +31,39 @@ export function moveItem(list, from, to) {
   next.splice(to, 0, item);
   return next;
 }
+
+// Box of the route sketch in the list cards (RouteSketch.jsx).
+export const SKETCH = { width: 120, height: 44 };
+const WIDTH = SKETCH.width;
+const HEIGHT = SKETCH.height;
+const PAD = 5;
+
+/**
+ * Points of a GeoJSON LineString fitted into the sketch box, keeping its shape (longitude is
+ * scaled by the cosine of the latitude, as on the map). Null without at least two points.
+ */
+export function sketchPoints(path) {
+  const coords = path?.coordinates;
+  if (!Array.isArray(coords) || coords.length < 2) return null;
+  const midLat = coords.reduce((sum, [, lat]) => sum + lat, 0) / coords.length;
+  const kx = Math.cos((midLat * Math.PI) / 180);
+  const xs = coords.map(([lng]) => lng * kx);
+  const ys = coords.map(([, lat]) => lat);
+  const [minX, maxX, minY, maxY] = [
+    Math.min(...xs),
+    Math.max(...xs),
+    Math.min(...ys),
+    Math.max(...ys),
+  ];
+  const span = Math.max(maxX - minX, maxY - minY, 1e-9);
+  const scale = Math.min(
+    (WIDTH - 2 * PAD) / (maxX - minX || span),
+    (HEIGHT - 2 * PAD) / (maxY - minY || span),
+  );
+  const offsetX = (WIDTH - (maxX - minX) * scale) / 2;
+  const offsetY = (HEIGHT - (maxY - minY) * scale) / 2;
+  return xs.map((x, i) => [
+    Number((offsetX + (x - minX) * scale).toFixed(1)),
+    Number((HEIGHT - offsetY - (ys[i] - minY) * scale).toFixed(1)),
+  ]);
+}

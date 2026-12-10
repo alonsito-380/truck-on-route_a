@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { MdAdd, MdAltRoute, MdDelete } from 'react-icons/md';
+import { MdAdd, MdAltRoute, MdDelete, MdLocalShipping, MdPerson } from 'react-icons/md';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { AssignmentPanel } from '../components/routes/AssignmentPanel';
 import { RouteForm } from '../components/routes/RouteForm';
+import { RouteSketch } from '../components/routes/RouteSketch';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -88,7 +89,9 @@ export default function RoutesPage() {
   });
 
   const all = routes.data?.items ?? [];
-  const current = all.find((r) => r.id === selected) ?? null;
+  // With no choice yet (or after a deletion) the first route opens with its map.
+  const active = selected ?? all[0]?.id ?? null;
+  const current = all.find((r) => r.id === active) ?? null;
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="routes-title">
@@ -108,32 +111,43 @@ export default function RoutesPage() {
               {routes.error.message}
             </p>
           ) : null}
-          {!routes.isLoading && all.length === 0 ? (
-            <p className="text-on-surface-variant">Aún no hay rutas.</p>
-          ) : null}
+
           <ul className="flex flex-col gap-2" aria-label="Rutas">
             {all.map((route) => (
               <li key={route.id}>
                 <button
                   type="button"
                   onClick={() => setSelected(route.id)}
-                  aria-current={route.id === selected || undefined}
-                  className={`flex w-full flex-col items-start gap-1 rounded-card p-4 text-left ${
-                    route.id === selected
-                      ? 'bg-primary-container text-on-primary-container'
+                  aria-current={route.id === active || undefined}
+                  className={`flex w-full flex-col items-start gap-2 rounded-card p-4 text-left shadow-[var(--shadow-card)] ${
+                    route.id === active
+                      ? 'bg-primary-container text-on-primary-container ring-2 ring-primary'
                       : 'bg-surface hover:bg-surface-variant'
                   }`}
                 >
                   <span className="font-bold">{route.name}</span>
+                  <RouteSketch path={route.path} name={route.name} />
                   <span className="text-sm">
                     {route.colonias.length} colonia(s) ·{' '}
                     {route.schedules.map((s) => weekdayName(s.weekday).slice(0, 3)).join(', ') ||
                       'sin días'}
                   </span>
-                  <Badge
-                    status={route.assignment ? 'active' : 'no_truck'}
-                    detail={route.assignment?.truck.economicNumber}
-                  />
+                  {route.assignment ? (
+                    <span className="flex flex-col gap-0.5 text-sm">
+                      <span className="flex items-center gap-1.5">
+                        <MdLocalShipping aria-hidden className="size-4 shrink-0" />
+                        Camión {route.assignment.truck?.economicNumber}
+                      </span>
+                      {route.assignment.driver?.fullName ? (
+                        <span className="flex items-center gap-1.5">
+                          <MdPerson aria-hidden className="size-4 shrink-0" />
+                          {route.assignment.driver.fullName}
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : (
+                    <Badge status="no_truck" />
+                  )}
                 </button>
               </li>
             ))}
@@ -141,12 +155,12 @@ export default function RoutesPage() {
         </aside>
         <div className="flex-1">
           {colonias.isLoading ? <p role="status">Cargando…</p> : null}
-          {colonias.data && (selected === 'new' || current) ? (
+          {colonias.data && (active === 'new' || current) ? (
             <RouteDetail
-              key={selected}
+              key={active}
               route={current}
               colonias={colonias.data}
-              initialWarnings={savedWarnings[selected]}
+              initialWarnings={savedWarnings[active]}
               onSaved={({ route, warnings }) => {
                 setSavedWarnings((all) => ({ ...all, [route.id]: warnings }));
                 setSelected(route.id);
@@ -154,14 +168,15 @@ export default function RoutesPage() {
               onDeleted={() => setSelected(null)}
             />
           ) : null}
-          {colonias.data && selected && selected !== 'new' && !current ? (
+          {colonias.data && active && active !== 'new' && !current ? (
             <p role="status">Cargando…</p>
           ) : null}
-          {!selected ? (
+          {!routes.isLoading && !routes.error && !active ? (
             <EmptyState
+              tone="brand"
               icon={MdAltRoute}
-              title="Elige una ruta"
-              message="Selecciona una ruta para editar su recorrido, sus días y su asignación."
+              title="Aún no hay rutas"
+              message="Crea la primera ruta: elige sus colonias, sus días y el recorrido se traza solo por las calles."
               actionLabel="Nueva ruta"
               onAction={() => setSelected('new')}
             />
