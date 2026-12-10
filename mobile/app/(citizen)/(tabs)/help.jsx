@@ -70,7 +70,12 @@ export default function HelpScreen() {
   function contactSupport() {
     const call = () => Linking.openURL(`tel:${phone}`).catch(() => {});
     const write = () => Linking.openURL(`mailto:${email}`).catch(() => {});
-    if (phone && email) {
+    if (!phone && !email) {
+      Alert.alert(
+        'Contactar soporte',
+        'El servicio de limpia todavía no registra un teléfono o correo de contacto. Inténtalo más tarde.',
+      );
+    } else if (phone && email) {
       Alert.alert(
         'Contactar soporte',
         contact.data.officeHours ? `Horario de atención: ${contact.data.officeHours}` : undefined,
@@ -111,7 +116,13 @@ export default function HelpScreen() {
           onAction={() => faqs.refetch()}
         />
       ) : faqList.length === 0 ? (
-        <EmptyState icon="help-outline" title="Aún no hay preguntas frecuentes" />
+        <EmptyState
+          icon="help-outline"
+          title="Aún no hay preguntas frecuentes"
+          message="Escríbenos o llámanos y con gusto te ayudamos."
+          actionLabel="Contactar soporte"
+          onAction={contactSupport}
+        />
       ) : shown.length === 0 ? (
         <EmptyState icon="search-off" title="No encontramos esa pregunta" />
       ) : (
@@ -127,7 +138,8 @@ export default function HelpScreen() {
         </View>
       )}
 
-      {phone || email ? (
+      {/* Always visible: without contact data the button explains it instead of doing nothing. */}
+      {!faqs.isLoading ? (
         <View className="flex-row items-center gap-4 rounded-card bg-primary-container p-5">
           <Icon name="headset-mic" size={48} className="text-primary" />
           <View className="flex-1 gap-3">

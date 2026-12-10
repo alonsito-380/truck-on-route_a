@@ -9,9 +9,22 @@ export async function search(req, res) {
 }
 
 /** The citizen's coordinate is only used for this lookup: never stored or logged (FR-021). */
+/**
+ * The colonia that contains the point (match 'inside') or, if none does, the nearest one
+ * within NEAREST_MAX_METERS (match 'nearest'). The coordinate is not stored.
+ */
 export async function locate(req, res) {
   const { lat, lng } = req.valid.query;
-  return res.json({ colonia: await coloniaModel.locate(makePoint(lng, lat)) });
+  const point = makePoint(lng, lat);
+  const inside = await coloniaModel.locate(point);
+  if (inside) return res.json({ colonia: inside, match: 'inside' });
+  const near = await coloniaModel.nearest(point);
+  return res.json({ colonia: near, match: near ? 'nearest' : null });
+}
+
+/** GET /colonias: every active colonia, to pick one without a location. */
+export async function list(_req, res) {
+  return res.json(await coloniaModel.listActive());
 }
 
 export async function getById(req, res) {

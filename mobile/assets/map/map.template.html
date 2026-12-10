@@ -26,6 +26,12 @@
         font: 700 14px sans-serif; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
       }
       .truck .label i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+      /* "Mi ubicación": blue dot with a soft halo, like the system maps. */
+      .me {
+        width: 18px; height: 18px; border-radius: 50%; background: #1a73e8;
+        border: 3px solid #fff; box-sizing: border-box;
+        box-shadow: 0 0 0 7px rgba(26, 115, 232, 0.25), 0 1px 4px rgba(0, 0, 0, 0.4);
+      }
       .home svg { width: 34px; height: 34px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)); }
     </style>
   </head>
@@ -213,6 +219,23 @@
         element.querySelector('.label b').textContent = statusText(truck.status);
       }
 
+      let meMarker = null;
+
+      function renderMe() {
+        if (!state.me) {
+          meMarker?.remove();
+          meMarker = null;
+          return;
+        }
+        if (!meMarker) {
+          const element = document.createElement('div');
+          element.className = 'me';
+          element.title = 'Mi ubicación';
+          meMarker = new maplibregl.Marker({ element });
+        }
+        meMarker.setLngLat([state.me.lng, state.me.lat]).addTo(map);
+      }
+
       let homeMarker = null;
 
       function renderHome() {
@@ -280,6 +303,10 @@
         setHome(home) {
           state.home = home;
           renderHome();
+        },
+        setMe(me) {
+          state.me = me;
+          renderMe();
         },
         enablePinDrag(enabled) {
           state.pinDrag = Boolean(enabled);

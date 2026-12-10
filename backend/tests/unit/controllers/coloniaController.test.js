@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../../src/models/coloniaModel.js', () => ({
   search: vi.fn(),
   locate: vi.fn(),
+  nearest: vi.fn(),
   findById: vi.fn(),
 }));
 vi.mock('../../../src/services/colonias/liveSnapshotService.js', () => ({ getLive: vi.fn() }));
@@ -38,7 +39,16 @@ describe('coloniaController', () => {
       type: 'Point',
       coordinates: [-99.13, 19.43],
     });
-    expect(res.json).toHaveBeenCalledWith({ colonia: { id: 2, name: 'La Loma' } });
+    expect(res.json).toHaveBeenCalledWith({ colonia: { id: 2, name: 'La Loma' }, match: 'inside' });
+    expect(coloniaModel.nearest).not.toHaveBeenCalled();
+  });
+
+  it('locate falls back to the nearest registered colonia', async () => {
+    coloniaModel.locate.mockResolvedValue(null);
+    coloniaModel.nearest.mockResolvedValue({ id: 3, name: 'Centro' });
+    const res = mockRes();
+    await controller.locate({ valid: { query: { lat: 19.43, lng: -99.13 } } }, res);
+    expect(res.json).toHaveBeenCalledWith({ colonia: { id: 3, name: 'Centro' }, match: 'nearest' });
   });
 
   it('getById answers 404 for an unknown colonia', async () => {

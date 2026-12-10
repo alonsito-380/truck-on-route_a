@@ -79,6 +79,46 @@ describe('colonias API and live updates', () => {
     expect(Number(total)).toBe(0);
   });
 
+  it('gives the nearest colonia when the point is outside every zone, and none when far', async () => {
+    const { coloniaIds } = await createRouteWithColonias();
+    const { auth } = await citizen();
+    const near = await request(app)
+      .get('/api/v1/colonias/locate')
+      .query({ lat: 19.003, lng: -98.9925 })
+      .set(auth);
+    expect(near.body).toMatchObject({ colonia: { id: coloniaIds.loma }, match: 'nearest' });
+    const far = await request(app)
+      .get('/api/v1/colonias/locate')
+      .query({ lat: 19.5, lng: -98.5 })
+      .set(auth);
+    expect(far.body).toEqual({ colonia: null, match: null });
+  });
+
+  it('lists every active colonia to pick one', async () => {
+    await createRouteWithColonias();
+    const { auth } = await citizen();
+    const res = await request(app).get('/api/v1/colonias').set(auth);
+    expect(res.status).toBe(200);
+    expect(res.body.map((c) => c.name)).toEqual(['Centro', 'La Loma']);
+  });
+
+  it('saves only the chosen colonia as home, with its center, never the phone position', async () => {
+    const { coloniaIds } = await createRouteWithColonias();
+    const { auth } = await citizen();
+    const res = await request(app)
+      .put('/api/v1/me/colonia')
+      .set(auth)
+      .send({ coloniaId: coloniaIds.loma });
+    expect(res.status).toBe(200);
+    expect(res.body.address).toMatchObject({
+      addressText: 'Colonia La Loma',
+      colonia: { id: coloniaIds.loma, name: 'La Loma' },
+    });
+    expect(res.body.address.location.coordinates[0]).toBeCloseTo(-98.993, 3);
+    const missing = await request(app).put('/api/v1/me/colonia').set(auth).send({ coloniaId: 999 });
+    expect(missing.status).toBe(404);
+  });
+
   it('returns the weekly calendar of a colonia', async () => {
     const { coloniaIds } = await createRouteWithColonias({ name: 'Ruta 3' });
     const { auth } = await citizen();

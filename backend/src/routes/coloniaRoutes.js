@@ -17,6 +17,7 @@ const locateQuery = z.object({
 export const coloniaRoutes = Router();
 
 coloniaRoutes.use(authenticate, requireRole('citizen'));
+coloniaRoutes.get('/', coloniaController.list);
 coloniaRoutes.get('/search', validate({ query: searchQuery }), coloniaController.search);
 coloniaRoutes.get('/locate', validate({ query: locateQuery }), coloniaController.locate);
 coloniaRoutes.get('/:id', validate({ params: idParams }), coloniaController.getById);

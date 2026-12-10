@@ -20,6 +20,28 @@ import { useSessionStore } from '../../hooks/useSessionStore';
 import { api } from '../../services/api';
 import { validateProfile } from '../../services/validation';
 
+/**
+ * The picked image as a multipart file. Android may leave mimeType or fileName empty (or say
+ * "image/jpg"); the server reads the real content anyway, so any image type is fine.
+ */
+function photoFile(asset) {
+  const extension = asset.uri.split('?')[0].split('.').pop()?.toLowerCase();
+  const fromExtension = { png: 'image/png', webp: 'image/webp', heic: 'image/heic' }[extension];
+  const type = asset.mimeType && asset.mimeType !== 'image/jpg' ? asset.mimeType : null;
+  return {
+    uri: asset.uri,
+    name: asset.fileName || `foto.${extension && extension.length <= 4 ? extension : 'jpg'}`,
+    type: type ?? fromExtension ?? 'image/jpeg',
+  };
+}
+
+/** Clear message for each way the upload can fail. */
+function photoErrorMessage(error) {
+  if (error.code === 'NETWORK') return 'No se pudo subir la foto: revisa tu conexión a internet.';
+  if (error.status === 413) return 'La foto pesa más de 5 MB. Elige una más ligera.';
+  return error.fields?.photo ?? error.message ?? 'No se pudo subir la foto. Intenta de nuevo.';
+}
+
 /** "Mi perfil" (FR-033/034/035): photo, name, phone, email and home address. No "Rol" field. */
 export default function ProfileScreen() {
   const user = useSessionStore((state) => state.user);
@@ -53,11 +75,7 @@ export default function ProfileScreen() {
     const asset = picked?.canceled ? null : picked?.assets?.[0];
     if (!asset?.uri) return;
     const body = new FormData();
-    body.append('photo', {
-      uri: asset.uri,
-      name: asset.fileName ?? 'foto.jpg',
-      type: asset.mimeType ?? 'image/jpeg',
-    });
+    body.append('photo', photoFile(asset));
     setUploading(true);
     setMessage(null);
     try {
@@ -65,7 +83,7 @@ export default function ProfileScreen() {
       setUser(await api.get('/me'));
       setPhotoVersion((version) => version + 1);
     } catch (error) {
-      setMessage(error.fields?.photo ?? error.message);
+      setMessage(photoErrorMessage(error));
     } finally {
       setUploading(false);
     }

@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Switch, Text, View } from 'react-native';
+import { ColoniaPicker } from '../../../components/ColoniaPicker';
 import { ColoniaSearch } from '../../../components/ColoniaSearch';
 import { MonthCalendar, longDate, nextCollection } from '../../../components/MonthCalendar';
 import { Card } from '../../../components/ui/Card';
@@ -9,6 +10,7 @@ import { EmptyState } from '../../../components/ui/EmptyState';
 import { Icon } from '../../../components/ui/Icon';
 import { Screen } from '../../../components/ui/Screen';
 import { ScreenHeader } from '../../../components/ui/ScreenHeader';
+import { useMyLocation } from '../../../hooks/useMyLocation';
 import { useSessionStore } from '../../../hooks/useSessionStore';
 import { useSocket } from '../../../hooks/useSocket';
 import { api } from '../../../services/api';
@@ -83,7 +85,15 @@ export default function CalendarScreen() {
   const setUser = useSessionStore((state) => state.setUser);
   const homeColonia = user?.address?.colonia ?? null;
   const [chosen, setChosen] = useState(null);
-  const colonia = chosen ?? homeColonia;
+  // The colonia where the citizen is (location permission), else the home one.
+  const located = useMyLocation((state) => state.colonia);
+  const locating = useMyLocation((state) => state.locating);
+  const initLocation = useMyLocation((state) => state.init);
+  useEffect(() => {
+    initLocation();
+  }, [initLocation]);
+  const colonia = chosen ?? located ?? homeColonia;
+  const fromLocation = !chosen && Boolean(located) && located.id === colonia?.id;
   const [month, setMonth] = useState(() => {
     const today = startOfToday();
     return new Date(today.getFullYear(), today.getMonth(), 1);
@@ -153,12 +163,10 @@ export default function CalendarScreen() {
         subtitle="Días y horario aproximado de recolección"
       />
       <ColoniaSearch onSelect={setChosen} />
-      {!colonia ? (
-        <EmptyState
-          icon="travel-explore"
-          title="Elige una colonia"
-          message="Busca tu colonia arriba para ver qué días pasa el camión."
-        />
+      {!colonia && locating ? (
+        <ActivityIndicator size="large" accessibilityLabel="Buscando tu colonia" />
+      ) : !colonia ? (
+        <ColoniaPicker onSelect={setChosen} />
       ) : calendar.isLoading ? (
         <ActivityIndicator size="large" accessibilityLabel="Cargando el calendario" />
       ) : calendar.error ? (
@@ -176,6 +184,11 @@ export default function CalendarScreen() {
             <Text accessibilityRole="header" className="font-sans-bold text-body text-on-surface">
               {calendar.data?.colonia?.name ?? colonia.name}
             </Text>
+            {fromLocation ? (
+              <Text className="rounded-full bg-primary-container px-2 py-0.5 font-sans text-caption text-on-primary-container">
+                Tu ubicación
+              </Text>
+            ) : null}
           </View>
           <Card className="gap-2 p-3">
             <MonthCalendar
@@ -190,11 +203,16 @@ export default function CalendarScreen() {
             />
           </Card>
           {collectionDays.size === 0 ? (
-            <EmptyState
-              icon="event-busy"
-              title="Sin días de recolección"
-              message="Esta colonia todavía no tiene días de recolección programados."
-            />
+            // The month stays visible; this card says there is no collection yet.
+            <View
+              accessible
+              className="flex-row items-center gap-3 rounded-card bg-surface-variant p-4"
+            >
+              <Icon name="event-busy" size={28} className="text-neutral" />
+              <Text className="flex-1 font-sans-bold text-body text-on-surface">
+                Sin recolección programada en tu colonia
+              </Text>
+            </View>
           ) : (
             <NextCollectionCard day={next} time={formatAmPm(nextTime)} />
           )}

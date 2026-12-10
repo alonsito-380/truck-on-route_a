@@ -2,13 +2,15 @@ import multer from 'multer';
 import { AppError } from './errorHandler.js';
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
-const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+// Phones label photos in different ways (image/jpg, image/heic, or application/octet-stream
+// from some Android galleries): any image is accepted here and sharp decides if it can read it.
+const isImageType = (type = '') => type.startsWith('image/') || type === 'application/octet-stream';
 
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_PHOTO_BYTES, files: 1 },
   fileFilter(_req, file, done) {
-    if (ALLOWED_TYPES.has(file.mimetype)) return done(null, true);
+    if (isImageType(file.mimetype)) return done(null, true);
     return done(
       new AppError(415, 'VALIDATION_ERROR', 'Usa una foto JPG, PNG o WebP', {
         photo: 'Usa una foto JPG, PNG o WebP',
@@ -17,7 +19,7 @@ const upload = multer({
   },
 }).single('photo');
 
-/** Reads the `photo` field (jpg/png/webp, at most 5 MB) into req.file.buffer. */
+/** Reads the `photo` field (an image, at most 5 MB) into req.file.buffer. */
 export function photoUpload(req, res, next) {
   upload(req, res, (error) => {
     if (error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE') {

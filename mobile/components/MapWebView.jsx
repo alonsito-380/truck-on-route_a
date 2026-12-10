@@ -101,6 +101,8 @@ function MapPage({
   accessibilityLabel = 'Mapa',
   controlsTop = 12,
   base: controlledBase,
+  me = null,
+  centerOn = null,
 }) {
   const webview = useRef(null);
   const ready = useRef(false);
@@ -134,6 +136,11 @@ function MapPage({
   useEffect(() => send('setZones', zones), [send, zones]);
   useEffect(() => send('setTruck', truck), [send, truck]);
   useEffect(() => send('setHome', home), [send, home]);
+  // Blue dot of the citizen's position (it stays on the phone) and "centrar en mí".
+  useEffect(() => send('setMe', me), [send, me]);
+  useEffect(() => {
+    if (centerOn) send('flyTo', { lng: centerOn.lng, lat: centerOn.lat, zoom: 16 });
+  }, [send, centerOn]);
   useEffect(() => send('enablePinDrag', pinDrag), [send, pinDrag]);
   useEffect(() => {
     if (bounds) send('fitBounds', { bounds });

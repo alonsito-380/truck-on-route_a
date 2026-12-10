@@ -51,6 +51,13 @@ export async function putAddress(req, res) {
   return res.json({ address: await profileService.setAddress(req.user.id, req.valid.body) });
 }
 
+/** PUT /me/colonia: the citizen picks their colonia without writing an address. */
+export async function putColonia(req, res) {
+  return res.json({
+    address: await profileService.setColonia(req.user.id, req.valid.body.coloniaId),
+  });
+}
+
 export async function listSessions(req, res) {
   const sessions = await sessionModel.listForUser(req.user.id);
   return res.json(

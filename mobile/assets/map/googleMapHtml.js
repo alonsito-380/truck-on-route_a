@@ -1,6 +1,6 @@
 // Google Maps page for the WebView (Maps JavaScript API), same command protocol as
 // map.template.html (MapLibre): setTheme, setView, setStyle, setBase, setRoute, setZones,
-// setTruck, setHome, enablePinDrag, fitBounds, flyTo; it posts ready, tap, pinMoved and error.
+// setTruck, setHome, setMe, enablePinDrag, fitBounds, flyTo; it posts ready, tap, pinMoved and error.
 // The key is a browser key restricted by HTTP referrer: MapWebView loads this page with the
 // API URL as baseUrl, so that origin must be allowed in Google Cloud (docs/google-maps.md).
 
@@ -46,6 +46,9 @@ export function googleMapHtml({ apiKey, mapId, view, dark }) {
     border-radius: 999px; background: #fff; color: #16211a; font: 700 14px sans-serif;
     box-shadow: 0 1px 4px rgba(0,0,0,.3); }
   .truck .label i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+  .me { width: 18px; height: 18px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff;
+    box-sizing: border-box; box-shadow: 0 0 0 7px rgba(26,115,232,.25), 0 1px 4px rgba(0,0,0,.4);
+    transform: translateY(50%); }
   .home svg { width: 36px; height: 36px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
   @keyframes pulse { 0% { transform: scale(1); opacity: .45; } 100% { transform: scale(2.3); opacity: 0; } }
 </style>
@@ -167,6 +170,18 @@ export function googleMapHtml({ apiKey, mapId, view, dark }) {
     });
   }
 
+  let meMarker = null;
+  function renderMe() {
+    if (!state.me) { if (meMarker) meMarker.map = null; meMarker = null; return; }
+    const position = { lat: state.me.lat, lng: state.me.lng };
+    if (meMarker) { meMarker.position = position; return; }
+    const el = document.createElement('div');
+    el.className = 'me';
+    meMarker = new google.maps.marker.AdvancedMarkerElement({
+      map, position, content: el, title: 'Mi ubicación', zIndex: 5,
+    });
+  }
+
   const commands = {
     setTheme({ colors, reduceMotion }) {
       state.colors = Object.assign({}, state.colors, colors);
@@ -186,6 +201,7 @@ export function googleMapHtml({ apiKey, mapId, view, dark }) {
     setZones(zones) { state.zones = zones; drawZones(); },
     setTruck(truck) { state.truck = truck; renderTruck(); },
     setHome(home) { state.home = home; renderHome(); },
+    setMe(me) { state.me = me; renderMe(); },
     enablePinDrag(enabled) { state.pinDrag = Boolean(enabled); renderHome(); },
     fitBounds({ bounds, padding = 48 }) { map.fitBounds(boundsLiteral(bounds), padding); },
     flyTo({ lng, lat, zoom = 16 }) { map.moveCamera({ center: { lat, lng }, zoom }); },

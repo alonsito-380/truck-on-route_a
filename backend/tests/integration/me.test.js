@@ -157,4 +157,28 @@ describe('/api/v1/me', () => {
       .attach('photo', Buffer.from('hola'), { filename: 'nota.txt', contentType: 'text/plain' });
     expect(text.status).toBe(415);
   });
+
+  it('accepts a real photo whatever the phone calls its type, and explains unreadable ones', async () => {
+    const jpeg = await sharp({
+      create: { width: 40, height: 30, channels: 3, background: '#1b6b3a' },
+    })
+      .jpeg()
+      .toBuffer();
+    for (const contentType of ['image/jpg', 'application/octet-stream']) {
+      const res = await request(app)
+        .put('/api/v1/me/photo')
+        .set(auth)
+        .attach('photo', jpeg, { filename: 'foto', contentType });
+      expect(res.status).toBe(200);
+    }
+    const broken = await request(app)
+      .put('/api/v1/me/photo')
+      .set(auth)
+      .attach('photo', Buffer.from('no es una imagen'), {
+        filename: 'foto.jpg',
+        contentType: 'application/octet-stream',
+      });
+    expect(broken.status).toBe(400);
+    expect(broken.body.error.fields.photo).toBe('La imagen no es válida');
+  });
 });

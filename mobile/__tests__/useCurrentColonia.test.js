@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import * as Location from 'expo-location';
 import { useCurrentColonia } from '../hooks/useCurrentColonia';
+import { useMyLocation } from '../hooks/useMyLocation';
 import { api } from '../services/api';
 
 jest.mock('expo-location', () => ({
@@ -17,6 +18,15 @@ const here = { coords: { latitude: 19.4, longitude: -99.1 } };
 describe('useCurrentColonia', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    // The location is shared by the screens (one store): start every test from scratch.
+    useMyLocation.setState({
+      permission: 'checking',
+      coords: null,
+      colonia: null,
+      match: null,
+      locating: false,
+      pending: null,
+    });
     Location.getCurrentPositionAsync.mockResolvedValue(here);
   });
 
@@ -73,5 +83,13 @@ describe('useCurrentColonia', () => {
     await act(async () => result.current.selectColonia({ id: 5, name: 'Sur', extra: true }));
     expect(result.current.colonia).toEqual({ id: 5, name: 'Sur', source: 'search' });
     expect(result.current.needsChoice).toBe(false);
+  });
+
+  it('keeps the position on the phone for the blue dot and shares it', async () => {
+    Location.getForegroundPermissionsAsync.mockResolvedValue({ status: 'granted' });
+    api.get.mockResolvedValue({ colonia: { id: 3, name: 'Sur' }, match: 'nearest' });
+    const { result } = await renderHook(() => useCurrentColonia(home));
+    await waitFor(() => expect(result.current.coords).toEqual({ lat: 19.4, lng: -99.1 }));
+    expect(useMyLocation.getState()).toMatchObject({ colonia: { id: 3 }, match: 'nearest' });
   });
 });

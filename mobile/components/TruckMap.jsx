@@ -18,7 +18,17 @@ function boundsOf(zone) {
  * assigned (FR-016, FR-017), and the home marker. The screen draws the floating buttons: a new
  * `recenterRequest` fits the colonia again and `base` picks streets or satellite.
  */
-export function TruckMap({ live, zone, home, config, offline, recenterRequest = 0, base }) {
+export function TruckMap({
+  live,
+  zone,
+  home,
+  config,
+  offline,
+  recenterRequest = 0,
+  base,
+  me = null,
+  centerOn = null,
+}) {
   const tracking = live?.state === 'tracking';
   const position = tracking ? (live.truck?.position ?? null) : null;
   const truckStatus = tracking ? (live.truck?.displayStatus ?? null) : null;
@@ -60,6 +70,8 @@ export function TruckMap({ live, zone, home, config, offline, recenterRequest = 
         home={homePoint}
         bounds={fit?.bounds}
         base={base}
+        me={me}
+        centerOn={centerOn}
         accessibilityLabel="Mapa de tu colonia con el camión de recolección"
       />
     </View>

@@ -48,6 +48,33 @@ export async function locate(point) {
   return rows[0] ? toSummary(rows[0]) : null;
 }
 
+// "La registrada más cercana": only when the point is this close to a colonia's center.
+export const NEAREST_MAX_METERS = 3000;
+
+/** Active colonia whose center is nearest to the point (within maxMeters), or null. */
+export async function nearest(point, maxMeters = NEAREST_MAX_METERS) {
+  const rows = await execute(
+    `SELECT id, name, ST_AsGeoJSON(centroid) AS centroid,
+            ST_Distance_Sphere(centroid, ST_GeomFromGeoJSON(?)) AS meters
+     FROM colonias
+     WHERE is_active = 1
+     ORDER BY meters
+     LIMIT 1`,
+    [toGeoJsonText(point)],
+  );
+  const row = rows[0];
+  return row && Number(row.meters) <= maxMeters ? toSummary(row) : null;
+}
+
+/** Every active colonia (id, name, center), by name: the list to pick one from. */
+export async function listActive() {
+  const rows = await execute(
+    `SELECT id, name, ST_AsGeoJSON(centroid) AS centroid FROM colonias
+     WHERE is_active = 1 ORDER BY name`,
+  );
+  return rows.map(toSummary);
+}
+
 export async function findById(id) {
   const rows = await execute(
     `SELECT id, name, ST_AsGeoJSON(zone) AS zone, ST_AsGeoJSON(centroid) AS centroid

@@ -107,8 +107,8 @@ export default function AccountScreen() {
         <ListRow
           icon="place"
           title="Mi colonia"
-          subtitle={coloniaName ?? 'Agrega tu domicilio para ver tu colonia'}
-          onPress={() => router.push('/profile')}
+          subtitle={coloniaName ?? 'Elige tu colonia con un toque'}
+          onPress={() => router.push('/my-colonia')}
         />
         <ListRow
           icon="lock-outline"

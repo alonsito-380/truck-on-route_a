@@ -59,7 +59,24 @@ export async function setPhoto(userId, buffer) {
     });
   }
   const user = await userModel.findById(userId);
-  const photoPath = await photoStorage.save(userId, webp);
+  let photoPath;
+  try {
+    photoPath = await photoStorage.save(userId, webp);
+  } catch (error) {
+    // E.g. a read-only or missing uploads folder (STORAGE_DRIVER=disk): say so in the log.
+    logger.error(
+      { err: { message: error.message, code: error.code }, userId },
+      'photo save failed',
+    );
+    throw new AppError(
+      503,
+      'STORAGE_UNAVAILABLE',
+      'No pudimos guardar la foto. Intenta más tarde.',
+      {
+        photo: 'No pudimos guardar la foto en el servidor. Intenta más tarde.',
+      },
+    );
+  }
   await userModel.updatePhotoPath(userId, photoPath);
   if (user?.photoPath) {
     await photoStorage.remove(user.photoPath).catch((error) => {
@@ -89,5 +106,20 @@ export async function setAddress(userId, { addressText, location, coloniaId }) {
     colonia = await coloniaModel.locate(location);
   }
   await addressModel.upsert(userId, { addressText, location, coloniaId: colonia?.id ?? null });
+  return addressModel.findByUser(userId);
+}
+
+/**
+ * "Mi colonia" with one tap: saves only the chosen colonia as the home, with the colonia's
+ * name and center as the address (never the citizen's own position).
+ */
+export async function setColonia(userId, coloniaId) {
+  const colonia = await coloniaModel.findById(coloniaId);
+  if (!colonia) throw new AppError(404, 'NOT_FOUND', 'No encontramos esa colonia');
+  await addressModel.upsert(userId, {
+    addressText: `Colonia ${colonia.name}`,
+    location: colonia.centroid,
+    coloniaId: colonia.id,
+  });
   return addressModel.findByUser(userId);
 }

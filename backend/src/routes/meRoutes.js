@@ -39,6 +39,8 @@ const addressSchema = z.object({
   coloniaId: z.number().int().positive().optional(),
 });
 
+const coloniaSchema = z.object({ coloniaId: z.number().int().positive() });
+
 const sessionParams = z.object({ id: z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/) });
 
 const pushTokenSchema = z.object({
@@ -83,6 +85,7 @@ meRoutes.delete('/sessions/:id', validate({ params: sessionParams }), meControll
 meRoutes.put('/photo', citizenOnly, photoUpload, meController.putPhoto);
 meRoutes.get('/photo', citizenOnly, meController.getPhoto);
 meRoutes.put('/address', citizenOnly, validate({ body: addressSchema }), meController.putAddress);
+meRoutes.put('/colonia', citizenOnly, validate({ body: coloniaSchema }), meController.putColonia);
 meRoutes.post(
   '/pushTokens',
   citizenOnly,

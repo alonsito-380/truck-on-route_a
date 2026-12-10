@@ -53,6 +53,7 @@ export default function MapScreen() {
   const [noticeClosed, setNoticeClosed] = useState(false);
   const [recenter, setRecenter] = useState(0);
   const [base, setBase] = useState('streets');
+  const [centerOn, setCenterOn] = useState(null);
 
   const offline = netInfo.isConnected === false;
   const firstName = user?.fullName?.split(' ')[0] ?? '';
@@ -64,10 +65,18 @@ export default function MapScreen() {
     !noticeClosed && (location.permission === 'undetermined' || location.permission === 'denied');
   const canUseSatellite = Boolean(config.data?.mapSatellite) && !offline;
 
-  function goToMyLocation() {
-    if (location.permission === 'granted') location.recenterOnMe?.();
-    else if (location.permission === 'undetermined') location.requestPermission?.();
-    setRecenter((count) => count + 1);
+  // "Mi ubicación": locate again and center the map on the blue dot; without a position
+  // (no permission yet, GPS off) ask for it or fit the colonia instead.
+  async function goToMyLocation() {
+    const state =
+      location.permission === 'granted'
+        ? await location.recenterOnMe?.()
+        : location.permission === 'undetermined'
+          ? await location.requestPermission?.()
+          : null;
+    const here = state?.coords ?? location.coords;
+    if (here) setCenterOn({ ...here, at: Date.now() });
+    else setRecenter((count) => count + 1);
   }
 
   return (
@@ -82,6 +91,8 @@ export default function MapScreen() {
             offline={offline}
             recenterRequest={recenter}
             base={canUseSatellite ? base : 'streets'}
+            me={location.coords}
+            centerOn={centerOn}
           />
         </View>
       ) : null}
@@ -152,7 +163,7 @@ export default function MapScreen() {
             <MapButton
               icon="my-location"
               label="Mi ubicación"
-              hint="Centra el mapa en tu colonia"
+              hint="Centra el mapa en tu ubicación"
               onPress={goToMyLocation}
             />
             {canUseSatellite ? (

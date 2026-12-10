@@ -1,85 +1,52 @@
-import * as Location from 'expo-location';
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../services/api';
+import { useMyLocation } from './useMyLocation';
 
 /**
  * Which colonia the map shows (FR-014, FR-015):
- * - permission granted → the colonia where the citizen is;
- * - denied (or not in any colonia) → the colonia of the registered home;
+ * - permission granted → the colonia where the citizen is (or the nearest registered one);
+ * - denied, or no colonia near → the colonia of the registered home;
  * - neither → needsChoice, the citizen picks one with the search.
- * The location is only sent to /colonias/locate and never stored.
+ * The position is only sent to /colonias/locate and never stored (hooks/useMyLocation.js).
  */
 export function useCurrentColonia(homeColonia) {
-  const [permission, setPermission] = useState('checking');
-  const [colonia, setColonia] = useState(null);
-  const [locating, setLocating] = useState(false);
-
-  const fallBackToHome = useCallback(() => {
-    setColonia(homeColonia ? { ...homeColonia, source: 'home' } : null);
-  }, [homeColonia]);
-
-  const locate = useCallback(async () => {
-    setLocating(true);
-    try {
-      const { coords } = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.Balanced,
-      });
-      const { colonia: found } = await api.get(
-        `/colonias/locate?lat=${coords.latitude}&lng=${coords.longitude}`,
-      );
-      if (found) setColonia({ ...found, source: 'location' });
-      else fallBackToHome();
-    } catch {
-      fallBackToHome();
-    } finally {
-      setLocating(false);
-    }
-  }, [fallBackToHome]);
+  const permission = useMyLocation((state) => state.permission);
+  const located = useMyLocation((state) => state.colonia);
+  const coords = useMyLocation((state) => state.coords);
+  const locating = useMyLocation((state) => state.locating);
+  const init = useMyLocation((state) => state.init);
+  const request = useMyLocation((state) => state.request);
+  const decline = useMyLocation((state) => state.decline);
+  const locate = useMyLocation((state) => state.locate);
+  const [searched, setSearched] = useState(null);
 
   useEffect(() => {
-    let cancelled = false;
-    Location.getForegroundPermissionsAsync()
-      .catch(() => ({ status: 'denied' }))
-      .then(({ status }) => {
-        if (cancelled) return;
-        setPermission(status);
-        // Until the citizen decides, the map already shows the colonia of the home.
-        if (status === 'granted') locate();
-        else fallBackToHome();
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [locate, fallBackToHome]);
+    init();
+  }, [init]);
 
-  /** Called from the explanation screen, after the citizen chose to allow it. */
-  const requestPermission = useCallback(async () => {
-    const { status } = await Location.requestForegroundPermissionsAsync().catch(() => ({
-      status: 'denied',
-    }));
-    setPermission(status);
-    if (status === 'granted') await locate();
-    else fallBackToHome();
-  }, [locate, fallBackToHome]);
+  const colonia =
+    searched ??
+    (located ? { ...located, source: 'location' } : null) ??
+    (homeColonia ? { ...homeColonia, source: 'home' } : null);
 
-  /** "Ahora no": keep the home colonia without asking the system. */
-  const declinePermission = useCallback(() => {
-    setPermission('denied');
-    fallBackToHome();
-  }, [fallBackToHome]);
+  /** "Mi ubicación": locate again and show the colonia where the citizen is now. */
+  const recenterOnMe = useCallback(async () => {
+    setSearched(null);
+    return locate();
+  }, [locate]);
 
   const selectColonia = useCallback((selected) => {
-    setColonia({ id: selected.id, name: selected.name, source: 'search' });
+    setSearched({ id: selected.id, name: selected.name, source: 'search' });
   }, []);
 
   return {
     colonia,
+    coords,
     permission,
     locating,
     needsChoice: !colonia && !locating && (permission === 'denied' || permission === 'granted'),
-    requestPermission,
-    declinePermission,
+    requestPermission: request,
+    declinePermission: decline,
     selectColonia,
-    recenterOnMe: locate,
+    recenterOnMe,
   };
 }
